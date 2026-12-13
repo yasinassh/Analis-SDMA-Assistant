@@ -51,6 +51,24 @@ function selisihBulan_(dariIso, keIso) {
   return n;
 }
 
+// Jabatan Fungsional (JF) = punya jenjang resmi: Keterampilan (Pemula, Terampil, Mahir, Penyelia) atau Keahlian (Ahli Pertama/Muda/Madya/Utama).
+// Jabatan Pelaksana (fungsional umum, PermenPANRB 45/2022) BUKAN JF: tidak punya jenjang & angka kredit, kenaikan pangkat reguler.
+// Kolom jenjang_jf yang berisi "Pelaksana", "Non-JF", "-", dll. dianggap BUKAN JF.
+const POLA_JENJANG_JF_ = /\b(pemula|terampil|mahir|penyelia|ahli\s+(pertama|muda|madya|utama))\b/i;
+const POLA_AKHIR_JABATAN_JF_ = /\b(ahli\s+(pertama|muda|madya|utama)|pemula|terampil|mahir|penyelia)\s*$/i;
+function adalahJf_(pg) {
+  const j = String(pg.jenjang_jf === null || pg.jenjang_jf === undefined ? '' : pg.jenjang_jf).trim();
+  if (j) return POLA_JENJANG_JF_.test(j);
+  // jenjang kosong: terima hanya bila nama jabatan jelas berakhiran jenjang (mis. "Pranata Komputer Ahli Muda")
+  return POLA_AKHIR_JABATAN_JF_.test(String(pg.jabatan || '').trim());
+}
+// Isi jenjang_jf terisi tetapi bukan jenjang JF resmi (mis. "Pelaksana"): perlu dibersihkan.
+function jenjangTakDikenal_(pg) {
+  const j = String(pg.jenjang_jf === null || pg.jenjang_jf === undefined ? '' : pg.jenjang_jf).trim();
+  if (/^(-|--|n\/a|non[\s-]?jf|tidak ada|bukan jf)$/i.test(j)) return false; // penanda "bukan JF" yang wajar
+  return j !== '' && !POLA_JENJANG_JF_.test(j);
+}
+
 function statusKarier_(s) {
   const v = String(s === null || s === undefined ? '' : s).trim().toUpperCase().replace(/[\s_-]+/g, ' ');
   if (v === 'PNS') return 'PNS';
@@ -99,7 +117,7 @@ function hitungKarierPegawai(pg, opsi) {
     else {
       const reg = tambahBulan_(tp, MASA_KP_REGULER_BULAN), periode = awalBulanAtauBerikut_(reg), sisa = hariAntara_(hi, periode);
       const dasar = tingkat_(sisa, alert, 'SIAP USUL');
-      const jf = String(pg.jenjang_jf === null || pg.jenjang_jf === undefined ? '' : pg.jenjang_jf).trim() !== '' && selisihBulan_(tp, hi) >= MASA_PANGKAT_JF_BULAN;
+      const jf = adalahJf_(pg) && selisihBulan_(tp, hi) >= MASA_PANGKAT_JF_BULAN;
       o.proyeksi_kp_berikutnya = reg; o.periode_kp_terdekat = periode; o.sisa_hari_kp = sisa;
       o.status_kp = jf ? (dasar === 'AMAN' ? 'CEK AK JF / KP 12 PERIODE' : dasar + ' | CEK AK JF') : dasar;
     }

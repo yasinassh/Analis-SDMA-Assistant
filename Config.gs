@@ -26,7 +26,7 @@ const KOLOM_TEKS = [
   'nomakan', 'kdsatker', 'kode_satker', 'nomor_surat', 'tanggal_lahir', 'no_bpjs_kes', 'no_bpjs_tk',
   'no_taspen', 'nip_pejabat', 'id_pejabat', 'kode_klasifikasi', 'kode_unit_surat', 'nilai', 'nomor_uang_makan',
   'tmt_cpns_atau_awal', 'tmt_pangkat_terakhir', 'tmt_kgb_terakhir', 'tmt_jenjang_jf', 'tmt_masuk_unit',
-  'akhir_kontrak_pppk_pjlp', 'id_lapor', 'tanggal_mulai', 'tanggal_selesai',
+  'akhir_kontrak_pppk_pjlp', 'kode_mak', 'id_lapor', 'tanggal_mulai', 'tanggal_selesai',
   'proyeksi_kgb_berikutnya', 'proyeksi_kp_berikutnya', 'periode_kp_terdekat', 'proyeksi_bup', 'akhir_kontrak',
   'nomor_peraturan', 'tanggal_target'
 ];
@@ -63,8 +63,14 @@ const DEFINISI_SHEET = {
   // Modul Monitoring Karier & JP (tetap dipertahankan)
   Early_Warning_Karier: ['nip_atau_id', 'nama', 'status_pegawai', 'unit_kerja', 'jabatan', 'pangkat_gol', 'proyeksi_kgb_berikutnya', 'sisa_hari_kgb', 'status_kgb', 'proyeksi_kp_berikutnya', 'periode_kp_terdekat', 'sisa_hari_kp', 'status_kp', 'proyeksi_bup', 'sisa_hari_bup', 'status_bup', 'akhir_kontrak', 'sisa_hari_kontrak', 'status_kontrak', 'lama_di_unit_tahun', 'status_mutasi_rotasi'],
   Riwayat_Bangkom_JP: ['id_lapor', 'timestamp', 'nip_atau_id', 'nama', 'unit_kerja', 'status_pegawai', 'tahun_anggaran', 'jalur_bangkom', 'nama_kegiatan', 'penyelenggara', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_jp', 'link_sertifikat_gdrive', 'sudah_upload_simpatik', 'status_verifikasi', 'verifikator', 'catatan_verifikasi'],
+  // Dashboard kepegawaian (Paket 3)
+  Pagu_MAK: ['tahun', 'kode_mak', 'uraian', 'kelompok', 'pagu', 'aktif', 'catatan'],
+  Pemetaan_MAK: ['status_pegawai', 'sumber', 'kode_mak', 'aktif', 'catatan'],
   Rekap_JP_Tahunan: ['nip_atau_id', 'nama', 'status_pegawai', 'unit_kerja', 'tahun', 'target_jp', 'jp_terverifikasi', 'jp_menunggu_verifikasi', 'kekurangan_jp', 'persentase_capaian', 'status_pemenuhan_jp']
 };
+
+// Kolom Data_Pegawai untuk dashboard; ditambah menurut nama oleh migrasiDashboard_ (Dashboard.gs).
+const KOLOM_PEGAWAI_DASHBOARD = ['pendidikan_terakhir', 'tmt_masuk_ditjen', 'jenis_masuk', 'tanggal_keluar', 'alasan_keluar'];
 
 const OPSI_STATUS_PEGAWAI = ['PNS', 'PPPK', 'PPPK Paruh Waktu', 'PJLP'];
 const OPSI_JALUR_BANGKOM = ['Klasikal / Pelatihan Teknis', 'Non-Klasikal (70:20:10)', 'Coaching / Mentoring', 'Webinar / Seminar', 'Tugas Belajar / Pendidikan'];
@@ -176,9 +182,9 @@ function onOpen() {
     .addItem('Generate Referensi & Peta Jabatan JF 2027', 'jalankanSeedReferensiJf')
     .addSeparator()
     .addSubMenu(ui.createMenu('Fondasi')
-      .addItem('Siapkan lingkungan UJI (salinan saja)', 'siapkanLingkunganUji')
-      .addItem('Migrasi kolom Audit_Log', 'migrasiAuditLog')
-      .addItem('Pasang pemicu arsip Audit_Log', 'pasangPemicuAudit'))
+      .addItem('Siapkan lingkungan UJI (salinan saja)', 'siapkanLingkunganUjiDariMenu')
+      .addItem('Migrasi kolom Audit_Log', 'migrasiAuditLogDariMenu')
+      .addItem('Pasang pemicu arsip Audit_Log', 'pasangPemicuAuditDariMenu'))
     .addToUi();
 }
 
@@ -214,6 +220,7 @@ function setupSistem() {
     isiDefault_(ss.getSheetByName('Mapping_Komponen'), DEFAULT_MAPPING.map(function (r) {
       return [r.jenis, r.bagian, r.urutan, r.komponen, r.sumber, r.aktif, r.catatan];
     }));
+    if (typeof migrasiDashboard_ === 'function') migrasiDashboard_().forEach(function (x) { hasil.push(x); });
     auditLog_('SETUP', 'sistem', hasil.join('; '));
     return hasil;
   });

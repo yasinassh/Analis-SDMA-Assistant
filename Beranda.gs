@@ -1,9 +1,14 @@
 /**
- * SDMA Assistant - Beranda "Bulan ini yang harus beres" + Linimasa per pegawai.
+ * SDMA Assistant - Beranda (jadwal layanan 12 bulan) + Antrian layanan + Linimasa per pegawai.
  * Dihitung langsung dari Data_Pegawai memakai hitungKarierPegawai (Karir.gs), logika yang sama dengan
  * Early_Warning_Karier, jadi tidak perlu menunggu menu Sinkronisasi.
- * Butuh: Karir.gs, KarirData.gs (konfigKarier_, hariIniIso_), Data.gs (bacaTabel_, boolSheet_), Fondasi.gs.
+ * Butuh: Karir.gs, KarirData.gs (konfigKarier_, hariIniIso_), Data.gs (bacaTabel_, boolSheet_), Fondasi.gs,
+ *        DashboardHitung.gs (plafonPegawai_, opsional: tanda "Tinjau plafon" pada KP).
  */
+
+// Beranda memuat jadwal layanan 12 bulan (grafik + Antrian layanan). Batas aman ukuran respons google.script.run.
+const HARI_JADWAL_BERANDA_ = 365;
+const MAKS_BUTIR_BERANDA_ = 8000;
 
 const NAMA_BULAN_ID_ = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -35,7 +40,7 @@ function akhirBulanIso_(iso) {
 function kelompokTanggal_(tgl, sisa, akhirBulan) {
   if (sisa < 0) return 'TERLAMBAT';
   if (tgl <= akhirBulan) return 'BULAN_INI';
-  return 'BERIKUTNYA';
+  return 'MENDATANG';
 }
 
 function selesaiTimeline_(status) {
@@ -53,23 +58,44 @@ function beranda_() {
   const kosong = {}; // field -> jumlah
   const tidakValid = {};
   let tinjau = 0;
+  const jenjangAneh = []; // jenjang_jf terisi tapi bukan jenjang JF resmi
 
   peg.forEach(function (pg) {
     const h = hitungKarierPegawai(pg, { hariIni: hi, hariAlert: kf.hariAlert, bupDefault: kf.bupDefault });
     const dasar = {
       nip: String(pg.nip_atau_id), nama: pg.nama, status_pegawai: statusKarier_(pg.status_pegawai) || String(pg.status_pegawai || ''),
-      satker: satkerNama[String(pg.kode_satker)] || String(pg.kode_satker || ''), unit: pg.unit_kerja || ''
+      satker: satkerNama[String(pg.kode_satker)] || String(pg.kode_satker || ''), kode_satker: String(pg.kode_satker || ''), unit: pg.unit_kerja || ''
     };
+    if (jenjangTakDikenal_(pg)) jenjangAneh.push({ nip: dasar.nip, nama: dasar.nama, jabatan: String(pg.jabatan || ''), jenjang_jf: String(pg.jenjang_jf) });
     LAYANAN_BERANDA_.forEach(function (l) {
       const st = String(h[l.status] || '');
       if (st === 'DATA KOSONG') { kosong[SUMBER_DATA_BERANDA_[l.status]] = (kosong[SUMBER_DATA_BERANDA_[l.status]] || 0) + 1; return; }
       if (st === 'TANGGAL TIDAK VALID') { tidakValid[SUMBER_DATA_BERANDA_[l.status]] = (tidakValid[SUMBER_DATA_BERANDA_[l.status]] || 0) + 1; return; }
-      if (!/^(TERLAMBAT|H-)/.test(st)) return;
       const tgl = String(h[l.tgl] || ''), sisa = Number(h[l.sisa]);
-      if (!tgl || isNaN(sisa)) return;
+      // JF: kenaikan pangkat ditentukan angka kredit (min. 2 tahun di pangkat), bukan 4 tahun reguler.
+      // Hanya yang sudah masuk H-alert/terlambat jadi tinjauan; "CEK AK JF / KP 12 PERIODE" (masih jauh) dilewati.
+      if (/CEK AK/.test(st)) {
+        if (!/^(TERLAMBAT|H-)/.test(st)) return;
+        tinjau++;
+        butir.push(Object.assign({}, dasar, {
+          jenis: l.jenis, layanan: l.label, tanggal: '', sisa: null, status: st, kelompok: 'TINJAU',
+          langkah: 'Jabatan Fungsional: cek angka kredit. Bila AK terpenuhi dan sudah 2 tahun di pangkat, siapkan usul KP.'
+        }));
+        return;
+      }
+      // Jadwal 12 bulan: semua yang terlambat + yang jatuh tempo dalam 365 hari (status AMAN ikut, untuk grafik).
+      if (!tgl || isNaN(sisa) || sisa > HARI_JADWAL_BERANDA_) return;
+      let langkah = l.langkah, plafon = false;
+      if (l.jenis === 'KP' && typeof plafonPegawai_ === 'function') {
+        const pl = plafonPegawai_(pg);
+        if (pl.status === 'DI_BATAS') {
+          plafon = true;
+          langkah = 'Sudah di batas pangkat ' + (pl.sebab === 'JENJANG_JF' ? 'jenjang JF (' + pl.batas + ')' : 'ijazah ' + pl.pendidikan_label + ' (' + pl.batas + ')') +
+            '. KP reguler tertutup: cek penyesuaian ijazah, tugas belajar, atau naik jenjang.';
+        }
+      }
       butir.push(Object.assign({}, dasar, {
-        jenis: l.jenis, layanan: l.label, tanggal: tgl, sisa: sisa, status: st,
-        langkah: l.langkah + (/CEK AK/.test(st) ? ' Cek dulu angka kredit JF.' : ''),
+        jenis: l.jenis, layanan: l.label, tanggal: tgl, sisa: sisa, status: st, langkah: langkah, tinjau_plafon: plafon,
         kelompok: kelompokTanggal_(tgl, sisa, akhirBulan)
       }));
     });
@@ -102,13 +128,13 @@ function beranda_() {
     });
   }
 
-  const urutKel = { TERLAMBAT: 0, BULAN_INI: 1, BERIKUTNYA: 2, TINJAU: 3 };
+  const urutKel = { TERLAMBAT: 0, BULAN_INI: 1, MENDATANG: 2, TINJAU: 3 };
   butir.sort(function (a, b) {
     return (urutKel[a.kelompok] - urutKel[b.kelompok]) || ((a.sisa === null ? 1e9 : a.sisa) - (b.sisa === null ? 1e9 : b.sisa)) || String(a.nama).localeCompare(String(b.nama));
   });
 
-  const ringkas = { TERLAMBAT: 0, BULAN_INI: 0, BERIKUTNYA: 0, TINJAU: 0 };
-  butir.forEach(function (b) { ringkas[b.kelompok]++; });
+  const ringkas = { TERLAMBAT: 0, BULAN_INI: 0, MENDATANG: 0, TINJAU: 0, PLAFON: 0 };
+  butir.forEach(function (b) { ringkas[b.kelompok]++; if (b.tinjau_plafon) ringkas.PLAFON++; });
 
   // JP tahun berjalan (live, sama dengan Rekap_JP_Tahunan).
   let jp = null;
@@ -132,10 +158,14 @@ function beranda_() {
     hari_alert: kf.hariAlert,
     total_aktif: peg.length,
     ringkas: ringkas,
-    butir: butir.slice(0, 1000),
-    terpotong: butir.length > 1000,
+    hari_jadwal: HARI_JADWAL_BERANDA_,
+    butir: butir.slice(0, MAKS_BUTIR_BERANDA_),
+    terpotong: butir.length > MAKS_BUTIR_BERANDA_,
+    butir_total: butir.length,
     data_kosong: kosong,
     data_tidak_valid: tidakValid,
+    jenjang_aneh: jenjangAneh.slice(0, 30),
+    jenjang_aneh_total: jenjangAneh.length,
     jp: jp
   };
 }

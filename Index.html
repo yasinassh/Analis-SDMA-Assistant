@@ -42,7 +42,6 @@ body{
   line-height:1.45;
 }
 
-header{background:var(--card);border-bottom:3px solid var(--ink);padding:12px 20px;position:sticky;top:0;z-index:10}
 .head-inner{max-width:1180px;margin:0 auto}
 .brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 h1{font-family:var(--font-head);font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:0;display:inline-flex;align-items:center;gap:10px}
@@ -50,16 +49,14 @@ h1{font-family:var(--font-head);font-size:22px;font-weight:700;letter-spacing:-0
 .topbar-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 h3{font-family:var(--font-head);font-size:17px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
-nav{display:flex;flex-wrap:wrap;gap:6px}
-nav button,.tab{
+.tab{
   font-family:var(--font-head);font-weight:700;font-size:13px;border:2px solid var(--ink);
   background:var(--card);color:var(--ink);padding:7px 12px;cursor:pointer;box-shadow:var(--sh-sm);
   transition:transform .08s ease, box-shadow .08s ease, background .12s ease;
 }
-nav button:hover:not([disabled]),.tab:hover{background:#FFF9DB;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
-nav button:active:not([disabled]),.tab:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
-nav button.on,.tab.on{background:var(--accent);color:var(--ink);transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-nav button[disabled]{background:var(--muted-bg);color:#4B5563;border-style:dashed;box-shadow:none;cursor:not-allowed;opacity:.85}
+.tab:hover{background:#FFF9DB;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.tab:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+.tab.on{background:var(--accent);color:var(--ink);transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 .tabs-bar{display:flex;flex-wrap:wrap;gap:8px}
 
 main{padding:20px;max-width:1180px;margin:0 auto}
@@ -199,7 +196,7 @@ td input.mp-in, td select.mp-in{padding:5px 7px;font-size:12.5px}
 .profil-blok h4{font-family:var(--font-head);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px;background:var(--accent);border:1.5px solid var(--ink);padding:3px 8px;display:inline-block}
 
 @media (max-width:640px){
-  header{padding:10px 14px}
+  .topbar{padding:10px 14px}
   main{padding:14px}
   .kartu{padding:14px}
   #toast{left:14px;right:14px;bottom:14px}
@@ -248,20 +245,211 @@ td input.mp-in, td select.mp-in{padding:5px 7px;font-size:12.5px}
   .lini li.kini{padding:2px 0 12px 10px;font-family:var(--font-mono);font-weight:800;font-size:12px}
   .lini li.kini::before{background:var(--er);border-color:var(--er);left:-27px;width:14px;height:14px;top:3px}
   .lini .tgl{font-family:var(--font-mono);font-size:12px;color:var(--m)}
+/* ---------- Dashboard kepegawaian (Paket 3) ---------- */
+:root{--db-pns:#2563EB;--db-pppk:#0E9F6E;--db-pjlp:#E8590C;--db-bar:#3F3F46;--db-grid:#E4DFD3;--db-track:#F1EDE4}
+.db-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.db-scope{font:700 12px var(--font-head);border:2px solid var(--ink);padding:3px 8px;background:var(--muted-bg);white-space:nowrap}
+.db-h2{font:700 clamp(21px,2.8vw,30px)/1.12 var(--font-head);letter-spacing:-.02em;margin:0 0 6px;max-width:32ch}
+.db-h3{font:700 18px/1.25 var(--font-head);margin:0 0 4px}
+.db-sub{color:var(--m);margin:0 0 14px;font-size:13.5px;max-width:74ch}
+.db-chips{display:flex;gap:6px;flex-wrap:wrap}
+.db-chip{font:700 13px var(--font-head);color:var(--ink);border:2px solid var(--ink);background:var(--card);padding:7px 12px;min-height:38px;cursor:pointer;box-shadow:var(--sh-sm)}
+.db-chip:hover{background:#FFF9DB}
+.db-chip.on{background:var(--accent);transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.db-chip:focus-visible,.db-row:focus-visible,.db-col:focus-visible,.db-tile:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.db-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px;margin-bottom:18px}
+.db-g2>.kartu{margin-bottom:0}
+.db-hero{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:22px;align-items:start}
+@media(max-width:820px){.db-hero{grid-template-columns:minmax(0,1fr)}}
+.db-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}
+.db-leg i,.db-st i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.db-row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;padding:6px;cursor:pointer;border:2px solid transparent}
+.db-row:hover{background:#FFF9DB}
+.db-row.on{border-color:var(--ink);background:#FFF9DB}
+.db-row.dim{opacity:.35}
+.db-row b{font:700 14px var(--font-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-bw{display:flex;align-items:center;gap:8px}
+.db-stk{display:flex;height:22px;gap:2px}
+.db-stk span{display:flex;align-items:center;justify-content:center;font:700 11.5px var(--font-mono);color:#fff;white-space:nowrap}
+.db-stk span:last-child{border-radius:0 4px 4px 0}
+.db-bw .n{font:700 13px var(--font-mono)}
+.db-side{display:grid;gap:10px}
+.db-st{border:2px solid var(--ink);padding:10px 12px;box-shadow:var(--sh-sm);background:#FAF8F3}
+.db-st .a{font:700 28px/1 var(--font-head)}
+.db-st .l{font-size:13px;margin-top:4px}
+.db-st .d{font-size:12.5px;color:var(--m)}
+.db-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 18px}
+.db-kpi div{border:2px solid var(--ink);padding:10px 12px;font-size:13px;color:var(--m);background:#FAF8F3}
+.db-kpi b{display:block;font:700 21px/1.15 var(--font-head);color:var(--ink)}
+.db-kpi small{display:block;font-size:12px}
+.db-chart{position:relative;height:230px;margin:0 0 0 52px}
+.db-yax{position:absolute;inset:0}
+.db-yax div{position:absolute;left:0;right:0;border-top:1px solid var(--db-grid)}
+.db-yax div.base{border-top:2px solid var(--ink)}
+.db-yax span{position:absolute;right:calc(100% + 8px);transform:translateY(-50%);font:500 11px var(--font-mono);color:var(--m);white-space:nowrap}
+.db-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.db-col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;background:none;border:0;padding:0;box-shadow:none}
+.db-col span{width:min(24px,70%);background:var(--db-bar);border-radius:4px 4px 0 0}
+.db-col:hover span{background:var(--ink)}
+.db-col.on span{background:var(--primary)}
+.db-col.na{cursor:default}
+.db-col em{font:700 11.5px var(--font-mono);font-style:normal;margin-bottom:4px;white-space:nowrap}
+.db-colx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:6px 0 0 52px;font:500 11px var(--font-mono);text-align:center;color:var(--m)}
+.db-colx .on{color:var(--ink);font-weight:700}
+.db-pg{position:relative;height:12px;background:var(--db-track);min-width:130px}
+.db-pg span{position:absolute;top:0;bottom:0;left:0;background:var(--db-bar);border-radius:0 4px 4px 0}
+.db-pg em,.db-hb .t em{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+tr.db-grp td{background:var(--muted-bg);font:700 13px var(--font-head);border-bottom:2px solid var(--ink)}
+tr.db-tot td{font-weight:700;border-top:2px solid var(--ink)}
+.db-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:16px}
+.db-tile{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--ink);padding:12px;box-shadow:var(--sh-sm);background:var(--card);display:block}
+.db-tile:hover{background:#FFF9DB}
+.db-tile.on{background:var(--accent);box-shadow:1px 1px 0 var(--ink);transform:translate(1px,1px)}
+.db-tile .a{font:700 30px/1 var(--font-head)}
+.db-tile .l{font-weight:700;margin-top:4px}
+.db-tile .s{font-size:12.5px;color:var(--m);margin-top:2px}
+.db-hb{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;margin:9px 0}
+.db-hb .t{height:16px;background:var(--db-track);position:relative}
+.db-hb .t span{position:absolute;top:0;bottom:0;left:0;background:var(--db-bar);border-radius:0 4px 4px 0}
+.db-hb .v{font:700 13px var(--font-mono);text-align:right;white-space:nowrap}
+.db-hb .lb{font:700 14px var(--font-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-legal{border-left:4px solid var(--accent);padding:8px 12px;background:#FAF8F3;font-size:13px;margin-top:12px}
+.db-note{font-size:12.5px;color:var(--m);margin-top:10px}
+#dbTip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font:600 12.5px/1.4 var(--font-body);padding:8px 10px;box-shadow:var(--sh-sm);display:none;z-index:60;max-width:280px}
+@media(max-width:600px){.db-row{grid-template-columns:72px minmax(0,1fr)}.db-hb{grid-template-columns:76px minmax(0,1fr) auto}.db-chart{margin-left:40px;height:190px}.db-colx{margin-left:40px;font-size:9.5px}.db-col em{display:none}}
+/* ---------- Paket 4: sidebar, tabel bersama, Beranda baru ---------- */
+/* Neo-brutal "lunak": garis tebal hanya di wadah, bayangan keras hanya untuk yang bisa diklik. */
+.app{display:flex;align-items:flex-start;min-height:100vh}
+#sidebar{flex:0 0 252px;width:252px;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card);border-right:3px solid var(--ink);padding:16px 12px 20px;display:flex;flex-direction:column;gap:6px;z-index:20}
+.sb-merek{display:flex;align-items:center;gap:10px;padding:0 6px 14px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+.sb-logo{width:36px;height:36px;flex:none;background:var(--accent);border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 15px var(--font-head)}
+.sb-nama{font:700 17px/1.1 var(--font-head)}
+#menu{display:flex;flex-direction:column;gap:3px}
+.sb-grup{display:flex;flex-direction:column}
+.sb-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;border:2px solid transparent;background:transparent;color:var(--ink);font:700 15px var(--font-head);cursor:pointer;text-align:left}
+.sb-btn:hover{background:#FFF6BF}
+.sb-btn.on{background:var(--accent);border-color:var(--ink)}
+.sb-l{flex:1;min-width:0}
+.sb-panah{font-size:11px}
+.sb-badge{background:var(--er-bg);color:var(--er);border:2px solid var(--ink);font:700 12px var(--font-mono);padding:0 6px;line-height:20px}
+.sb-sub{display:flex;flex-direction:column;margin:2px 0 6px 20px;border-left:2px solid var(--ink);padding-left:8px}
+.sb-subbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 10px;border:0;background:transparent;color:var(--ink);font:500 14px var(--font-body);cursor:pointer;text-align:left}
+.sb-subbtn:hover{background:#FFF6BF}
+.sb-subbtn.on{background:var(--ink);color:#fff;font-weight:700}
+.sb-n{font:700 12px var(--font-mono);color:var(--m)}
+.sb-subbtn.on .sb-n{color:#fff}
+.sb-kaki{margin-top:auto;padding:16px 6px 0;display:flex;flex-direction:column;gap:8px}
+.konten{flex:1 1 auto;min-width:0}
+.topbar{background:var(--card);border-bottom:3px solid var(--ink);padding:10px 20px;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar .kiri{display:flex;align-items:center;gap:10px}
+#tblMenu{display:none}
+.topbar{display:none}
+.sb-tirai{display:none}
+main{max-width:1280px}
+@media (max-width:900px){
+  #sidebar{position:fixed;left:0;top:0;bottom:0;height:auto;transform:translateX(-105%);transition:transform .15s ease;box-shadow:var(--sh-lg)}
+  body.sb-terbuka #sidebar{transform:none}
+  body.sb-terbuka .sb-tirai{display:block;position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:15}
+  #tblMenu{display:inline-flex}
+  .topbar{display:flex}
+}
+@media (prefers-reduced-motion:reduce){#sidebar{transition:none}}
+
+/* Tabel: header beku karena .wrap kini punya tinggi maksimal dan scroll sendiri */
+.wrap{overflow:auto;max-height:min(70vh,680px)}
+table{border-collapse:separate;border-spacing:0}
+th,td{border-bottom:1px solid #DDD6C8;border-right:0}
+th{border-bottom:2px solid var(--ink)}
+tbody tr{background:#FFFFFF}
+tbody tr:nth-child(even){background:#FBF9F4}
+td.kunci,th.kunci{position:sticky;left:0;z-index:1;background:inherit;border-right:2px solid var(--ink)}
+th.kunci{z-index:3;background:var(--ink)}
+.tbl-atas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.tbl-info{margin:0;font-weight:600}
+.tbl-uk{display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:13px}
+.tbl-uk select{width:auto;padding:6px 8px}
+.th-urut{all:unset;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;cursor:pointer;color:#fff;font:inherit;text-transform:inherit;letter-spacing:inherit}
+.th-urut span{font-size:10px;opacity:.85}
+.th-urut:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tbl-hal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.tbl-no{min-width:40px;height:36px;border:2px solid var(--ink);background:var(--card);font:700 13px var(--font-mono);cursor:pointer}
+.tbl-no.on{background:var(--accent)}
+.tbl-titik{padding:0 4px}
+.badge.info{background:#DBEAFE;color:#1E3A8A}
+.ant-st{display:inline-flex;align-items:center;gap:4px}
+.ant-lay{display:inline-flex;align-items:center;gap:7px}
+.ant-lay i{width:10px;height:10px;border-radius:3px;flex:none}
+
+/* Beranda */
+.br-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.br-h1{font:700 34px/1.05 var(--font-head);letter-spacing:-.02em;margin:0}
+.br-h2{font:700 clamp(20px,2.4vw,26px)/1.15 var(--font-head);margin:0;max-width:44ch}
+.br-h3{font:700 19px/1.2 var(--font-head);margin:0}
+.br-kartu{box-shadow:none}
+.br-kual{text-align:left;font-weight:700}
+.br-kual-n{background:var(--wr-bg);border:2px solid var(--ink);padding:0 6px;font-family:var(--font-mono)}
+.br-ubin{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.br-tile{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:16px;border:2.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--sh);font-family:var(--font-body);transition:transform .08s,box-shadow .08s}
+.br-tile:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.br-tile:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.br-tile.er{background:var(--er-bg);color:#7F1D1D}
+.br-tile.wr{background:var(--wr-bg);color:#78350F}
+.br-tile.info{background:#DBEAFE;color:#1E3A8A}
+.br-tile-l{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.br-tile-n{font:700 40px/1 var(--font-head)}
+.br-tile-k{font-size:13px}
+.br-judul-baris{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.br-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 6px;font-size:13px}
+.br-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.br-chart{position:relative;height:280px;margin:22px 0 0 34px;border-bottom:2px solid var(--ink)}
+.br-grid{position:absolute;inset:0;pointer-events:none}
+.br-grid div{position:absolute;left:0;right:0;border-top:1px dashed #DDD6C8}
+.br-grid span{position:absolute;right:calc(100% + 6px);transform:translateY(-50%);font:500 11px var(--font-mono);color:var(--m)}
+.br-kols{position:absolute;inset:0;display:flex;gap:clamp(4px,1vw,14px)}
+.br-kol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+.br-kol.kini{background:rgba(255,214,0,.18)}
+.br-tot{font:700 12px var(--font-mono);margin-bottom:3px}
+.br-tumpuk{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;gap:2px}
+.br-seg{display:block;border:0;padding:0;margin:0;min-height:3px;min-width:3px;cursor:pointer;box-shadow:none}
+.br-seg:hover,.br-seg:focus-visible{filter:brightness(.85);outline:2px solid var(--ink);outline-offset:0}
+.br-x{display:flex;gap:clamp(4px,1vw,14px);margin:6px 0 0 34px}
+.br-x button{flex:1;min-width:0;background:none;border:0;padding:2px 0;min-height:36px;font:500 12px var(--font-body);cursor:pointer;color:var(--ink)}
+.br-x button:hover{text-decoration:underline}
+.br-x button.kini{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.br-x small{display:block;font-size:11px;font-weight:600}
+.br-komp{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 44px;gap:10px;align-items:center;margin:10px 0}
+.br-komp-l{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-komp-bar{display:flex;gap:2px;height:22px;min-width:8px}
+.br-komp-bar .br-seg{height:100%}
+.br-komp-bar .br-seg:last-child{border-radius:0 4px 4px 0}
+.br-komp-n{font:700 13px var(--font-mono);text-align:right}
+.br-pilih{display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:13px}
+.br-pilih select{width:auto;padding:6px 8px}
+.br-mak{display:flex;flex-direction:column;gap:5px;margin:12px 0}
+.br-mak-a,.br-mak-b{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.br-mak-b{font-size:12px;color:var(--m);align-items:center}
+.br-mak-t{position:relative;height:14px;background:#ECE7DC;border-radius:3px}
+.br-mak-t span{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px}
+.br-mak-t em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--primary)}
+@media(max-width:600px){.br-chart{margin-left:26px;height:220px}.br-x{margin-left:26px}.br-x button{font-size:10px}.br-tot{font-size:10px}.br-h1{font-size:28px}}
 </style>
 </head>
 <body>
 <div id="pitaUji" class="pita-uji" role="note"><span id="pitaUjiTeks">LINGKUNGAN UJI · data bukan produksi</span></div>
-<header>
-  <div class="head-inner">
-    <div class="brand-row">
-      <h1>SDMA Assistant <span class="brand-tag" id="roleTag">Portal SDMO</span></h1>
-      <div class="topbar-links" id="topbarLinks"></div>
-    </div>
-    <nav id="menu"></nav>
-  </div>
+<div class="app">
+<aside id="sidebar" aria-label="Menu utama">
+  <div class="sb-merek"><div class="sb-logo" aria-hidden="true">SA</div><div><div class="sb-nama">SDMA Assistant</div><span class="brand-tag" id="roleTag">Portal SDMO</span></div></div>
+  <nav id="menu" aria-label="Menu utama"></nav>
+  <div class="sb-kaki" id="topbarLinks"></div>
+</aside>
+<div class="sb-tirai" onclick="toggleSidebar(false)"></div>
+<div class="konten">
+<header class="topbar">
+  <div class="kiri"><button type="button" id="tblMenu" class="btn abu kecil" aria-controls="sidebar" aria-expanded="false" onclick="toggleSidebar()">&#9776; Menu</button><h1>SDMA Assistant</h1></div>
 </header>
 <main id="isi"></main>
+</div>
+</div>
 <div id="modal" class="modal" onclick="if(event.target===this)tutup()">
   <div class="isi" id="modalIsi" role="dialog" aria-modal="true"></div>
 </div>
@@ -269,21 +457,6 @@ td input.mp-in, td select.mp-in{padding:5px 7px;font-size:12.5px}
 
 <script>
 var S = { satker: [], pejabat: [], pegawai: [], csv: '', mapping: [], kolomAngka: {}, portal: null };
-var MENU = [
-  ['beranda','Beranda'],
-  ['dashboard','Dashboard'],
-  ['pegawai','Pegawai'],
-  ['org','Organisasi & Formasi'],
-  ['ak','Angka Kredit JF'],
-  ['pedoman','Pedoman'],
-  ['rekam','Rekam Data Bulanan'],
-  ['surat','Surat Penghasilan'],
-  ['tnd','Dokumen TND'],
-  ['riwayat','Riwayat'],
-  ['pengaturan','Pengaturan'],
-  ['lembur','Lembur','Fase 4']
-];
-
 function $(id){ return document.getElementById(id); }
 function namaSatker(kode){ var s=S.satker.filter(function(x){return String(x.kode_satker)===String(kode);})[0]; return (s&&s.nama_satker)?String(s.nama_satker):String(kode===null||kode===undefined?'':kode); }
 function opsiSatker(){ var h={}; S.satker.forEach(function(s){var n=s.nama_satker||s.kode_satker; h[n]=(h[n]||0)+1;}); return S.satker.map(function(s){var n=s.nama_satker||s.kode_satker; return [s.kode_satker,h[n]>1?n+' ('+s.kode_satker+')':n];}); }
@@ -347,7 +520,8 @@ var VIEW=0;
 var API_TULIS=/^api(Simpan|Buat|Unggah|SetAktif|SetFolder|Void|Hapus|Seed|Unduh|Periksa|Pratinjau|Preview|Detail)/;
 function api(nama){
   var args=[].slice.call(arguments,1), tok=VIEW, tulis=API_TULIS.test(nama);
-  function basi(){ return !tulis && tok!==VIEW; }
+  // apiKonteksPortal mengisi sidebar/pita uji, bukan isi layar, jadi tidak pernah dibuang.
+  function basi(){ return !tulis && nama!=='apiKonteksPortal' && tok!==VIEW; }
   return new Promise(function(ok,gagal){
     var r=google.script.run
       .withSuccessHandler(function(x){ if(basi()) return; if(x&&x.ok) ok(x.data); else { var er=new Error(x?x.error:'Tidak ada respons dari server. Coba muat ulang.'); er.dariServer=true; er.kode=x&&x.kode; gagal(er); } })
@@ -394,25 +568,152 @@ function tampilPitaLingkungan(p){
   document.title = uji ? '[UJI] ' + dasar : dasar;
 }
 
-function bangunMenu(aktif){
-  $('menu').innerHTML=MENU.map(function(m){
-    if(m[2]) return '<button disabled title="Tersedia di '+m[2]+'">'+esc(m[1])+' <small>('+m[2]+')</small></button>';
-    return '<button class="'+(m[0]===aktif?'on':'')+'" onclick="buka(\''+m[0]+'\')">'+esc(m[1])+'</button>';
+// ---------- Navigasi: sidebar kiri, 8 grup menu per tugas analis ----------
+// Setiap sub-menu adalah satu "rute" yang dibuka lewat buka(rute).
+var IKON_NAV={
+  beranda:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',
+  pegawai:'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 010 6M21 20c0-2.6-1.6-4.8-4-5.6',
+  karier:'M4 20h5v-5h5v-5h5V5',
+  org:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 12h12M6 12v4M18 12v4',
+  uang:'M3 7h18v12H3zM3 7l3-4h12l3 4M16 13h2',
+  surat:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
+  pedoman:'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16',
+  atur:'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4'
+};
+var NAV=[
+  {k:'beranda',l:'Beranda',sub:[]},
+  {k:'pegawai',l:'Pegawai',sub:[['pegawai','Daftar pegawai'],['kualitas','Kualitas data','kualitas'],['import','Import data']]},
+  {k:'karier',l:'Layanan Karier',badge:'antrian',sub:[['antrian','Antrian layanan','antrian'],['ringkas_karier','Batas pangkat, JP & mutasi'],['ak_jf','Angka kredit JF'],['ak_sim','Simulasi & proyeksi AK']]},
+  {k:'org',l:'Organisasi & Formasi',sub:[['peta_jabatan','Peta jabatan & ABK'],['tim_kerja','Tim kerja & SK'],['matriks_jf','Matriks JF & IKI'],['formasi','Simulasi formasi']]},
+  {k:'uang',l:'Penghasilan',sub:[['rekam','Rekam data bulanan'],['realisasi','Realisasi vs pagu'],['surat','Surat penghasilan'],['kelengkapan','Kelengkapan data & sistem']]},
+  {k:'surat',l:'Persuratan',sub:[['tnd','Tata naskah dinas'],['riwayat','Riwayat & nomor surat']]},
+  {k:'pedoman',l:'Pedoman',sub:[['kb_sop','SOP & UKOM'],['regulasi','Peta regulasi']]},
+  {k:'atur',l:'Pengaturan',sub:[['pengaturan','Konfigurasi'],['kesehatan','Kesehatan sistem & log']]}
+];
+// Rute lama tetap jalan (tombol lama, tautan tersimpan).
+var RUTE_LAMA={dashboard:'beranda',lembur:'beranda',kb_simulasi_jf:'kb_sop'};
+var NAV_STATE={buka:'beranda',badge:{}};
+function grupDariRute(r){
+  if(r==='beranda') return 'beranda';
+  for(var i=0;i<NAV.length;i++) for(var j=0;j<NAV[i].sub.length;j++) if(NAV[i].sub[j][0]===r) return NAV[i].k;
+  return '';
+}
+function ruteDariGrupTab(g,tab){
+  for(var k in ALIAS) if(ALIAS[k][0]===g&&ALIAS[k][1]===tab) return k;
+  return g;
+}
+function bangunMenu(){
+  var el=$('menu'); if(!el) return;
+  var aktifG=grupDariRute(S.rute||'beranda');
+  el.innerHTML=NAV.map(function(g){
+    var aktif=g.k===aktifG, terbuka=NAV_STATE.buka===g.k&&g.sub.length>0;
+    var nb=g.badge?NAV_STATE.badge[g.badge]:0;
+    var h='<div class="sb-grup"><button type="button" class="sb-btn'+(aktif?' on':'')+'" '+(g.sub.length?'aria-expanded="'+terbuka+'" ':'')+(aktif&&!g.sub.length?'aria-current="page" ':'')+
+      'onclick="klikGrupNav(\''+g.k+'\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IKON_NAV[g.k]+'"></path></svg>'+
+      '<span class="sb-l">'+esc(g.l)+'</span>'+(nb?'<span class="sb-badge" title="Terlambat + jatuh tempo bulan ini">'+nb+'</span>':'')+
+      (g.sub.length?'<span class="sb-panah" aria-hidden="true">'+(terbuka?'&#9662;':'&#9656;')+'</span>':'')+'</button>';
+    if(terbuka){
+      h+='<div class="sb-sub">'+g.sub.map(function(s){
+        var on=S.rute===s[0], b=s[2]?NAV_STATE.badge[s[2]]:0;
+        return '<button type="button" class="sb-subbtn'+(on?' on':'')+'"'+(on?' aria-current="page"':'')+' onclick="buka(\''+s[0]+'\')"><span class="sb-l">'+esc(s[1])+'</span>'+(b?'<span class="sb-n">'+b+'</span>':'')+'</button>';
+      }).join('')+'</div>';
+    }
+    return h+'</div>';
   }).join('');
 }
+function klikGrupNav(k){
+  if(k==='beranda'){ buka('beranda'); return; }
+  NAV_STATE.buka=NAV_STATE.buka===k?'':k; bangunMenu();
+}
+function aturBadgeNav(){
+  var d=BRD.data; if(!d) return;
+  NAV_STATE.badge.antrian=(d.ringkas.TERLAMBAT||0)+(d.ringkas.BULAN_INI||0);
+  NAV_STATE.badge.kualitas=hitungKualitasRingkas(d);
+  bangunMenu();
+}
+function toggleSidebar(buka_){
+  var b=document.body, v=buka_===undefined?!b.classList.contains('sb-terbuka'):buka_;
+  b.classList.toggle('sb-terbuka',v);
+  if($('tblMenu')) $('tblMenu').setAttribute('aria-expanded',String(v));
+}
 function buka(h){
-  VIEW++; WADAH='isi'; S.layarAktif=h;
-  if(ALIAS[h]){ GRUP_STATE.tab[ALIAS[h][0]]=ALIAS[h][1]; h=ALIAS[h][0]; }
-  bangunMenu(h);
-  if(GRUP[h]) tampilGrup(h);
-  else if(h==='beranda') tampilBeranda();
-  else if(h==='dashboard') tampilDashboard();
-  else if(h==='pegawai') tampilPegawai();
-  else if(h==='rekam') tampilRekam();
-  else if(h==='surat') tampilSurat();
-  else if(h==='tnd') tampilTnd('buat');
-  else if(h==='riwayat') tampilRiwayat('generate');
-  else tampilPengaturan('umum');
+  h=RUTE_LAMA[h]||h;
+  VIEW++; WADAH='isi'; S.rute=h; S.layarAktif=h;
+  var g=grupDariRute(h); if(g&&g!=='beranda') NAV_STATE.buka=g;
+  toggleSidebar(false);
+  bangunMenu();
+  if(window.scrollTo) try{ window.scrollTo(0,0); }catch(e){}
+  if(ALIAS[h]){ var a=ALIAS[h]; GRUP_STATE.tab[a[0]]=a[1]; tampilGrup(a[0],a[1]); return; }
+  if(GRUP[h]){ tampilGrup(h); return; }
+  var F={
+    beranda:tampilBeranda, antrian:tampilAntrian, kualitas:tampilKualitas, ringkas_karier:tampilRingkasKarier,
+    realisasi:tampilRealisasi, kelengkapan:tampilKesiapan,
+    pegawai:tampilPegawai, 'import':function(){ tampilPegawai(); bukaImport(); },
+    rekam:function(){ tampilRekam(); }, surat:function(){ tampilSurat(); },
+    tnd:function(){ tampilTnd('buat'); }, riwayat:function(){ tampilRiwayat('generate'); },
+    pengaturan:function(){ tampilPengaturan('umum'); }, kesehatan:function(){ tampilPengaturan('kesehatan'); }
+  };
+  (F[h]||F.beranda)();
+}
+
+// ---------- Komponen tabel bersama: paging, urut, header & kolom kunci beku, unduh CSV ----------
+// tabelData(id, cfg) menggambar ke elemen cfg.wadah. Pilihan urut/ukuran/halaman disimpan per id.
+// cfg.kolom: [{k, l, kunci, num, lebar, nilai:fn(r) -> untuk urut & CSV, html:fn(r) -> isi sel, tanpaUrut}]
+var TBL={}, UKURAN_TBL=[10,50,100,250,500,1000];
+function tabelData(id,cfg){
+  var st=TBL[id]||{urut:cfg.urut||'',arah:cfg.arah||1,ukuran:cfg.ukuran||50,hal:0};
+  if(cfg.resetHal) st.hal=0;
+  st.cfg=cfg; TBL[id]=st;
+  gambarTabelData(id);
+}
+function nilaiKolom_(c,r){ var v=c.nilai?c.nilai(r):r[c.k]; return v===null||v===undefined?'':v; }
+function barisTerurut_(st){
+  var cfg=st.cfg, rows=cfg.baris.slice();
+  if(!st.urut) return rows;
+  var c=cfg.kolom.filter(function(x){return x.k===st.urut;})[0]; if(!c) return rows;
+  return rows.sort(function(a,b){
+    var x=nilaiKolom_(c,a), y=nilaiKolom_(c,b);
+    if(x===''&&y!=='') return 1; if(y===''&&x!=='') return -1;
+    var hasil=(typeof x==='number'&&typeof y==='number')?x-y:String(x).localeCompare(String(y),'id',{numeric:true,sensitivity:'base'});
+    return hasil*st.arah;
+  });
+}
+function gambarTabelData(id){
+  var st=TBL[id]; if(!st) return; var cfg=st.cfg, el=$(cfg.wadah); if(!el) return;
+  var rows=barisTerurut_(st), n=rows.length, uk=st.ukuran, jml=Math.max(1,Math.ceil(n/uk));
+  if(st.hal>jml-1) st.hal=jml-1; if(st.hal<0) st.hal=0;
+  var awal=st.hal*uk, potong=rows.slice(awal,awal+uk), sat=cfg.satuan||'baris';
+  var h='<div class="tbl-atas"><p class="tbl-info" aria-live="polite">'+(n?'Menampilkan <b>'+(awal+1).toLocaleString('id-ID')+'–'+Math.min(n,awal+uk).toLocaleString('id-ID')+'</b> dari <b>'+n.toLocaleString('id-ID')+'</b> '+esc(sat):'Tidak ada '+esc(sat))+'</p>'+
+    '<div class="baris-aksi"><label class="tbl-uk">Baris per halaman <select onchange="tblUkuran(\''+id+'\',this.value)">'+UKURAN_TBL.map(function(u){return '<option value="'+u+'"'+(u===uk?' selected':'')+'>'+u+'</option>';}).join('')+'</select></label>'+
+    (cfg.namaCsv?'<button type="button" class="btn kuning kecil" onclick="tblCsv(\''+id+'\')"'+(n?'':' disabled')+'>Unduh CSV</button>':'')+'</div></div>';
+  if(!n){ el.innerHTML=h+(cfg.kosong||kosongState('Tidak ada data.','Coba ubah filter.')); return; }
+  h+='<div class="wrap tbl-wrap"><table class="tbl"><thead><tr>'+cfg.kolom.map(function(c){
+    var on=st.urut===c.k, bisa=!c.tanpaUrut;
+    var cls=(c.kunci?'kunci ':'')+(c.num?'num':'');
+    return '<th scope="col" class="'+cls+'"'+(c.lebar?' style="min-width:'+c.lebar+'"':'')+(bisa?' aria-sort="'+(on?(st.arah>0?'ascending':'descending'):'none')+'"':'')+'>'+
+      (bisa?'<button type="button" class="th-urut" onclick="tblUrut(\''+id+'\',\''+c.k+'\')">'+esc(c.l)+'<span aria-hidden="true">'+(on?(st.arah>0?' &#9650;':' &#9660;'):' &#8597;')+'</span></button>':'<span class="th-teks">'+esc(c.l)+'</span>')+'</th>';
+  }).join('')+'</tr></thead><tbody>'+potong.map(function(r){
+    return '<tr>'+cfg.kolom.map(function(c){
+      var cls=(c.kunci?'kunci ':'')+(c.num?'num':'');
+      return '<td'+(cls?' class="'+cls+'"':'')+'>'+(c.html?c.html(r):esc(nilaiKolom_(c,r)))+'</td>';
+    }).join('')+'</tr>';
+  }).join('')+'</tbody></table></div>';
+  if(jml>1){
+    var no=[]; for(var p=0;p<jml;p++){ if(p===0||p===jml-1||Math.abs(p-st.hal)<=1) no.push(p); else if(no[no.length-1]!==-1) no.push(-1); }
+    h+='<nav class="tbl-hal" aria-label="Halaman tabel"><button type="button" class="btn abu kecil" onclick="tblHal(\''+id+'\','+(st.hal-1)+')"'+(st.hal===0?' disabled':'')+'>Sebelumnya</button>'+
+      no.map(function(p){ return p<0?'<span class="tbl-titik" aria-hidden="true">…</span>':'<button type="button" class="tbl-no'+(p===st.hal?' on':'')+'"'+(p===st.hal?' aria-current="page"':'')+' onclick="tblHal(\''+id+'\','+p+')">'+(p+1)+'</button>'; }).join('')+
+      '<button type="button" class="btn abu kecil" onclick="tblHal(\''+id+'\','+(st.hal+1)+')"'+(st.hal>=jml-1?' disabled':'')+'>Berikutnya</button></nav>';
+  }
+  el.innerHTML=h;
+}
+function tblUrut(id,k){ var st=TBL[id]; if(!st) return; if(st.urut===k) st.arah=-st.arah; else { st.urut=k; st.arah=1; } st.hal=0; gambarTabelData(id); }
+function tblHal(id,p){ var st=TBL[id]; if(!st) return; st.hal=p; gambarTabelData(id); var el=$(st.cfg.wadah); if(el&&el.scrollIntoView) try{ el.scrollIntoView({block:'start'}); }catch(e){} }
+function tblUkuran(id,v){ var st=TBL[id]; if(!st) return; st.ukuran=+v||50; st.hal=0; gambarTabelData(id); }
+function tblCsv(id){
+  var st=TBL[id]; if(!st) return; var cfg=st.cfg, kol=cfg.kolomCsv||cfg.kolom.map(function(c){return {l:c.l,nilai:function(r){return nilaiKolom_(c,r);}};});
+  var rows=barisTerurut_(st);
+  var teks=kol.map(function(c){return csvEsc(c.l);}).join(',')+'\n'+rows.map(function(r){ return kol.map(function(c){ return csvEsc(c.nilai(r)); }).join(','); }).join('\n')+'\n';
+  unduh(cfg.namaCsv,teks); toast(rows.length.toLocaleString('id-ID')+' baris diunduh sebagai CSV.');
 }
 
 // ---------- Form umum (modal) ----------
@@ -426,7 +727,9 @@ function formModal(judul, fields, nilai, simpan){
     } else if(f.t==='select'){
       h+='<div><label for="f_'+f.k+'">'+esc(f.l)+(f.w?' <span class="er">*</span>':'')+'</label><select id="f_'+f.k+'"'+(f.ro?' disabled':'')+'><option value="">-- Pilih --</option>'+
         f.o.map(function(o){ var ov=Array.isArray(o)?o[0]:o, ol=Array.isArray(o)?o[1]:o;
-          return '<option value="'+esc(ov)+'"'+(String(v)===String(ov)?' selected':'')+'>'+esc(ol)+'</option>'; }).join('')+'</select></div>';
+          return '<option value="'+esc(ov)+'"'+(String(v)===String(ov)?' selected':'')+'>'+esc(ol)+'</option>'; }).join('')+
+        // Nilai lama di sheet yang tidak ada di daftar tetap dipertahankan (tidak terhapus saat disimpan).
+        (v!==''&&v!==null&&v!==undefined&&!f.o.some(function(o){ return String(Array.isArray(o)?o[0]:o)===String(v); })?'<option value="'+esc(v)+'" selected>'+esc(v)+' (nilai lama)</option>':'')+'</select></div>';
     } else {
       h+='<div><label for="f_'+f.k+'">'+esc(f.l)+(f.w?' <span class="er">*</span>':'')+'</label><input id="f_'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(v===undefined?'':v)+'"'+(f.ro?' readonly':'')+'></div>';
     }
@@ -454,8 +757,9 @@ function kartuAngka(n,l,k){
   var cls=k==='ok'?'st-ok':(k==='er'?'st-er':(k==='wr'?'st-wr':(k==='ac'?'st-ac':'')));
   return '<div class="stat-box '+cls+'"><div class="angka">'+n+'</div><div class="stat-label">'+esc(l)+'</div></div>';
 }
-function tampilDashboard(){
-  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Memuat dashboard...')+'</div>';
+// Penghasilan > Kelengkapan data & sistem: kelengkapan data bulanan + kesiapan sistem.
+function tampilKesiapan(){
+  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Memuat kelengkapan data...')+'</div>';
   api('apiMuatAwal').then(function(d){
     if(d.sheet_hilang&&d.sheet_hilang.length){
       $('isi').innerHTML='<div class="kartu alert-er"><b>Sheet belum lengkap.</b> Jalankan menu <i>SDMA Assistant &gt; Setup awal sistem</i> di Spreadsheet. Sheet hilang: '+esc(d.sheet_hilang.join(', '))+'</div>'; return;
@@ -482,6 +786,155 @@ function tampilDashboard(){
   }).catch(galat);
 }
 
+// ---------- Dashboard kepegawaian (Paket 3) ----------
+// Satu panggilan apiDashboard; pilihan satker dan bulan diolah di klien.
+var DB={d:null,sk:'ALL',kt:'kp',bl:-1,tbl:false};
+var DB_BL3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+var DB_MASUK={BARU:'CPNS dan PPPK baru',MUTASI_MASUK:'Mutasi masuk'};
+var DB_KELUAR={MENGUNDURKAN_DIRI:'Mengundurkan diri',MENINGGAL:'Meninggal dunia',MUTASI_KELUAR:'Mutasi keluar',PENSIUN:'Pensiun',LAINNYA:'Lainnya'};
+function dbF1(v){ return Number(v).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1}); }
+function dbPc(v){ return dbF1(v)+'%'; }
+function dbM(v){ return 'Rp '+Number(v/1e9).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' M'; }
+function dbRp(v){ return 'Rp '+rp(Math.round(v)); }
+function dbJml(a){ return a.reduce(function(t,x){return t+(Number(x)||0);},0); }
+function dbNama(){ if(DB.sk==='ALL') return 'semua satker'; var s=DB.d.satker.filter(function(x){return x.kode===DB.sk;})[0]; return s?s.nama:DB.sk; }
+function dbNamaSk(kode){ var s=DB.d.satker.filter(function(x){return x.kode===String(kode);})[0]; return s?s.nama:String(kode||''); }
+function dbCocok(kode){ return DB.sk==='ALL'||String(kode)===DB.sk; }
+function dbBadge(ok,teks){ return '<span class="badge '+(ok===true?'ok':ok===false?'wr':'neu')+'">'+(ok===true?'&#10003; ':ok===false?'&#9888; ':'')+esc(teks)+'</span>'; }
+
+function dbRealisasiHtml(){
+  var r=DB.d.realisasi, bl=DB.bl, tahun=DB.d.tahun;
+  var head='<div class="db-head"><div class="db-h2">Realisasi belanja pegawai '+tahun+'</div><span class="db-scope">Seluruh DIPA, tidak per satker</span></div>';
+  if(bl<0) return head+kosongState('Belum ada data realisasi tahun ini.','Unggah data gaji, tukin, uang makan, atau PJLP di menu Rekam Data Bulanan.','<button class="btn kecil" onclick="buka(\'rekam\')">Buka Rekam Data Bulanan</button>');
+  var m51=r.mak.filter(function(m){return String(m.kelompok)==='51';}), R=r.ringkas51;
+  var pagu=R.pagu;
+  var mon=[]; for(var i=0;i<12;i++) mon.push(r.bulan_ada[i]?R.bulan_semua[i]:null);
+  var kumM=function(m){ return dbJml(m.bulan.slice(0,bl+1)); };
+  var kum=dbJml(mon.slice(0,bl+1).map(function(v){return v||0;})), kb=mon[bl]||0;
+  // Persen hanya dari MAK yang berpagu, supaya MAK tanpa pagu tidak menggelembungkan serapan.
+  var kumBp=dbJml(R.bulan_berpagu.slice(0,bl+1));
+  var lin=(bl+1)/12*100, p=pagu?kumBp/pagu*100:0, gap=lin-p;
+  var judul=pagu?('Belanja pegawai s.d. '+BULAN[bl]+' terserap '+dbPc(p)+', '+(Math.abs(gap)<1?'sejalan dengan garis linier':(gap>0?dbF1(gap)+' poin di bawah':dbF1(-gap)+' poin di atas')+' garis linier')+'.')
+    :('Belanja pegawai s.d. '+BULAN[bl]+': '+dbM(kum)+'.');
+  var h='<div class="db-head"><div class="db-h2">'+esc(judul)+'</div><span class="db-scope">Seluruh DIPA, tidak per satker</span></div>'+
+    '<p class="db-sub">Gabungan seluruh data gaji, tukin, dan uang makan yang dibayar (akun 51). Garis linier '+dbPc(lin)+' berarti pagu habis merata dalam 12 bulan. Lonjakan biasanya dari THR atau gaji ke-13.</p>';
+  if(!pagu) h+='<div class="kartu alert-wr" style="padding:10px;box-shadow:none">&#9888; <b>Pagu '+tahun+' belum diisi.</b> Isi sheet <b>Pagu_MAK</b> (tahun, kode_mak, uraian, kelompok, pagu) supaya persentase serapan muncul.</div>';
+  if(pagu&&R.tanpa_pagu.length) h+='<div class="kartu alert-wr" style="padding:10px;box-shadow:none">&#9888; <b>'+R.tanpa_pagu.length+' MAK akun 51 belum punya pagu</b> ('+esc(R.tanpa_pagu.join(', '))+'). Realisasinya ikut nominal, tetapi tidak ikut persen serapan. Lengkapi sheet <b>Pagu_MAK</b>.</div>';
+  if(r.belum_dipetakan.length){
+    h+='<div class="kartu alert-wr" style="padding:10px;box-shadow:none">&#9888; <b>'+r.belum_dipetakan.length+' komponen belum punya MAK</b>, jadi tidak masuk tabel di bawah. Isi kode_mak di sheet <b>Pemetaan_MAK</b>: '+
+      r.belum_dipetakan.map(function(b){ return esc(b.status+' '+b.sumber)+' ('+dbRp(dbJml(b.bulan.slice(0,bl+1)))+')'; }).join(', ')+'.</div>';
+  }
+  h+='<div class="baris" style="margin:6px 0 14px"><div style="max-width:220px"><label for="dbBln">Bulan realisasi</label><select id="dbBln" onchange="setDb(\'bl\',+this.value)">'+
+    BULAN.map(function(b,i){ return r.bulan_ada[i]?'<option value="'+i+'" '+(i===bl?'selected':'')+'>'+b+' '+tahun+'</option>':''; }).join('')+'</select></div></div>';
+  h+='<div class="db-kpi"><div>Dibayar bulan '+BULAN[bl]+'<b>'+dbM(kb)+'</b><small>akun 51</small></div><div>Realisasi s.d. '+BULAN[bl]+'<b>'+dbM(kum)+'</b><small>'+(pagu?dbPc(p)+' dari pagu'+(R.tanpa_pagu.length?' (MAK berpagu)':''):'pagu belum diisi')+'</small></div>'+
+    '<div>Pagu akun 51<b>'+(pagu?dbM(pagu):'—')+'</b><small>tahun anggaran '+tahun+'</small></div><div>Sisa pagu<b>'+(pagu?dbM(pagu-kum):'—')+'</b><small>untuk '+(11-bl)+' bulan lagi</small></div></div>';
+  h+='<h3><span>Realisasi per bulan (Rp miliar)</span><button class="btn abu kecil" aria-pressed="'+DB.tbl+'" onclick="setDb(\'tbl\','+(!DB.tbl)+')">'+(DB.tbl?'Lihat sebagai grafik':'Lihat sebagai tabel')+'</button></h3>';
+  if(DB.tbl){
+    var c=0;
+    h+='<div class="wrap"><table><thead><tr><th>Bulan</th><th class="num">Realisasi</th><th class="num">Kumulatif</th></tr></thead><tbody>'+
+      mon.map(function(v,i){ if(v===null) return ''; c+=v; return '<tr><td>'+BULAN[i]+'</td><td class="num">'+dbRp(v)+'</td><td class="num">'+dbRp(c)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  } else {
+    var mx=Math.max.apply(null,mon.filter(function(v){return v!==null;}).concat([1]));
+    var step=Math.pow(10,Math.floor(Math.log10(mx/4)))||1, top=Math.ceil(mx/(4*step))*4*step;
+    h+='<div class="db-chart"><div class="db-yax">'+[0,.25,.5,.75,1].map(function(k){ return '<div class="'+(k===0?'base':'')+'" style="top:'+(100-k*100)+'%"><span>'+dbF1(top*k/1e9).replace(/,0$/,'')+'</span></div>'; }).join('')+'</div>'+
+      '<div class="db-cols">'+mon.map(function(v,i){
+        if(v===null) return '<div class="db-col na" data-tip="'+BULAN[i]+': belum ada data"></div>';
+        return '<button class="db-col '+(i===bl?'on':'')+'" onclick="setDb(\'bl\','+i+')" data-tip="'+esc(BULAN[i]+' '+tahun+': '+dbRp(v))+'" aria-label="'+esc(BULAN[i]+': '+dbRp(v))+'">'+(i===bl?'<em>'+dbF1(v/1e9)+'</em>':'')+'<span style="height:'+(v/top*100)+'%"></span></button>';
+      }).join('')+'</div></div><div class="db-colx">'+DB_BL3.map(function(b,i){return '<span class="'+(i===bl?'on':'')+'">'+b+'</span>';}).join('')+'</div>'+
+      '<p class="db-note">Klik batang untuk memilih bulan.</p>';
+  }
+  h+='<h3 style="margin-top:20px"><span>Serapan per MAK s.d. '+BULAN[bl]+'</span></h3>'+
+    '<p class="db-sub">Garis tegak pada batang adalah garis linier '+dbPc(lin)+'. <b>Tertinggal</b> berarti lebih dari 6 poin di bawah garis itu.</p>';
+  if(!r.mak.length) return h+kosongState('Belum ada MAK.','Isi sheet Pagu_MAK dan Pemetaan_MAK.');
+  var grup=[['51','Belanja pegawai (akun 51)']], lain=r.mak.filter(function(m){return String(m.kelompok)!=='51';});
+  if(lain.length) grup.push(['LAIN','Di luar belanja pegawai']);
+  h+='<div class="wrap"><table><thead><tr><th>Akun</th><th>Uraian</th><th class="num">Bulan '+DB_BL3[bl]+'</th><th class="num">S.d. '+DB_BL3[bl]+'</th><th class="num">Pagu</th><th class="num">% pagu</th><th style="min-width:140px">Serapan</th><th>Status</th></tr></thead><tbody>';
+  grup.forEach(function(g){
+    var daftar=g[0]==='51'?m51:lain; if(!daftar.length) return;
+    h+='<tr class="db-grp"><td colspan="8">'+g[1]+'</td></tr>';
+    daftar.forEach(function(m){
+      var k=kumM(m), q=m.pagu?k/m.pagu*100:null, low=q!==null&&lin-q>6;
+      h+='<tr><td class="mono">'+esc(m.kode)+'</td><td>'+esc(m.uraian||'(uraian belum diisi)')+'</td><td class="num">'+dbRp(m.bulan[bl])+'</td><td class="num">'+dbRp(k)+'</td><td class="num">'+(m.pagu?dbRp(m.pagu):'—')+'</td><td class="num">'+(q===null?'—':dbPc(q))+'</td>'+
+        '<td>'+(q===null?'<span class="m" style="font-size:12px">pagu belum ada</span>':'<div class="db-pg" data-tip="'+esc(m.kode+': '+dbPc(q)+' dari pagu; linier '+dbPc(lin))+'"><span style="width:'+Math.min(q,100)+'%"></span><em style="left:'+lin+'%"></em></div>')+'</td>'+
+        '<td>'+(q===null?'':dbBadge(!low,low?'Tertinggal':'Sesuai'))+'</td></tr>';
+    });
+  });
+  h+='<tr class="db-tot"><td></td><td>Total akun 51</td><td class="num">'+dbRp(kb)+'</td><td class="num">'+dbRp(kum)+'</td><td class="num">'+(pagu?dbRp(pagu):'—')+'</td><td class="num">'+(pagu?dbPc(p):'—')+'</td><td></td><td></td></tr></tbody></table></div>';
+  return h;
+}
+
+function dbKarierHtml(){
+  var k=DB.d.karier, ha=DB.d.hari_alert, f=function(a){ return a.filter(function(r){return dbCocok(r.kode_satker);}); };
+  var kp=f(k.kp), kgb=f(k.kgb), pl=f(k.plafon), jf=f(k.jf);
+  var hit=function(a,fn){ return a.filter(fn).length; };
+  var T={
+    kp:{a:kp.length,l:'Kenaikan pangkat dalam '+ha+' hari',s:hit(kp,function(r){return r.ok;})+' siap usul, '+hit(kp,function(r){return r.ok===false;})+' terlambat',rows:kp},
+    kgb:{a:kgb.length,l:'KGB dalam '+ha+' hari',s:hit(kgb,function(r){return r.status==='Bulan ini';})+' bulan ini, '+hit(kgb,function(r){return r.status==='Terlambat';})+' terlambat',rows:kgb},
+    plf:{a:pl.length,l:'Sudah di batas pangkat',s:'Tidak bisa naik pangkat reguler lagi',rows:pl},
+    jf:{a:hit(jf,function(r){return /naik jenjang/i.test(r.status);}),l:'AK cukup untuk naik jenjang',s:'Dari '+jf.length+' pejabat fungsional',rows:jf}
+  };
+  var x=T[DB.kt];
+  var h='<div class="db-head"><div class="db-h3">Karier yang perlu diurus</div><span class="db-scope">Ikut pilihan satker</span></div><p class="db-sub">Klik kotak untuk melihat nama pegawainya. Klik nama untuk membuka profil.</p>'+
+    '<div class="db-tiles">'+Object.keys(T).map(function(id){ return '<button class="db-tile '+(DB.kt===id?'on':'')+'" aria-pressed="'+(DB.kt===id)+'" onclick="setDb(\'kt\',\''+id+'\')"><div class="a">'+T[id].a+'</div><div class="l">'+esc(T[id].l)+'</div><div class="s">'+esc(T[id].s)+'</div></button>'; }).join('')+'</div>';
+  DB.karRows=x.rows;
+  h+='<div id="dbKarTbl"></div>';
+  if(DB.kt==='plf'){
+    var kosong=0; Object.keys(k.plafon_kosong).forEach(function(s){ if(dbCocok(s)) kosong+=k.plafon_kosong[s]; });
+    var nPend={}; pl.forEach(function(r){ var p=String(r.ket).split(',')[0]; nPend[p]=(nPend[p]||0)+1; });
+    h+='<h3 style="margin-top:16px"><span>Batas pangkat reguler menurut ijazah</span></h3><div class="wrap"><table><thead><tr><th>Pendidikan</th><th>Pangkat tertinggi</th><th class="num">Sudah di batas</th></tr></thead><tbody>'+
+      k.plafon_ringkas.map(function(p){ return '<tr><td>'+esc(p.label)+'</td><td>'+esc(p.batas)+'</td><td class="num">'+(nPend[p.label]||0)+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+      (kosong?'<div class="kartu alert-wr" style="padding:10px;margin-top:10px;box-shadow:none">&#9888; '+kosong+' PNS belum terisi pendidikan_terakhir atau golongannya tidak terbaca, jadi belum diperiksa.</div>':'')+
+      '<div class="db-legal">PP 99/2000 jo. PP 12/2002 Pasal 8. Batas yang berlaku adalah yang lebih rendah antara batas ijazah dan rentang pangkat jenjang JF. Jalan keluar: penyesuaian ijazah (Pasal 18), tugas belajar, atau naik jenjang/pindah ke jabatan fungsional yang sesuai.</div>';
+  }
+  return h;
+}
+
+function gambarTabelKarier(){
+  if(!$('dbKarTbl')) return;
+  tabelData('kar',{wadah:'dbKarTbl',baris:DB.karRows||[],satuan:'pegawai',resetHal:true,namaCsv:'karier_'+DB.kt+'.csv',ukuran:10,
+    kosong:'<p class="m" style="text-align:center;padding:14px">Tidak ada pegawai di kelompok ini.</p>',
+    kolom:[{k:'nama',l:'Pegawai',kunci:true,html:function(r){return '<button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(r.nip)+')">'+esc(r.nama)+'</button>';}},
+      {k:'ket',l:'Keterangan'},{k:'satker',l:'Satker',nilai:function(r){return dbNamaSk(r.kode_satker);}},
+      {k:'status',l:'Status',html:function(r){return dbBadge(r.ok,r.status);}}]});
+}
+function dbJpHtml(){
+  var d=DB.d, rows=d.jp.filter(function(j){return j.wajib>0;}), nm={}; d.satker.forEach(function(s){nm[s.kode]=s.nama;});
+  var pil=rows.filter(function(j){return dbCocok(j.kode);});
+  var a=dbJml(pil.map(function(j){return j.wajib;})), b=dbJml(pil.map(function(j){return j.memenuhi;}));
+  var h='<div class="db-head"><div class="db-h3">'+(a?dbPc(b/a*100)+' ASN sudah memenuhi target JP '+d.tahun:'Target JP '+d.tahun)+'</div><span class="db-scope">Ikut pilihan satker</span></div>'+
+    '<p class="db-sub">Target '+d.target_jp.pns+' JP (PNS) dan '+d.target_jp.pppk+' JP (PPPK) setahun. '+(a?(a-b)+' ASN belum mencapainya dengan JP yang sudah diverifikasi.':'')+' Garis tegak menandai ambang 75%.</p>';
+  if(!rows.length) return h+kosongState('Belum ada ASN wajib JP.','Pastikan Data_Pegawai berisi PNS/PPPK aktif.');
+  h+=rows.map(function(j){ var q=j.memenuhi/j.wajib*100;
+    return '<div class="db-hb" style="'+(DB.sk!=='ALL'&&DB.sk!==j.kode?'opacity:.35':'')+'"><span class="lb" title="'+esc(nm[j.kode]||j.kode)+'">'+esc(nm[j.kode]||j.kode)+'</span><div class="t" data-tip="'+esc((nm[j.kode]||j.kode)+': '+j.memenuhi+' dari '+j.wajib+' ASN')+'"><span style="width:'+q+'%"></span><em style="left:75%"></em></div><span class="v">'+Math.round(q)+'% '+(q<75?dbBadge(false,'Rendah'):'')+'</span></div>';
+  }).join('');
+  return h+'<p class="db-note">Hanya JP berstatus Valid yang dihitung. JP yang menunggu verifikasi belum ikut.</p>';
+}
+
+function dbMutasiHtml(){
+  var m=DB.d.mutasi, jml=function(o){ var t=0; Object.keys(o).forEach(function(s){ if(dbCocok(s)) t+=o[s]; }); return t; };
+  var masuk=Object.keys(DB_MASUK).map(function(k){return [DB_MASUK[k],jml(m.masuk[k]||{})];});
+  var keluar=Object.keys(DB_KELUAR).map(function(k){return [DB_KELUAR[k],jml(m.keluar[k]||{})];}).filter(function(x){return x[1]>0||x[0]!=='Lainnya';});
+  var mi=dbJml(masuk.map(function(x){return x[1];})), ke=dbJml(keluar.map(function(x){return x[1];}));
+  var mx=Math.max.apply(null,masuk.concat(keluar).map(function(x){return x[1];}).concat([1]));
+  var blok=function(judul,arr){ return '<div><b style="font-family:var(--font-head)">'+judul+'</b>'+arr.map(function(x){
+    return '<div class="db-hb" style="grid-template-columns:150px minmax(0,1fr) 28px"><span style="font-size:13.5px">'+esc(x[0])+'</span><div class="t" data-tip="'+esc(x[0]+': '+x[1]+' orang')+'"><span style="width:'+(x[1]/mx*100)+'%"></span></div><span class="v">'+x[1]+'</span></div>'; }).join('')+'</div>'; };
+  return '<div class="db-head"><div class="db-h3">Sepanjang '+DB.d.tahun+': '+mi+' ASN masuk, '+ke+' keluar</div><span class="db-scope">Ikut pilihan satker</span></div>'+
+    '<p class="db-sub">Perubahan bersih '+(mi-ke>=0?'+':'')+(mi-ke)+' ASN di '+esc(dbNama())+'. PJLP tidak dihitung di sini karena mengikuti masa kontrak.</p>'+
+    '<div class="db-g2" style="gap:24px;margin:0">'+blok('Masuk',masuk)+blok('Keluar',keluar)+'</div>'+
+    (m.tanpa_tanggal?'<div class="kartu alert-wr" style="padding:10px;margin-top:12px;box-shadow:none">&#9888; '+m.tanpa_tanggal+' ASN nonaktif belum punya tanggal_keluar, jadi belum terhitung. Lengkapi di menu Pegawai.</div>':'');
+}
+
+function pasangTipDashboard(){
+  if($('dbTip')) return;
+  var tip=document.createElement('div'); tip.id='dbTip'; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+  document.addEventListener('mousemove',function(e){
+    var t=e.target.closest&&e.target.closest('[data-tip]');
+    if(!t){ tip.style.display='none'; return; }
+    tip.textContent=t.getAttribute('data-tip'); tip.style.display='block';
+    tip.style.left=Math.min(e.clientX+14,window.innerWidth-tip.offsetWidth-8)+'px'; tip.style.top=(e.clientY+16)+'px';
+  });
+}
+
 // ---------- Singkatan: tooltip ----------
 var SINGKATAN={KGB:'Kenaikan Gaji Berkala',KP:'Kenaikan Pangkat',BUP:'Batas Usia Pensiun',TMT:'Terhitung Mulai Tanggal',JP:'Jam Pelajaran pengembangan kompetensi',
   AK:'Angka Kredit',JF:'Jabatan Fungsional',PNS:'Pegawai Negeri Sipil',PPPK:'Pegawai Pemerintah dengan Perjanjian Kerja',PJLP:'Penyedia Jasa Lainnya Perorangan',
@@ -491,95 +944,350 @@ function kosongState(judul,petunjuk,aksiHtml){
   return '<div class="kosong-state"><b>'+esc(judul)+'</b><div class="m">'+petunjuk+'</div>'+(aksiHtml?'<div style="margin-top:10px">'+aksiHtml+'</div>':'')+'</div>';
 }
 
-// ---------- Beranda: Bulan ini yang harus beres ----------
-var BRD={data:null,kel:'AKTIF',jenis:'',cari:''};
-var KEL_BRD={TERLAMBAT:['Terlambat','er'],BULAN_INI:['Jatuh tempo bulan ini','wr'],BERIKUTNYA:['Siapkan sekarang',''],TINJAU:['Perlu ditinjau','']};
-var JENIS_BRD={KGB:'KGB',KP:'KP',BUP:'BUP',KONTRAK:'Kontrak',ROTASI:'Rotasi',TIMELINE:'Target manual'};
 var LABEL_FIELD_BRD={tmt_kgb_terakhir:'TMT KGB terakhir',tmt_pangkat_terakhir:'TMT pangkat terakhir',tanggal_lahir:'tanggal lahir',akhir_kontrak_pppk_pjlp:'tanggal akhir kontrak',tmt_masuk_unit:'TMT masuk unit'};
-var LAYANAN_FIELD_BRD={tmt_kgb_terakhir:'KGB',tmt_pangkat_terakhir:'KP',tanggal_lahir:'BUP',akhir_kontrak_pppk_pjlp:'Kontrak',tmt_masuk_unit:'Rotasi'};
+// ---------- Beranda: grafik yang bisa diklik ke daftar kerja ----------
+// Satu kali muat: apiBeranda (jadwal layanan 12 bulan) + apiDashboard (komposisi, realisasi, karier).
+// Dashboard boleh gagal (mis. sheet Pagu_MAK belum dibuat): Beranda tetap tampil, bagian itu diberi pesan.
+var BRD={data:null,siap:false};
+var BRDV={angka:false};
+var LAY_BRD=[
+  {k:'KGB',l:'KGB',s:'KGB',c:'#257DE0'},
+  {k:'KP',l:'Kenaikan pangkat',s:'kenaikan pangkat',c:'#F47230'},
+  {k:'BUP',l:'Pensiun',s:'pensiun',c:'#C98A00'},
+  {k:'KONTRAK',l:'Kontrak PPPK/PJLP',s:'kontrak PPPK/PJLP',c:'#E0609A'},
+  {k:'TIMELINE',l:'Target manual',s:'target manual',c:'#00A383'}
+];
+var LAY_LAIN={ROTASI:{l:'Rotasi / mutasi',c:'#7C3AED'},JENJANG:{l:'Kenaikan jenjang JF',c:'#0E7490'}};
+function layInfo(k){ for(var i=0;i<LAY_BRD.length;i++) if(LAY_BRD[i].k===k) return LAY_BRD[i]; return LAY_LAIN[k]?{k:k,l:LAY_LAIN[k].l,c:LAY_LAIN[k].c}:{k:k,l:k,c:'#6B7280'}; }
+var KEL_ANT={
+  TERLAMBAT:{l:'Terlambat',cls:'er',ikon:'M12 7v6M12 17v.01M12 3l9 17H3z'},
+  BULAN_INI:{l:'Bulan ini',cls:'wr',ikon:'M8 3v4M16 3v4M4 8h16M4 5h16v16H4z'},
+  MENDATANG:{l:'Mendatang',cls:'neu',ikon:'M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z'},
+  TINJAU:{l:'Perlu ditinjau',cls:'info',ikon:'M10 4a6 6 0 104 10.5L20 20'}
+};
+function ikonSvg(d,uk){ return '<svg width="'+(uk||14)+'" height="'+(uk||14)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"></path></svg>'; }
+
+function muatDataBeranda(paksa){
+  if(!paksa&&BRD.siap) return Promise.resolve();
+  var pDb=api('apiDashboard').then(function(d){
+    DB.d=d; DB.err=null;
+    var ada=d.realisasi.bulan_ada, last=-1; for(var i=0;i<12;i++) if(ada[i]) last=i; DB.bl=last;
+  }).catch(function(e){ DB.d=null; DB.err=e; });
+  return Promise.all([api('apiBeranda'),pDb]).then(function(x){ BRD.data=x[0]; BRD.siap=true; aturBadgeNav(); });
+}
+function bulanKe(iso){
+  var d=BRD.data; if(!iso||!d) return null;
+  var y0=+d.per.slice(0,4), m0=+d.per.slice(5,7), y=+String(iso).slice(0,4), m=+String(iso).slice(5,7);
+  if(!y||!m) return null; return (y-y0)*12+(m-m0);
+}
+function namaBulanKe(i,pendek){
+  var d=BRD.data, m0=+d.per.slice(5,7)-1, y0=+d.per.slice(0,4), t=m0+i, m=((t%12)+12)%12, y=y0+Math.floor(t/12);
+  return pendek?DB_BL3[m]+((m===0||i===0)?' '+String(y).slice(2):''):BULAN[m]+' '+y;
+}
+// Daftar kerja lengkap: butir server + kenaikan jenjang JF yang AK-nya sudah cukup (dari dashboard, tanpa tanggal).
+function antrianBaris(){
+  var d=BRD.data; if(!d) return [];
+  var rows=d.butir.map(function(b,i){ var o=Object.assign({},b); o._i=i; o.bi=bulanKe(b.tanggal); return o; });
+  if(DB.d&&DB.d.karier&&DB.d.karier.jf){
+    DB.d.karier.jf.forEach(function(r,i){
+      if(!/naik jenjang/i.test(r.status)) return;
+      rows.push({_i:'j'+i,nip:r.nip,nama:r.nama,status_pegawai:'PNS',satker:dbNamaSk(r.kode_satker),kode_satker:r.kode_satker,jenis:'JENJANG',layanan:'Kenaikan jenjang JF',
+        tanggal:'',sisa:null,bi:null,kelompok:'TINJAU',langkah:'AK sudah cukup ('+r.ket+'). Cek syarat uji kompetensi, lalu siapkan usul kenaikan jenjang.',status:r.status});
+    });
+  }
+  return rows;
+}
+function cocokKelAnt(b,k){
+  if(k==='SEMUA') return true;
+  if(k==='AKTIF') return b.kelompok==='TERLAMBAT'||b.kelompok==='BULAN_INI';
+  if(k==='TIGA') return b.bi!==null&&b.bi>=1&&b.bi<=3&&b.kelompok!=='TERLAMBAT';
+  if(k==='TINJAU') return b.kelompok==='TINJAU'||!!b.tinjau_plafon;
+  return b.kelompok===k;
+}
+function hitungKualitasRingkas(d){
+  var n=0, dk=d.data_kosong||{}, dv=d.data_tidak_valid||{};
+  Object.keys(dk).forEach(function(k){ n+=dk[k]||0; }); Object.keys(dv).forEach(function(k){ n+=dv[k]||0; });
+  return n+(d.jenjang_aneh_total||0);
+}
+function keAntrian(f){ ANT=Object.assign({kel:'SEMUA',jenis:'',bulan:'',sk:'',cari:''},f||{}); if(TBL.ant) TBL.ant.hal=0; buka('antrian'); }
 
 function tampilBeranda(){
-  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Menghitung layanan yang jatuh tempo...')+'</div>';
-  api('apiBeranda').then(function(d){
-    BRD.data=d;
-    gambarBeranda();
-  }).catch(function(e){
-    if(!$('isi')) return;
-    $('isi').innerHTML='<div class="kartu alert-er">'+esc(e.message||String(e))+'</div>';
+  if(!BRD.siap) $('isi').innerHTML='<div class="kartu">'+loadingHtml('Menghitung jadwal layanan dan ringkasan...')+'</div>';
+  muatDataBeranda(false).then(gambarBeranda).catch(function(e){
+    if($('isi')) $('isi').innerHTML='<div class="kartu alert-er">'+esc(e.message||String(e))+'</div>';
   });
 }
-
-function setBrd(k,v){ BRD[k]=v; gambarBeranda(); }
+function muatUlangBeranda(){ BRD.siap=false; tampilBeranda(); }
 
 function gambarBeranda(){
-  var d=BRD.data; if(!d||!$('isi')) return;
-  var r=d.ringkas;
-  var kartu=function(kel){ var m=KEL_BRD[kel];
-    return '<div class="stat-box klik '+(m[1]?'st-'+m[1]:'')+'" role="button" tabindex="0" title="Tampilkan hanya: '+esc(m[0])+'" onclick="setBrd(\'kel\',\''+kel+'\')">'+
-      '<div class="angka">'+(r[kel]||0)+'</div><div class="stat-label">'+esc(m[0])+'</div></div>'; };
-  var h='<div class="kartu"><h3><span>Bulan ini yang harus beres · '+esc(d.bulan_label)+'</span>'+
-      '<span class="baris-aksi"><button class="btn abu kecil" onclick="tampilBeranda()" title="Hitung ulang dari Data_Pegawai">Muat ulang</button></span></h3>'+
-    '<p class="m" style="margin-top:0">Dihitung langsung dari Data_Pegawai per <b class="mono">'+esc(d.per)+'</b> untuk '+d.total_aktif+' pegawai aktif. '+
-      'Peringatan dini H-'+esc(d.hari_alert)+' (ubah di Pengaturan &gt; Umum); pensiun H-365.</p>'+
-    '<div class="grid">'+kartu('TERLAMBAT')+kartu('BULAN_INI')+kartu('BERIKUTNYA')+kartu('TINJAU')+'</div>';
+  var d=BRD.data; if(!d||!$('isi')||S.rute!=='beranda') return;
+  var rows=antrianBaris();
+  var hit=function(k){ return rows.filter(function(b){return cocokKelAnt(b,k);}).length; };
+  var nKual=hitungKualitasRingkas(d), nPantau=rows.filter(function(b){return b.bi!==null&&b.bi>=0&&b.bi<12;}).length;
+  var h='<header class="br-head"><div><h1 class="br-h1">Beranda</h1>'+
+    '<p class="m" style="margin:6px 0 0">Dihitung dari Data_Pegawai per <b class="mono">'+esc(d.per)+'</b> untuk '+d.total_aktif.toLocaleString('id-ID')+' pegawai aktif. '+nPantau.toLocaleString('id-ID')+' layanan dalam 12 bulan ke depan.</p></div>'+
+    '<div class="baris-aksi">'+(nKual?'<button type="button" class="btn abu br-kual" onclick="buka(\'kualitas\')"><span class="br-kual-n">'+nKual+'</span> data kunci kosong atau tidak valid, jadi sebagian layanan tidak terpantau</button>':'')+
+    '<button type="button" class="btn abu kecil" onclick="muatUlangBeranda()" title="Hitung ulang dari sheet">Muat ulang</button></div></header>';
 
-  // Filter (pola: filter di atas, daftar di bawah)
-  var chipKel=[['AKTIF','Terlambat + bulan ini'],['SEMUA','Semua']].concat(Object.keys(KEL_BRD).map(function(k){return [k,KEL_BRD[k][0]];}));
-  h+='<div class="filter-bar"><div style="min-width:auto"><label>Tampilkan</label><div class="baris-aksi">'+
-    chipKel.map(function(c){return '<button type="button" class="chip '+(BRD.kel===c[0]?'on':'')+'" onclick="setBrd(\'kel\',\''+c[0]+'\')">'+esc(c[1])+'</button>';}).join('')+'</div></div>'+
-    '<div><label for="brdJenis">Layanan</label><select id="brdJenis" onchange="setBrd(\'jenis\',this.value)"><option value="">Semua layanan</option>'+
-      Object.keys(JENIS_BRD).map(function(j){return '<option value="'+j+'" '+(BRD.jenis===j?'selected':'')+'>'+esc(JENIS_BRD[j])+'</option>';}).join('')+'</select></div>'+
-    '<div style="flex:1"><label for="brdCari">Cari nama / NIP</label><input id="brdCari" value="'+esc(BRD.cari)+'" placeholder="ketik lalu Enter" onkeydown="if(event.key===\'Enter\')setBrd(\'cari\',this.value)"></div>'+
-  '</div></div>';
+  // Ubin "perlu tindakan": bayangan = bisa diklik
+  var t3a=namaBulanKe(1), t3b=namaBulanKe(3);
+  var ubin=[
+    ['TERLAMBAT','Terlambat',hit('TERLAMBAT'),'Tenggat sudah lewat, segera proses','er',KEL_ANT.TERLAMBAT.ikon],
+    ['BULAN_INI',BULAN[+d.per.slice(5,7)-1]+' ini',hit('BULAN_INI'),'Jatuh tempo bulan ini','wr',KEL_ANT.BULAN_INI.ikon],
+    ['TIGA','3 bulan ke depan',hit('TIGA'),t3a.split(' ')[0]+' sampai '+t3b,'',KEL_ANT.MENDATANG.ikon],
+    ['TINJAU','Perlu ditinjau',hit('TINJAU'),'KP JF, batas pangkat ijazah, jenjang, rotasi','info',KEL_ANT.TINJAU.ikon]
+  ];
+  h+='<section class="br-ubin" aria-label="Perlu tindakan">'+ubin.map(function(u){
+    return '<button type="button" class="br-tile '+u[4]+'" onclick="keAntrian({kel:\''+u[0]+'\'})"><span class="br-tile-l">'+ikonSvg(u[5],18)+esc(u[1])+'</span>'+
+      '<span class="br-tile-n">'+u[2].toLocaleString('id-ID')+'</span><span class="br-tile-k">'+esc(u[3])+'</span></button>';
+  }).join('')+'</section>';
 
-  var q=String(BRD.cari||'').toLowerCase();
-  var daftar=d.butir.filter(function(b){
-    if(BRD.kel==='AKTIF'&&b.kelompok!=='TERLAMBAT'&&b.kelompok!=='BULAN_INI') return false;
-    if(BRD.kel!=='AKTIF'&&BRD.kel!=='SEMUA'&&b.kelompok!==BRD.kel) return false;
-    if(BRD.jenis&&b.jenis!==BRD.jenis) return false;
-    if(q&&String(b.nama).toLowerCase().indexOf(q)<0&&String(b.nip).indexOf(q)<0) return false;
+  h+='<section class="kartu br-kartu">'+jadwalHtml(rows)+'</section>';
+  h+='<div class="db-g2">'+'<section class="kartu br-kartu">'+komposisiHtml()+'</section>'+'<section class="kartu br-kartu">'+serapanHtml()+'</section></div>';
+  h+='<p class="db-note">Sumber: Data_Pegawai (jadwal &amp; komposisi), unggahan bulanan + Pagu_MAK + Pemetaan_MAK (serapan), Monitoring AK JF (jenjang). '+
+    (d.terpotong?'<b class="er">Data jadwal dipotong '+d.butir.length.toLocaleString('id-ID')+' dari '+d.butir_total.toLocaleString('id-ID')+' butir.</b>':'')+'</p>';
+  $('isi').innerHTML=h;
+  pasangTipDashboard();
+}
+
+function jadwalHtml(rows){
+  var per=[], i, j; for(i=0;i<12;i++){ var c={}; LAY_BRD.forEach(function(l){c[l.k]=0;}); per.push(c); }
+  rows.forEach(function(b){ if(b.bi!==null&&b.bi>=0&&b.bi<12&&per[b.bi][b.jenis]!==undefined) per[b.bi][b.jenis]++; });
+  var tot=per.map(function(c){ return LAY_BRD.reduce(function(a,l){return a+c[l.k];},0); });
+  var mx=Math.max.apply(null,tot), iMx=tot.indexOf(mx);
+  var judul;
+  if(!mx) judul='Tidak ada layanan terjadwal dalam 12 bulan ke depan';
+  else { var dom=LAY_BRD[0].k; LAY_BRD.forEach(function(l){ if(per[iMx][l.k]>per[iMx][dom]) dom=l.k; });
+    judul=namaBulanKe(iMx)+' paling padat: '+mx+' layanan, '+per[iMx][dom]+' di antaranya '+layInfo(dom).s; }
+  var langkahY=mx<=4?1:(mx<=20?5:(mx<=60?10:Math.pow(10,Math.floor(Math.log10(mx/4)))*Math.ceil(mx/4/Math.pow(10,Math.floor(Math.log10(mx/4))))));
+  var atas=Math.max(langkahY,Math.ceil(mx/langkahY)*langkahY);
+  var h='<div class="br-judul-baris"><div><h2 class="br-h2">'+esc(judul)+'</h2>'+
+    '<p class="m" style="margin:6px 0 0">Jadwal layanan 12 bulan ke depan. Klik batang untuk membuka daftar pegawainya. Kenaikan jenjang JF tidak bertanggal, jadi ada di "Perlu ditinjau".</p></div>'+
+    '<button type="button" class="btn abu kecil" aria-pressed="'+BRDV.angka+'" onclick="BRDV.angka=!BRDV.angka;gambarBeranda()">'+(BRDV.angka?'Lihat grafik':'Lihat angka')+'</button></div>'+
+    '<div class="br-leg">'+LAY_BRD.map(function(l){return '<span><i style="background:'+l.c+'"></i>'+esc(l.l)+'</span>';}).join('')+'</div>';
+  if(BRDV.angka){
+    h+='<div class="wrap" style="max-height:none"><table><thead><tr><th class="kunci">Bulan</th>'+LAY_BRD.map(function(l){return '<th class="num">'+esc(l.l)+'</th>';}).join('')+'<th class="num">Jumlah</th></tr></thead><tbody>'+
+      per.map(function(c,i){ return '<tr><td class="kunci"><button type="button" class="peg-link" onclick="keAntrian({bulan:\''+i+'\'})">'+esc(namaBulanKe(i))+'</button></td>'+
+        LAY_BRD.map(function(l){return '<td class="num">'+c[l.k]+'</td>';}).join('')+'<td class="num"><b>'+tot[i]+'</b></td></tr>'; }).join('')+'</tbody></table></div>';
+    return h;
+  }
+  h+='<div class="br-chart"><div class="br-grid" aria-hidden="true">'+[1,.75,.5,.25,0].map(function(k){ return '<div style="top:'+((1-k)*100)+'%"><span>'+Math.round(atas*k)+'</span></div>'; }).join('')+'</div>'+
+    '<div class="br-kols">'+per.map(function(c,i){
+      var seg=LAY_BRD.filter(function(l){return c[l.k]>0;});
+      return '<div class="br-kol'+(i===0?' kini':'')+'"><span class="br-tot">'+(tot[i]||'')+'</span><div class="br-tumpuk" style="height:'+(tot[i]/atas*100)+'%">'+
+        seg.map(function(l,j){ var info=namaBulanKe(i)+', '+l.l+': '+c[l.k]+' pegawai. Klik untuk membuka daftarnya.';
+          return '<button type="button" class="br-seg" style="height:'+(c[l.k]/tot[i]*100)+'%;background:'+l.c+(j===seg.length-1?';border-radius:4px 4px 0 0':'')+'" data-tip="'+esc(info)+'" aria-label="'+esc(info)+'" onclick="keAntrian({bulan:\''+i+'\',jenis:\''+l.k+'\'})"></button>'; }).join('')+
+        '</div></div>';
+    }).join('')+'</div></div>'+
+    '<div class="br-x">'+per.map(function(c,i){ return '<button type="button" class="'+(i===0?'kini':'')+'" onclick="keAntrian({bulan:\''+i+'\'})" aria-label="Buka daftar '+esc(namaBulanKe(i))+'">'+esc(namaBulanKe(i,true))+(i===0?'<small>bulan ini</small>':'')+'</button>'; }).join('')+'</div>';
+  return h;
+}
+
+function komposisiHtml(){
+  if(!DB.d) return '<h2 class="br-h3">Komposisi pegawai per satker</h2>'+kosongState('Belum bisa dihitung.',esc(DB.err?DB.err.message:'Data dashboard belum termuat.'));
+  var sk=DB.d.satker.filter(function(s){return s.pns+s.pppk+s.pjlp>0;});
+  if(!sk.length) return '<h2 class="br-h3">Komposisi pegawai per satker</h2>'+kosongState('Belum ada pegawai aktif.','Isi Data_Pegawai lewat menu Pegawai.');
+  var tot=0, pj=0; sk.forEach(function(s){ tot+=s.pns+s.pppk+s.pjlp; pj+=s.pjlp; });
+  var mx=Math.max.apply(null,sk.map(function(s){return s.pns+s.pppk+s.pjlp;}));
+  var K=[['pns','PNS','var(--db-pns)'],['pppk','PPPK','var(--db-pppk)'],['pjlp','PJLP','var(--db-pjlp)']];
+  return '<h2 class="br-h3">'+tot.toLocaleString('id-ID')+' pegawai aktif, '+Math.round(pj/tot*100)+'% di antaranya PJLP</h2>'+
+    '<p class="m" style="margin:6px 0 12px">Per satker. Klik batang untuk membuka daftar pegawainya. PJLP bukan ASN.</p>'+
+    '<div class="db-leg">'+K.map(function(k){return '<span><i style="background:'+k[2]+'"></i>'+k[1]+'</span>';}).join('')+'</div>'+
+    sk.slice().sort(function(a,b){return (b.pns+b.pppk+b.pjlp)-(a.pns+a.pppk+a.pjlp);}).map(function(s){
+      var n=s.pns+s.pppk+s.pjlp;
+      return '<div class="br-komp"><span class="br-komp-l" title="'+esc(s.nama)+'">'+esc(s.nama)+'</span><div class="br-komp-bar" style="width:'+(n/mx*100)+'%">'+
+        K.map(function(k){ if(!s[k[0]]) return ''; var info=s.nama+', '+k[1]+': '+s[k[0]]+' orang';
+          return '<button type="button" class="br-seg" style="width:'+(s[k[0]]/n*100)+'%;background:'+k[2]+'" data-tip="'+esc(info)+'" aria-label="'+esc(info+'. Buka daftar pegawai.')+'" onclick="pegawaiDari('+jq(s.kode)+',\''+k[1]+'\')"></button>'; }).join('')+
+        '</div><span class="br-komp-n">'+n+'</span></div>';
+    }).join('');
+}
+
+function serapanHtml(){
+  var judul='<h2 class="br-h3">Serapan belanja pegawai</h2>';
+  if(!DB.d) return judul+kosongState('Belum bisa dihitung.',esc(DB.err?DB.err.message:'Data dashboard belum termuat.'));
+  var r=DB.d.realisasi, bl=DB.bl, tahun=DB.d.tahun;
+  if(bl<0) return judul+kosongState('Belum ada data realisasi '+tahun+'.','Unggah data gaji, tukin, uang makan, atau PJLP.','<button class="btn kecil" onclick="buka(\'rekam\')">Rekam data bulanan</button>');
+  var R=r.ringkas51, lin=(bl+1)/12*100;
+  var mak=r.mak.filter(function(m){return m.pagu>0;});
+  if(!mak.length) return judul+kosongState('Pagu '+tahun+' belum diisi.','Isi sheet <b>Pagu_MAK</b> (tahun, kode_mak, uraian, kelompok, pagu) supaya persen serapan muncul.','<button class="btn kecil abu" onclick="buka(\'realisasi\')">Lihat realisasi nominal</button>');
+  var kurang=0;
+  var isi=mak.map(function(m){
+    var k=dbJml(m.bulan.slice(0,bl+1)), q=k/m.pagu*100, low=lin-q>6, tinggi=q-lin>6;
+    if(low) kurang++;
+    var st=low?['wr','&#9888; Tertinggal '+dbF1(lin-q)+' poin']:(tinggi?['info','&#9650; Di atas garis, cek sisa pagu']:['ok','&#10003; Sesuai garis']);
+    return '<div class="br-mak"><div class="br-mak-a"><span><b class="mono">'+esc(m.kode)+'</b> '+esc(m.uraian||'')+'</span><b class="mono">'+dbPc(q)+'</b></div>'+
+      '<div class="br-mak-t" data-tip="'+esc(m.kode+': '+dbPc(q)+' dari pagu; garis '+dbPc(lin))+'"><span style="width:'+Math.min(q,100)+'%"></span><em style="left:'+lin+'%"></em></div>'+
+      '<div class="br-mak-b"><span>'+dbM(k)+' dari '+dbM(m.pagu)+'</span><span class="badge '+st[0]+'">'+st[1]+'</span></div></div>';
+  }).join('');
+  var kumBp=dbJml(R.bulan_berpagu.slice(0,bl+1)), p=R.pagu?kumBp/R.pagu*100:0;
+  var h='<div class="br-judul-baris"><h2 class="br-h3" style="max-width:420px">Serapan akun 51 '+(R.pagu?dbPc(p):'')+' s.d. '+BULAN[bl]+(kurang?', '+kurang+' MAK tertinggal':', semua MAK sesuai garis')+'</h2>'+
+    '<label class="br-pilih">Sampai <select onchange="setDb(\'bl\',+this.value)">'+BULAN.map(function(b,i){ return r.bulan_ada[i]?'<option value="'+i+'"'+(i===bl?' selected':'')+'>'+b+' '+tahun+'</option>':''; }).join('')+'</select></label></div>'+
+    '<p class="m" style="margin:6px 0 12px">Realisasi kumulatif terhadap pagu, seluruh DIPA. Garis tegak = garis linier '+dbPc(lin)+'. Tertinggal = lebih dari 6 poin di bawahnya.</p>'+isi+
+    '<div style="margin-top:12px"><button type="button" class="btn abu kecil" onclick="buka(\'realisasi\')">Rincian per bulan dan per MAK</button></div>';
+  return h;
+}
+function pegawaiDari(kode,status){ PEG_PRESET={fk:String(kode),fs:status}; buka('pegawai'); }
+
+// ---------- Layanan Karier > Antrian layanan ----------
+var ANT={kel:'AKTIF',jenis:'',bulan:'',sk:'',cari:''};
+function tampilAntrian(){
+  if(!BRD.siap) $('isi').innerHTML='<div class="kartu">'+loadingHtml('Menyusun antrian layanan...')+'</div>';
+  muatDataBeranda(false).then(gambarAntrian).catch(function(e){ if($('isi')) $('isi').innerHTML='<div class="kartu alert-er">'+esc(e.message||String(e))+'</div>'; });
+}
+function gambarAntrian(){
+  var d=BRD.data; if(!d||!$('isi')||S.rute!=='antrian') return;
+  var opsiBln=''; for(var i=0;i<12;i++) opsiBln+='<option value="'+i+'"'+(ANT.bulan===String(i)?' selected':'')+'>'+esc(namaBulanKe(i))+'</option>';
+  var jenisAda={}; antrianBaris().forEach(function(b){ jenisAda[b.jenis]=1; });
+  var opsiJenis=LAY_BRD.map(function(l){return l.k;}).concat(['ROTASI','JENJANG']).filter(function(k){return jenisAda[k]||ANT.jenis===k;})
+    .map(function(k){ return '<option value="'+k+'"'+(ANT.jenis===k?' selected':'')+'>'+esc(layInfo(k).l)+'</option>'; }).join('');
+  var sks={}; antrianBaris().forEach(function(b){ if(b.satker) sks[b.satker]=1; });
+  $('isi').innerHTML='<header class="br-head"><div><button type="button" class="peg-link" onclick="buka(\'beranda\')">&larr; Kembali ke Beranda</button>'+
+      '<div class="m" style="margin-top:6px">Layanan Karier</div><h1 class="br-h1">Antrian layanan</h1></div>'+
+      '<button type="button" class="btn abu kecil" onclick="BRD.siap=false;tampilAntrian()">Muat ulang</button></header>'+
+    '<section class="kartu br-kartu" aria-label="Filter"><div id="antChips" class="baris-aksi"></div>'+
+    '<div class="filter-bar">'+
+      '<div><label for="antJenis">Layanan</label><select id="antJenis" onchange="setAnt(\'jenis\',this.value)"><option value="">Semua layanan</option>'+opsiJenis+'</select></div>'+
+      '<div><label for="antBln">Bulan</label><select id="antBln" onchange="setAnt(\'bulan\',this.value)"><option value="">Semua bulan</option>'+opsiBln+'</select></div>'+
+      '<div><label for="antSk">Satker</label><select id="antSk" onchange="setAnt(\'sk\',this.value)"><option value="">Semua satker</option>'+Object.keys(sks).sort().map(function(s){return '<option'+(ANT.sk===s?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div>'+
+      '<div style="flex:2"><label for="antCari">Cari nama atau NIP</label><input id="antCari" type="search" value="'+esc(ANT.cari)+'" placeholder="mis. Siti atau 1985" oninput="clearTimeout(setAnt.t);var v=this.value;setAnt.t=setTimeout(function(){setAnt(\'cari\',v);},250)"></div>'+
+      '<div id="antHapus" style="min-width:auto"></div>'+
+    '</div></section><section class="kartu br-kartu"><div id="antTabel"></div>'+
+    '<p class="db-note">Tenggat KP = periode TMT tanggal 1 (Peraturan BKN 4/2025). "Tinjau plafon" = PNS sudah di batas pangkat ijazah atau jenjang JF (PP 99/2000 jo. PP 12/2002 Ps 8), jadi KP reguler tertutup. PPPK tidak punya KP; PJLP hanya kontrak.</p></section>';
+  gambarTabelAntrian(false);
+}
+function setAnt(k,v){ ANT[k]=v; gambarTabelAntrian(true); }
+function hapusFilterAnt(){ ANT={kel:'SEMUA',jenis:'',bulan:'',sk:'',cari:''}; gambarAntrian(); }
+function gambarTabelAntrian(reset){
+  if(!$('antTabel')) return;
+  var q=String(ANT.cari||'').trim().toLowerCase();
+  var dasar=antrianBaris().filter(function(b){
+    if(ANT.jenis&&b.jenis!==ANT.jenis) return false;
+    if(ANT.bulan!==''&&b.bi!==+ANT.bulan) return false;
+    if(ANT.sk&&b.satker!==ANT.sk) return false;
+    if(q&&String(b.nama||'').toLowerCase().indexOf(q)<0&&String(b.nip||'').toLowerCase().indexOf(q)<0) return false;
     return true;
   });
+  var KEL=[['AKTIF','Terlambat + bulan ini'],['TERLAMBAT','Terlambat'],['BULAN_INI','Bulan ini'],['TIGA','3 bulan ke depan'],['TINJAU','Perlu ditinjau'],['SEMUA','Semua']];
+  $('antChips').innerHTML=KEL.map(function(k){ var on=ANT.kel===k[0];
+    return '<button type="button" class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="ANT.kel=\''+k[0]+'\';gambarTabelAntrian(true)">'+esc(k[1])+' <span class="mono">'+dasar.filter(function(b){return cocokKelAnt(b,k[0]);}).length+'</span></button>'; }).join('');
+  var adaF=ANT.jenis||ANT.bulan!==''||ANT.sk||q||ANT.kel!=='SEMUA';
+  $('antHapus').innerHTML=adaF?'<button type="button" class="btn abu" onclick="hapusFilterAnt()">Hapus filter</button>':'';
+  var rows=dasar.filter(function(b){return cocokKelAnt(b,ANT.kel);});
+  var urutKel={TERLAMBAT:0,BULAN_INI:1,MENDATANG:2,TINJAU:3};
+  tabelData('ant',{wadah:'antTabel',baris:rows,satuan:'layanan',urut:'tgl',resetHal:reset,namaCsv:'antrian_layanan_'+BRD.data.per+'.csv',
+    kosong:kosongState('Tidak ada layanan yang cocok dengan filter ini.','Coba pilih <b>Semua</b> atau hapus filter.','<button class="btn abu kecil" onclick="hapusFilterAnt()">Tampilkan semua</button>'),
+    kolom:[
+      {k:'nama',l:'Pegawai',kunci:true,lebar:'200px',nilai:function(b){return b.nama;},html:function(b){
+        return (b.nip?'<button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(b.nip)+')">'+esc(b.nama||b.nip)+'</button><div class="mono m" style="font-size:12px">'+esc(b.nip)+'</div>':esc(b.nama||'-'))+
+          (b.status_pegawai?'<div class="m" style="font-size:12px">'+esc(statusTampil(b.status_pegawai))+'</div>':'');}},
+      {k:'tgl',l:'Tenggat',nilai:function(b){return b.sisa===null?'':b.sisa;},html:function(b){
+        if(b.sisa===null) return '<span class="kapan">—<small>tanpa tenggat</small></span>';
+        return '<span class="kapan">'+esc(b.tanggal)+'<small class="'+(b.sisa<0?'lewat':'')+'">'+(b.sisa<0?'lewat '+(-b.sisa)+' hari':(b.sisa===0?'hari ini':b.sisa+' hari lagi'))+'</small></span>';}},
+      {k:'jenis',l:'Layanan',nilai:function(b){return layInfo(b.jenis).l;},html:function(b){ var L=layInfo(b.jenis);
+        return '<span class="ant-lay"><i style="background:'+L.c+'"></i>'+esc(b.jenis==='TIMELINE'?b.layanan:L.l)+'</span>';}},
+      {k:'langkah',l:'Yang harus dilakukan',tanpaUrut:true,lebar:'240px'},
+      {k:'satker',l:'Satker / unit',nilai:function(b){return b.satker||b.unit||'';}},
+      {k:'kel',l:'Status',nilai:function(b){return urutKel[b.kelompok];},html:function(b){ var K=KEL_ANT[b.kelompok]||KEL_ANT.MENDATANG;
+        return '<span class="badge '+K.cls+' ant-st">'+ikonSvg(K.ikon,12)+esc(K.l)+'</span>'+(b.tinjau_plafon?'<div><span class="badge info" style="margin-top:4px">Tinjau plafon</span></div>':'');}}
+    ],
+    kolomCsv:[
+      {l:'nip',nilai:function(b){return b.nip;}},{l:'nama',nilai:function(b){return b.nama;}},{l:'status_pegawai',nilai:function(b){return statusTampil(b.status_pegawai||'');}},
+      {l:'layanan',nilai:function(b){return b.jenis==='TIMELINE'?b.layanan:layInfo(b.jenis).l;}},{l:'tenggat',nilai:function(b){return b.tanggal;}},{l:'sisa_hari',nilai:function(b){return b.sisa===null?'':b.sisa;}},
+      {l:'status',nilai:function(b){return (KEL_ANT[b.kelompok]||{}).l||b.kelompok;}},{l:'tinjau_plafon',nilai:function(b){return b.tinjau_plafon?'ya':'';}},
+      {l:'satker',nilai:function(b){return b.satker;}},{l:'unit',nilai:function(b){return b.unit;}},{l:'yang_harus_dilakukan',nilai:function(b){return b.langkah;}}
+    ]});
+}
 
-  h+='<div class="kartu">';
-  if(!daftar.length){
-    if(!d.butir.length) h+=kosongState('Tidak ada layanan yang jatuh tempo.','Semua KGB, kenaikan pangkat, pensiun, dan kontrak masih aman. Cek lagi minggu depan, atau lengkapi data di bawah supaya pemantauan lebih akurat.');
-    else h+=kosongState('Tidak ada yang cocok dengan filter ini.','Coba pilih <b>Semua</b> atau kosongkan pencarian.','<button class="btn abu kecil" onclick="BRD.jenis=\'\';BRD.cari=\'\';setBrd(\'kel\',\'SEMUA\')">Tampilkan semua</button>');
-  } else {
-    h+='<h3><span>'+daftar.length+' tugas</span></h3><div class="wrap"><table><thead><tr><th>Kapan</th><th>Pegawai</th><th>Layanan</th><th>Yang harus dilakukan</th><th>Satker / Unit</th></tr></thead><tbody>'+
-      daftar.map(function(b){
-        var kapan;
-        if(b.sisa===null) kapan='<span class="kapan">—<small>tanpa tenggat</small></span>';
-        else kapan='<span class="kapan">'+esc(b.tanggal)+'<small class="'+(b.sisa<0?'lewat':'')+'">'+(b.sisa<0?'lewat '+(-b.sisa)+' hari':(b.sisa===0?'hari ini':b.sisa+' hari lagi'))+'</small></span>';
-        var m=KEL_BRD[b.kelompok]||['',''];
-        return '<tr><td>'+kapan+'</td>'+
-          '<td>'+(b.nip?'<a href="#" onclick="bukaProfilPegawai('+jq(b.nip)+');return false" title="Buka profil dan linimasa">'+esc(b.nama||b.nip)+'</a><div class="mono">'+esc(b.nip)+'</div>':esc(b.nama||'-'))+
-            (b.status_pegawai?' <span class="badge neu">'+sgk(b.status_pegawai)+'</span>':'')+'</td>'+
-          '<td><span class="badge '+(m[1]||'neu')+'">'+sgk(b.jenis==='KONTRAK'||b.jenis==='ROTASI'||b.jenis==='TIMELINE'?JENIS_BRD[b.jenis]:b.jenis)+'</span><div style="font-size:12px;margin-top:3px">'+esc(b.layanan)+'</div></td>'+
-          '<td>'+esc(b.langkah)+'</td>'+
-          '<td>'+esc(b.satker)+(b.unit?'<div class="m" style="font-size:12px">'+esc(b.unit)+'</div>':'')+'</td></tr>';
-      }).join('')+'</tbody></table></div>'+
-      (d.terpotong?'<p class="m">Daftar dipotong 1.000 baris teratas.</p>':'');
-  }
-  h+='</div>';
-
-  // Data belum lengkap = layanan yang tidak terpantau
-  var dk=d.data_kosong||{}, dv=d.data_tidak_valid||{};
-  var kunci=Object.keys(LABEL_FIELD_BRD).filter(function(k){return dk[k]||dv[k];});
-  h+='<div class="kartu"><h3><span>Layanan yang belum terpantau</span><button class="btn abu kecil" onclick="buka(\'pegawai\')">Lengkapi di Pegawai</button></h3>';
-  if(!kunci.length) h+='<p class="m" style="margin:0">Semua tanggal kunci sudah terisi. Pemantauan berjalan penuh.</p>';
-  else h+='<ul style="margin:0;padding-left:18px">'+kunci.map(function(k){
-      return '<li><b>'+(dk[k]||0)+'</b> pegawai belum punya <b>'+esc(LABEL_FIELD_BRD[k])+'</b>'+(dv[k]?' (+'+dv[k]+' tanggal tidak valid)':'')+
-        ', jadi '+sgk(LAYANAN_FIELD_BRD[k])+' mereka tidak muncul di daftar di atas.</li>';
-    }).join('')+'</ul>';
-  h+='</div>';
-
-  if(d.jp){
-    h+='<div class="kartu"><h3><span>'+sgk('JP')+' pengembangan kompetensi '+d.jp.tahun+'</span></h3><div class="grid">'+
-      kartuAngka(d.jp.belum_lapor,'Belum lapor JP','er')+kartuAngka(d.jp.akselerasi,'Di bawah 50%','wr')+kartuAngka(d.jp.terpenuhi,'Sudah terpenuhi','ok')+kartuAngka(d.jp.wajib,'Pegawai wajib JP')+
-      '</div></div>';
+// ---------- Pegawai > Kualitas data ----------
+// Isian kunci yang kosong membuat layanan pegawai itu tidak terpantau di Beranda.
+var KUNCI_KUALITAS={
+  PNS:['tanggal_lahir','tmt_pangkat_terakhir','tmt_kgb_terakhir','tmt_masuk_unit','pangkat_gol','pendidikan_terakhir'],
+  PPPK:['tanggal_lahir','akhir_kontrak_pppk_pjlp'],
+  PJLP:['akhir_kontrak_pppk_pjlp']
+};
+var LABEL_KUALITAS={tanggal_lahir:'tanggal lahir (pensiun)',tmt_pangkat_terakhir:'TMT pangkat (KP)',tmt_kgb_terakhir:'TMT KGB',tmt_masuk_unit:'TMT masuk unit (rotasi)',
+  pangkat_gol:'pangkat/gol.',pendidikan_terakhir:'pendidikan (batas pangkat)',akhir_kontrak_pppk_pjlp:'akhir kontrak'};
+function stKualitas(v){ v=String(v||'').toUpperCase(); if(v==='PNS') return 'PNS'; if(v.indexOf('PPPK')===0||v.indexOf('P3K')===0) return 'PPPK'; if(v==='PJLP'||/NON.?ASN/.test(v)) return 'PJLP'; return ''; }
+function kosongNilai(v){ return v===null||v===undefined||String(v).trim()===''; }
+var KUAL={kunci:''};
+function tampilKualitas(){
+  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Memeriksa kelengkapan data kunci...')+'</div>';
+  Promise.all([api('apiDaftarSatker'),api('apiDaftarPegawai'),muatDataBeranda(false)]).then(function(x){
+    S.satker=x[0]; S.pegawai=x[1]; gambarKualitas(true);
+  }).catch(galat);
+}
+function gambarKualitas(reset){
+  if(!$('isi')||S.rute!=='kualitas') return;
+  var d=BRD.data||{}, rows=[], hit={};
+  S.pegawai.forEach(function(p,i){
+    if(!aktifBool(p.aktif)) return;
+    var st=stKualitas(p.status_pegawai), kurang=(KUNCI_KUALITAS[st]||[]).filter(function(k){return kosongNilai(p[k]);});
+    kurang.forEach(function(k){ hit[k]=(hit[k]||0)+1; });
+    if(kurang.length) rows.push({_i:i,nip:p.nip_atau_id,nama:p.nama,st:st,satker:namaSatker(p.kode_satker),kurang:kurang});
+  });
+  var tampil=KUAL.kunci?rows.filter(function(r){return r.kurang.indexOf(KUAL.kunci)>=0;}):rows;
+  var dv=d.data_tidak_valid||{}, nTv=0; Object.keys(dv).forEach(function(k){nTv+=dv[k];});
+  var h='<header class="br-head"><div><div class="m">Pegawai</div><h1 class="br-h1">Kualitas data</h1>'+
+    '<p class="m" style="margin:6px 0 0">Pegawai aktif yang isian kuncinya kosong. Selama kosong, KGB/KP/pensiun/kontrak/rotasi mereka tidak muncul di Beranda dan Antrian layanan.</p></div></header>'+
+    '<section class="kartu br-kartu"><div class="baris-aksi"><button type="button" class="chip'+(KUAL.kunci===''?' on':'')+'" onclick="KUAL.kunci=\'\';gambarKualitas(true)">Semua <span class="mono">'+rows.length+'</span></button>'+
+    Object.keys(LABEL_KUALITAS).filter(function(k){return hit[k];}).map(function(k){ return '<button type="button" class="chip'+(KUAL.kunci===k?' on':'')+'" onclick="KUAL.kunci=\''+k+'\';gambarKualitas(true)">'+esc(LABEL_KUALITAS[k])+' <span class="mono">'+hit[k]+'</span></button>'; }).join('')+'</div>'+
+    (nTv?'<div class="kartu alert-wr" style="padding:10px;margin:12px 0 0;box-shadow:none">&#9888; Selain itu ada <b>'+nTv+'</b> tanggal yang terisi tetapi tidak terbaca sebagai tanggal. Cek format (yyyy-mm-dd) di Data_Pegawai.</div>':'')+
+    '<div id="kualTabel" style="margin-top:12px"></div></section>';
+  if(d.jenjang_aneh&&d.jenjang_aneh.length){
+    h+='<section class="kartu br-kartu alert-er"><h2 class="br-h3">'+d.jenjang_aneh_total+' pegawai punya isi jenjang_jf yang bukan jenjang JF resmi</h2>'+
+      '<p style="margin:6px 0 10px">Jika mereka Jabatan Pelaksana, kosongkan kolom itu supaya tidak dihitung sebagai JF. Jenjang sah: Pemula, Terampil, Mahir, Penyelia, Ahli Pertama, Ahli Muda, Ahli Madya, Ahli Utama.'+(d.jenjang_aneh_total>d.jenjang_aneh.length?' Menampilkan '+d.jenjang_aneh.length+' pertama.':'')+'</p><div id="kualJf"></div></section>';
   }
   $('isi').innerHTML=h;
+  tabelData('kual',{wadah:'kualTabel',baris:tampil,satuan:'pegawai',urut:'nama',resetHal:reset,namaCsv:'kualitas_data_pegawai.csv',
+    kosong:kosongState('Semua isian kunci sudah terisi.','Pemantauan layanan berjalan penuh.'),
+    kolom:[
+      {k:'nama',l:'Pegawai',kunci:true,html:function(r){return '<button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(r.nip)+')">'+esc(r.nama)+'</button><div class="mono m" style="font-size:12px">'+esc(r.nip)+'</div>';}},
+      {k:'st',l:'Status'},{k:'satker',l:'Satker'},
+      {k:'kurang',l:'Belum diisi',nilai:function(r){return r.kurang.map(function(k){return LABEL_KUALITAS[k];}).join('; ');},html:function(r){return r.kurang.map(function(k){return '<span class="badge wr" style="margin:1px 2px 1px 0">'+esc(LABEL_KUALITAS[k])+'</span>';}).join('');}},
+      {k:'n',l:'Jumlah',num:true,nilai:function(r){return r.kurang.length;}},
+      {k:'aksi',l:'Aksi',tanpaUrut:true,html:function(r){return '<button type="button" class="btn kecil" onclick="editPegawai('+r._i+')">Lengkapi</button>';}}
+    ]});
+  if($('kualJf')) tabelData('kualJf',{wadah:'kualJf',baris:d.jenjang_aneh,satuan:'pegawai',urut:'nama',ukuran:10,
+    kolom:[{k:'nama',l:'Nama',kunci:true,html:function(a){return '<button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(a.nip)+')">'+esc(a.nama)+'</button><div class="mono m" style="font-size:12px">'+esc(a.nip)+'</div>';}},
+      {k:'jabatan',l:'Jabatan'},{k:'jenjang_jf',l:'Isi jenjang_jf',html:function(a){return '<code>'+esc(a.jenjang_jf)+'</code>';}}]});
+}
+
+// ---------- Layanan Karier > Batas pangkat, JP & mutasi (isi dashboard lama) ----------
+function muatDb(){ return DB.d?Promise.resolve():muatDataBeranda(false).then(function(){ if(!DB.d) throw (DB.err||new Error('Data dashboard tidak termuat.')); }); }
+function tampilRingkasKarier(){
+  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Menghitung karier, JP, dan mutasi...')+'</div>';
+  muatDb().then(gambarRingkasKarier).catch(function(e){ if($('isi')) $('isi').innerHTML='<div class="kartu alert-er">'+esc(e.message||String(e))+'</div>'; });
+}
+function gambarRingkasKarier(){
+  if(!DB.d||!$('isi')||S.rute!=='ringkas_karier') return;
+  var sk=DB.d.satker;
+  $('isi').innerHTML='<header class="br-head"><div><div class="m">Layanan Karier</div><h1 class="br-h1">Batas pangkat, JP &amp; mutasi</h1></div></header>'+
+    '<section class="kartu br-kartu"><div class="db-chips" role="group" aria-label="Pilih satuan kerja">'+[{kode:'ALL',nama:'Semua satker'}].concat(sk).map(function(s){
+      return '<button type="button" class="db-chip '+(DB.sk===s.kode?'on':'')+'" aria-pressed="'+(DB.sk===s.kode)+'" onclick="setDbSk('+jq(s.kode)+')">'+esc(s.nama)+'</button>'; }).join('')+'</div></section>'+
+    '<div class="db-g2"><div class="kartu">'+dbKarierHtml()+'</div><div class="kartu">'+dbJpHtml()+'</div></div>'+
+    '<div class="kartu">'+dbMutasiHtml()+'</div>';
+  gambarTabelKarier();
+  pasangTipDashboard();
+}
+
+// ---------- Penghasilan > Realisasi vs pagu ----------
+function tampilRealisasi(){
+  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Menghitung realisasi per MAK...')+'</div>';
+  muatDb().then(gambarRealisasi).catch(function(e){ if($('isi')) $('isi').innerHTML='<div class="kartu alert-er">'+esc(e.message||String(e))+'</div>'; });
+}
+function gambarRealisasi(){
+  if(!DB.d||!$('isi')||S.rute!=='realisasi') return;
+  $('isi').innerHTML='<div class="kartu">'+dbRealisasiHtml()+'</div>'+
+    '<div class="kartu"><h3><span>Sumber angka</span><button class="btn abu kecil" onclick="buka(\'kelengkapan\')">Kelengkapan data &amp; sistem</button></h3>'+
+    '<p class="db-note" style="color:var(--ink)">Semua data gaji, tukin, uang makan, dan PJLP yang diunggah untuk bulan itu (tidak dipecah per satker), dipetakan ke MAK lewat sheet <b>Pemetaan_MAK</b>. Pagu dari sheet <b>Pagu_MAK</b>. Iuran pemberi kerja (JKK, JKM, BPJS 4%) tidak ada di data unggahan, jadi angka bisa sedikit di bawah SAKTI. Dihitung per '+esc(DB.d.per)+'.</p></div>';
+  pasangTipDashboard();
+}
+function setDb(k,v){ DB[k]=v; gambarUlangDb(); }
+function setDbSk(k){ DB.sk=(DB.sk===k&&k!=='ALL')?'ALL':k; gambarUlangDb(); }
+function gambarUlangDb(){
+  if(S.rute==='beranda') gambarBeranda();
+  else if(S.rute==='realisasi') gambarRealisasi();
+  else if(S.rute==='ringkas_karier') gambarRingkasKarier();
 }
 
 // ---------- Linimasa per pegawai (di profil) ----------
@@ -627,7 +1335,13 @@ function fieldPegawai(edit){
     {k:'tanggal_cut_off_pak',l:'Tanggal Cut-Off PAK Terakhir',t:'date'},
     {k:'status_ukom',l:'Status Uji Kompetensi (Ukom)',t:'select',o:['Sudah Lulus','Belum Lulus','Tidak Wajib']},
     {k:'tmt_masuk_unit',l:'TMT Masuk Unit Saat Ini',t:'date'},{k:'akhir_kontrak_pppk_pjlp',l:'Akhir Kontrak (PPPK / Paruh Waktu / PJLP)',t:'date'},
-    {k:'bup_usia',l:'Batas Usia Pensiun (kosong = bawaan)',t:'number'}
+    {k:'bup_usia',l:'Batas Usia Pensiun (kosong = bawaan)',t:'number'},
+    {sep:'Pendidikan, Masuk & Keluar'},
+    {k:'pendidikan_terakhir',l:'Pendidikan Terakhir',t:'select',o:['SD','SLTP','SLTP Kejuruan','SLTA','D-I','D-II','D-III','D-IV','S1','S2','S3','Dokter','Apoteker']},
+    {k:'tmt_masuk_ditjen',l:'TMT Masuk Ditjen',t:'date'},
+    {k:'jenis_masuk',l:'Jenis Masuk',t:'select',o:['CPNS/PPPK baru','Mutasi masuk']},
+    {k:'tanggal_keluar',l:'Tanggal Keluar (isi bila sudah tidak bekerja)',t:'date'},
+    {k:'alasan_keluar',l:'Alasan Keluar',t:'select',o:['Mengundurkan diri','Meninggal dunia','Mutasi keluar','Pensiun','Diberhentikan','Lainnya']}
   ];
 }
 function tampilPegawai(){
@@ -637,46 +1351,56 @@ function tampilPegawai(){
     $('isi').innerHTML=
       '<div class="kartu"><h3><span>Daftar Pegawai</span><span class="baris-aksi"><button class="btn" onclick="tambahPegawai()">+ Tambah Pegawai</button><button class="btn kuning" onclick="bukaImport()">Import CSV</button></span></h3>'+
       '<div class="baris">'+
-      '<div style="flex:2"><label for="q">Cari (NIP / Nama)</label><input id="q" placeholder="Ketik NIP atau nama pegawai..." oninput="gambarPegawai()"></div>'+
+      '<div style="flex:2"><label for="q">Cari (NIP / Nama)</label><input id="q" type="search" placeholder="Ketik NIP atau nama pegawai..." oninput="clearTimeout(gambarPegawai.t);gambarPegawai.t=setTimeout(gambarPegawai,200)"></div>'+
       '<div><label for="fs">Status</label><select id="fs" onchange="gambarPegawai()"><option value="">Semua Status</option>'+STATUS.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></div>'+
       '<div><label for="fk">Satker</label><select id="fk" onchange="gambarPegawai()"><option value="">Semua Satker</option>'+opsiSatker().map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>';}).join('')+'</select></div>'+
       '<div><label for="fa">Status Aktif</label><select id="fa" onchange="gambarPegawai()"><option value="1">Aktif saja</option><option value="">Semua</option><option value="0">Nonaktif saja</option></select></div>'+
       '</div></div><div class="kartu"><div id="tabelPeg"></div></div>';
+    if(PEG_PRESET){ if(PEG_PRESET.fk) $('fk').value=PEG_PRESET.fk; if(PEG_PRESET.fs) $('fs').value=PEG_PRESET.fs; PEG_PRESET=null; }
     gambarPegawai();
   }).catch(galat);
 }
 function aktifBool(v){ return v===true||String(v).toUpperCase()==='TRUE'; }
-function gambarPegawai(){
-  var q=($('q').value||'').toLowerCase(), fs=$('fs').value, fk=$('fk').value, fa=$('fa').value, n=0, h='';
+var PEG_PRESET=null;
+function gambarPegawai(reset){
+  if(!$('tabelPeg')) return;
+  var q=($('q').value||'').toLowerCase(), fs=$('fs').value, fk=$('fk').value, fa=$('fa').value, rows=[];
   S.pegawai.forEach(function(p,i){
-    if(fs&&statusTampil(p.status_pegawai)!==fs) return;
+    if(fs&&statusTampil(p.status_pegawai)!==fs&&!(fs==='PPPK'&&stKualitas(p.status_pegawai)==='PPPK')) return;
     if(fk&&String(p.kode_satker)!==fk) return;
     if(fa==='1'&&!aktifBool(p.aktif)) return;
     if(fa==='0'&&aktifBool(p.aktif)) return;
     if(q&&(String(p.nip_atau_id)+' '+String(p.nama)).toLowerCase().indexOf(q)<0) return;
-    n++; if(n>200) return;
-    h+='<tr><td class="mono">'+esc(p.nip_atau_id)+'</td><td><button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(p.nip_atau_id)+')">'+esc(p.nama)+'</button></td><td><span class="badge neu">'+esc(statusTampil(p.status_pegawai))+'</span></td><td>'+esc(namaSatker(p.kode_satker))+'</td><td>'+esc(p.jabatan)+'</td>'+
-      '<td>'+(aktifBool(p.aktif)?'<span class="badge ok">Aktif</span>':'<span class="badge neu">Nonaktif</span>')+'</td>'+
-      '<td style="white-space:nowrap"><button class="btn kecil" onclick="editPegawai('+i+')">Edit</button> <button class="btn kecil abu" onclick="togglePegawai('+i+')">'+(aktifBool(p.aktif)?'Nonaktifkan':'Aktifkan')+'</button></td></tr>';
+    rows.push({_i:i,p:p});
   });
-  $('tabelPeg').innerHTML='<div class="m" style="font-weight:700">Menampilkan '+Math.min(n,200)+' dari '+n+' pegawai'+(n>200?' (gunakan kotak pencarian untuk mempersempit)':'')+'</div>'+
-    '<div class="wrap"><table><thead><tr><th>NIP/ID</th><th>Nama (Klik untuk Profil)</th><th>Status</th><th>Satker</th><th>Jabatan</th><th>Aktif</th><th>Aksi</th></tr></thead><tbody>'+
-    (h||'<tr><td colspan="7" class="m" style="text-align:center;padding:18px">Belum ada data pegawai yang cocok.</td></tr>')+'</tbody></table></div>';
+  tabelData('peg',{wadah:'tabelPeg',baris:rows,satuan:'pegawai',urut:'nama',resetHal:reset!==false,namaCsv:'daftar_pegawai.csv',
+    kosong:'<p class="m" style="text-align:center;padding:18px">Belum ada data pegawai yang cocok.</p>',
+    kolom:[
+      {k:'nama',l:'Nama (klik untuk profil)',kunci:true,lebar:'200px',nilai:function(r){return r.p.nama;},html:function(r){return '<button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(r.p.nip_atau_id)+')">'+esc(r.p.nama)+'</button><div class="mono m" style="font-size:12px">'+esc(r.p.nip_atau_id)+'</div>';}},
+      {k:'status',l:'Status',nilai:function(r){return statusTampil(r.p.status_pegawai);},html:function(r){return '<span class="badge neu">'+esc(statusTampil(r.p.status_pegawai))+'</span>';}},
+      {k:'satker',l:'Satker',nilai:function(r){return namaSatker(r.p.kode_satker);}},
+      {k:'jabatan',l:'Jabatan',nilai:function(r){return r.p.jabatan;}},
+      {k:'gol',l:'Gol.',nilai:function(r){return r.p.pangkat_gol;}},
+      {k:'aktif',l:'Aktif',nilai:function(r){return aktifBool(r.p.aktif)?'Aktif':'Nonaktif';},html:function(r){return aktifBool(r.p.aktif)?'<span class="badge ok">&#10003; Aktif</span>':'<span class="badge neu">Nonaktif</span>';}},
+      {k:'aksi',l:'Aksi',tanpaUrut:true,html:function(r){return '<span style="white-space:nowrap"><button class="btn kecil" onclick="editPegawai('+r._i+')">Edit</button> <button class="btn kecil abu" onclick="togglePegawai('+r._i+')">'+(aktifBool(r.p.aktif)?'Nonaktifkan':'Aktifkan')+'</button></span>';}}
+    ],
+    kolomCsv:['nip_atau_id','nama','status_pegawai','kode_satker','unit_kerja','jabatan','pangkat_gol','pendidikan_terakhir','jenjang_jf','aktif'].map(function(k){return {l:k,nilai:function(r){return k==='status_pegawai'?statusTampil(r.p[k]):r.p[k];}};})
+  });
 }
 function tambahPegawai(){
   if(!S.satker.length){ toast('Isi dulu Satuan Kerja di Pengaturan.',true); return; }
   formModal('Tambah Pegawai',fieldPegawai(false),{aktif:true},function(o){
-    api('apiSimpanPegawai',o,'tambah').then(function(r){ lapor(r); tutup(); tampilPegawai(); }).catch(galat); });
+    api('apiSimpanPegawai',o,'tambah').then(function(r){ lapor(r); tutup(); BRD.siap=false; tampilPegawai(); }).catch(galat); });
 }
 function editPegawai(i){
   var v=Object.assign({},S.pegawai[i]); v.status_pegawai=statusTampil(v.status_pegawai);
   formModal('Edit Pegawai',fieldPegawai(true),v,function(o){
-    api('apiSimpanPegawai',o,'edit').then(function(r){ lapor(r); tutup(); tampilPegawai(); }).catch(galat); });
+    api('apiSimpanPegawai',o,'edit').then(function(r){ lapor(r); tutup(); BRD.siap=false; if(S.rute==='kualitas') tampilKualitas(); else tampilPegawai(); }).catch(galat); });
 }
 function togglePegawai(i){
   var p=S.pegawai[i], baru=!aktifBool(p.aktif);
   if(!confirm((baru?'Aktifkan ':'Nonaktifkan ')+p.nama+'?')) return;
-  api('apiSetAktifPegawai',String(p.nip_atau_id),baru).then(function(r){ toast(r.pesan); tampilPegawai(); }).catch(galat);
+  api('apiSetAktifPegawai',String(p.nip_atau_id),baru).then(function(r){ toast(r.pesan); BRD.siap=false; tampilPegawai(); }).catch(galat);
 }
 
 // ---------- Import CSV pegawai ----------
@@ -737,7 +1461,7 @@ function tampilPreview(p){
 // ---------- Pengaturan ----------
 var TAB=[['umum','Umum'],['satker','Satuan Kerja'],['pejabat','Pejabat'],['template','Template & Folder'],['aset','Aset Visual'],['mapping','Mapping Komponen'],['kesehatan','Kesehatan Sistem']];
 function tampilPengaturan(tab){
-  VIEW++; S.layarAktif='pengaturan/'+tab;
+  VIEW++; S.layarAktif='pengaturan/'+tab; S.rute=tab==='kesehatan'?'kesehatan':'pengaturan'; bangunMenu();
   $('isi').innerHTML='<div class="kartu"><div class="tabs-bar">'+TAB.map(function(t){return '<button class="tab '+(t[0]===tab?'on':'')+'" onclick="tampilPengaturan(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div></div><div id="tabIsi"><div class="kartu">'+loadingHtml('Memuat pengaturan...')+'</div></div>';
   ({umum:tabUmum,satker:tabSatker,pejabat:tabPejabat,template:tabTemplate,aset:tabAset,mapping:tabMapping,kesehatan:tabKesehatan})[tab]();
 }
@@ -1126,9 +1850,7 @@ function muatKel(){
       (r.dikecualikan?'<div class="kartu alert-wr" style="margin-top:12px;padding:10px">'+r.dikecualikan+' pegawai aktif berstatus lain (mis. PPPK Paruh Waktu) belum termasuk surat penghasilan.</div>':'')+
       '<div class="summary-strip"><span>Total Bruto: <b>Rp '+rp(r.bruto)+'</b></span> &bull; <span>Potongan: <b>Rp '+rp(r.pengurangan)+'</b></span> &bull; <span>Netto: <b>Rp '+rp(r.netto)+'</b></span></div>';
     if(k.belum_lengkap.length){
-      h+='<h3 class="wr" style="margin-top:16px">Pegawai dengan Data Belum Lengkap</h3><div class="wrap scroll-y"><table><thead><tr><th>Nama</th><th>NIP/ID</th><th>Status</th><th>Satker</th><th>Belum Ada</th></tr></thead><tbody>'+
-        k.belum_lengkap.slice(0,100).map(function(x){return '<tr><td><button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(x.id)+')">'+esc(x.nama)+'</button></td><td class="mono">'+esc(x.id)+'</td><td><span class="badge neu">'+esc(x.status)+'</span></td><td>'+esc(x.satker)+'</td><td><span class="badge wr">'+esc(x.kurang)+'</span></td></tr>';}).join('')+
-        '</tbody></table></div>';
+      h+='<h3 class="wr" style="margin-top:16px">Pegawai dengan Data Belum Lengkap</h3><div id="kelTbl"></div>';
     } else if(r.aktif.PNS+r.aktif.PPPK+r.aktif.PJLP>0){
       h+='<div class="kartu alert-ok" style="margin-top:12px;padding:10px"><b>Lengkap!</b> Semua pegawai aktif punya data lengkap untuk bulan ini.</div>';
     }
@@ -1137,6 +1859,10 @@ function muatKel(){
         k.riwayat_upload.map(function(x){return '<tr><td class="mono">'+esc(x.waktu)+'</td><td><span class="badge neu">'+esc(x.jenis)+'</span></td><td class="mono">'+esc(x.bulan)+'/'+esc(x.tahun)+'</td><td>'+esc(x.label)+'</td><td class="num">'+esc(x.valid)+'</td><td class="num">'+esc(x.error)+'</td></tr>';}).join('')+'</tbody></table></div>';
     }
     $('kel').innerHTML=h;
+    if($('kelTbl')) tabelData('kel',{wadah:'kelTbl',baris:k.belum_lengkap,satuan:'pegawai',urut:'nama',resetHal:true,ukuran:10,namaCsv:'belum_lengkap_'+b+'_'+t+'.csv',
+      kolom:[{k:'nama',l:'Nama',kunci:true,html:function(x){return '<button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(x.id)+')">'+esc(x.nama)+'</button>';}},
+        {k:'id',l:'NIP/ID',html:function(x){return '<span class="mono">'+esc(x.id)+'</span>';}},{k:'status',l:'Status'},{k:'satker',l:'Satker'},
+        {k:'kurang',l:'Belum ada',html:function(x){return '<span class="badge wr">'+esc(x.kurang)+'</span>';}}]});
   }).catch(function(e){ $('kel').innerHTML='<div class="kartu alert-er">'+esc(e.message)+'</div>'; });
 }
 
@@ -2425,7 +3151,7 @@ var GRUP={
   ak:{tab:[['monitor','Monitoring AK 5 Tahun'],['simulasi','Simulasi & Proyeksi AK']]},
   pedoman:{tab:[['sop','Panduan SOP & UKOM'],['regulasi','Peta Regulasi']]}
 };
-var ALIAS={peta_jabatan:['org','peta'],tim_kerja:['org','tim'],ak_jf:['ak','monitor'],kb_sop:['pedoman','sop'],kb_simulasi_jf:['pedoman','sop']};
+var ALIAS={peta_jabatan:['org','peta'],tim_kerja:['org','tim'],matriks_jf:['org','matriks'],formasi:['org','formasi'],ak_jf:['ak','monitor'],ak_sim:['ak','simulasi'],kb_sop:['pedoman','sop'],regulasi:['pedoman','regulasi']};
 var GRUP_STATE={tab:{}};
 var MUAT_TAB={
   peta:function(){tampilPetaJabatan();}, tim:function(){tampilTimKerja();},
@@ -2441,6 +3167,7 @@ function pastikanCtxJf(){
 function tampilGrup(g,tab){
   VIEW++; GRUP_AKTIF=g; WADAH='isi';
   var G=GRUP[g]; tab=tab||GRUP_STATE.tab[g]||G.tab[0][0]; GRUP_STATE.tab[g]=tab; S.layarAktif=g+'/'+tab;
+  S.rute=ruteDariGrupTab(g,tab); var gn=grupDariRute(S.rute); if(gn) NAV_STATE.buka=gn; bangunMenu();
   $('isi').innerHTML='<div class="kartu"><div class="tabs-bar" role="tablist">'+G.tab.map(function(t){
     return '<button type="button" role="tab" aria-selected="'+(t[0]===tab)+'" class="tab '+(t[0]===tab?'on':'')+'" onclick="tampilGrup(\''+g+'\',\''+t[0]+'\')">'+esc(t[1])+'</button>'; }).join('')+
     '</div><div id="grupAksi" class="baris-aksi" style="margin-top:10px"></div></div><div id="jfPanel" role="tabpanel">'+loadingHtml('Memuat...')+'</div>';
@@ -2901,4 +3628,4 @@ muatTopbarPortal();
 buka('beranda');
 </script>
 </body>
-</html>
+</html>

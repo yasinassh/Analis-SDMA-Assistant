@@ -105,6 +105,7 @@ function apiKbProsedurSdm() { return jalan_('apiKbProsedurSdm', () => kbProsedur
 // Langkah 0 Fondasi (F5)
 function apiKesehatanSistem(hari) { return jalan_('apiKesehatanSistem', () => kesehatanSistem_(hari)); }
 function apiBeranda() { return jalan_('apiBeranda', () => beranda_()); }
+function apiDashboard() { return jalan_('apiDashboard', () => dashboard_()); }
 function apiLinimasaPegawai(nip) { return jalan_('apiLinimasaPegawai', () => linimasaPegawai_(nip)); }
 // apiCatatGalatKlien ada di Fondasi.gs (sengaja tidak lewat jalan_ agar gagal log tidak memicu log lagi).
 
@@ -134,4 +135,4 @@ function apiReferensiFormasiJf(kodeSatker) { return jalan_('apiReferensiFormasiJ
 function apiReferensiKoefisienAk() { return jalan_('apiReferensiKoefisienAk', function () { return getReferensiKoefisienAk_(); }); }
 function apiDaftarPegawaiJfSatker(kodeSatker) { return jalan_('apiDaftarPegawaiJfSatker', function () { return getDaftarPegawaiJfSatker_(kodeSatker); }); }
 function apiProyeksiAkPegawaiSatker(payload) { return jalan_('apiProyeksiAkPegawaiSatker', function () { return proyeksiAkPegawaiSatker_(payload); }); }
-function apiSimpanReferensiJfAdmin(payload) { return jalan_('apiSimpanReferensiJfAdmin', function () { return simpanReferensiJfAdmin_(payload); }); }
+function apiSimpanReferensiJfAdmin(payload) { return jalan_('apiSimpanReferensiJfAdmin', function () { return simpanReferensiJfAdmin_(payload); }); }

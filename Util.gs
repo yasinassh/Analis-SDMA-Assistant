@@ -81,8 +81,14 @@ function normStatusPegawai_(s) {
 
 const KOLOM_TGL_PEGAWAI = [
   'tanggal_lahir', 'tmt_cpns_atau_awal', 'tmt_pangkat_terakhir',
-  'tmt_kgb_terakhir', 'tmt_jenjang_jf', 'tmt_masuk_unit', 'akhir_kontrak_pppk_pjlp'
+  'tmt_kgb_terakhir', 'tmt_jenjang_jf', 'tmt_masuk_unit', 'akhir_kontrak_pppk_pjlp',
+  'tmt_masuk_ditjen', 'tanggal_keluar'
 ];
+
+// Kolom Data_Pegawai yang dikenali impor/form: definisi + kolom dashboard (Paket 3).
+function kolomPegawaiDikenal_() {
+  return DEFINISI_SHEET.Data_Pegawai.concat(typeof KOLOM_PEGAWAI_DASHBOARD !== 'undefined' ? KOLOM_PEGAWAI_DASHBOARD : []);
+}
 
 // Validasi satu baris Master Pegawai
 function validasiPegawai(o, ctx) {
@@ -105,7 +111,7 @@ function validasiPegawai(o, ctx) {
   else data.kode_satker = satker;
 
   // Salin kolom lain yang ada
-  const kolomLain = DEFINISI_SHEET.Data_Pegawai.filter(function (k) {
+  const kolomLain = kolomPegawaiDikenal_().filter(function (k) {
     return ['nip_atau_id', 'nama', 'status_pegawai', 'kode_satker'].indexOf(k) < 0;
   });
   kolomLain.forEach(function (k) {
@@ -128,7 +134,7 @@ function validasiPegawai(o, ctx) {
 // Proses CSV Import Master Pegawai
 function prosesImportPegawai(teks, ctx) {
   const wajib = ['nip_atau_id', 'nama', 'status_pegawai', 'kode_satker'];
-  const dikenal = DEFINISI_SHEET.Data_Pegawai;
+  const dikenal = kolomPegawaiDikenal_();
   const rows = parseCSV(teks);
   const res = {
     kolom_hilang: [], kolom_diabaikan: [], total: 0,
