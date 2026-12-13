@@ -36,7 +36,7 @@ const PETA_UNIT_ESELON2 = {
 
 function migrasiReferensiJf_() {
   return denganKunci_('migrasiReferensiJf', function () {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getDb_();
     const log = [];
 
     Object.keys(SKEMA_REF_JF).forEach(function (nama) {
@@ -67,13 +67,13 @@ function migrasiReferensiJf_() {
 }
 
 function bacaTabelAman_(nama) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   if (!ss.getSheetByName(nama)) return { header: [], rows: [] };
   return bacaTabel_(nama);
 }
 
 function resolusiAksesJf_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   const email = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
   const owner = ss.getOwner() ? String(ss.getOwner().getEmail() || '').trim().toLowerCase() : '';
   const konfig = bacaKonfig_();

@@ -44,7 +44,7 @@ function jalankanSeedReferensiJf() {
 }
 
 function apiSeedReferensiJf() {
-  return jalan_(function () {
+  return jalan_('apiSeedReferensiJf', function () {
     const akses = resolusiAksesJf_();
     if (!akses.is_admin) throw new Error('Akses ditolak: hanya Admin SDMO Pusat yang dapat menjalankan generate referensi.');
     return seedReferensiJfOtomatis_();
@@ -105,7 +105,7 @@ function upsertBatchSheet_(ss, namaTab, headerWajib, kolomKunci, rowsBaru) {
 
 function seedReferensiJfOtomatis_() {
   return denganKunci_('seedReferensiJfOtomatis', function () {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getDb_();
     const dataset = bangunDatasetSeedJf_();
     const hasil = [
       upsertBatchSheet_(ss, 'Database_Peraturan', HEADER_SEED_JF.Database_Peraturan, 'id_peraturan', dataset.Database_Peraturan),
@@ -308,4 +308,4 @@ function bangunDatasetSeedJf_() {
     Ref_Formula_Formasi_JF: toObj(HEADER_SEED_JF.Ref_Formula_Formasi_JF, formula),
     Ref_Koefisien_AK: toObj(HEADER_SEED_JF.Ref_Koefisien_AK, koef)
   };
-}
+}

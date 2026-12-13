@@ -165,7 +165,7 @@ function onBangkomFormSubmit(e) {
 function pasangTriggerFormBangkom() {
   const ada = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'onBangkomFormSubmit'; });
   if (ada) { tampilPesan_('Trigger form Bangkom sudah terpasang.'); return; }
-  ScriptApp.newTrigger('onBangkomFormSubmit').forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet()).onFormSubmit().create();
+  ScriptApp.newTrigger('onBangkomFormSubmit').forSpreadsheet(getDb_()).onFormSubmit().create();
   auditLog_('PASANG_TRIGGER', 'onBangkomFormSubmit', 'on form submit');
   tampilPesan_('Trigger form Bangkom terpasang. Pastikan Google Form sudah ditautkan ke spreadsheet ini (Form > Respons > Tautkan ke Spreadsheet).');
 }

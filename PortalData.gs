@@ -48,7 +48,7 @@ const SEED_KB_SOP_2026 = [
 ];
 
 function migrasiPortalSdma_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   const logPerubahan = [];
 
   const shPeg = ss.getSheetByName('Data_Pegawai');
@@ -117,7 +117,7 @@ function cekPeranPengguna_() {
   try { email = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase(); } catch (e) { email = ''; }
   let ownerEmail = '';
   try {
-    const owner = SpreadsheetApp.getActiveSpreadsheet().getOwner();
+    const owner = getDb_().getOwner();
     if (owner) ownerEmail = String(owner.getEmail() || '').trim().toLowerCase();
   } catch (e) { ownerEmail = ''; }
 
@@ -145,7 +145,7 @@ function wajibAdminSdmo_() {
 }
 
 function bacaTabelOpsional_(nama) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nama);
+  const sh = getDb_().getSheetByName(nama);
   if (!sh || sh.getLastRow() < 2) return [];
   return bacaTabel_(nama).rows;
 }
@@ -158,7 +158,10 @@ function konteksPortal_() {
     is_admin: peran.is_admin,
     email: peran.email,
     url_ekinerja_bkn: String(k.url_ekinerja_bkn || 'https://kinerja.bkn.go.id').trim(),
-    url_penilaian_internal: String(k.url_penilaian_internal || '').trim()
+    url_penilaian_internal: String(k.url_penilaian_internal || '').trim(),
+    env: getEnv_(),
+    versi: VERSI_APP,
+    id_db: infoLingkungan_().id_db
   };
 }
 
@@ -586,7 +589,7 @@ function simpanMigrasiAkJf_(items) {
   wajibAdminSdmo_();
   if (!Array.isArray(items) || !items.length) throw new Error('Tidak ada baris valid untuk disimpan.');
 
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Data_Pegawai');
+  const sh = getDb_().getSheetByName('Data_Pegawai');
   const vals = sh.getDataRange().getValues();
   const hdr = vals[0].map(function (c) { return String(c || '').trim(); });
   const idx = {
@@ -903,7 +906,7 @@ function petaJabatanDirektorat_() {
 }
 
 function tulisBatchPetaJabatan_(items, mode) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   let sh = ss.getSheetByName('Master_Peta_Jabatan');
   if (!sh) { migrasiPortalSdma_(); sh = ss.getSheetByName('Master_Peta_Jabatan'); }
 
@@ -1088,7 +1091,7 @@ function timKerjaSatker_() {
 }
 
 function tulisBatchTimKerja_(timItems, mode) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   let sh = ss.getSheetByName('Master_Tim_Kerja');
   if (!sh) { migrasiPortalSdma_(); sh = ss.getSheetByName('Master_Tim_Kerja'); }
 
@@ -1142,7 +1145,7 @@ function simpanAnggotaTim_(payload) {
   const pegMap = indeksPegawaiByNip_();
   if (!pegMap[nip.replace(/\D/g, '')]) throw new Error('NIP/ID pegawai tidak ditemukan di Data_Pegawai.');
 
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   let sh = ss.getSheetByName('Anggota_Tim_Kerja');
   if (!sh) { migrasiPortalSdma_(); sh = ss.getSheetByName('Anggota_Tim_Kerja'); }
 
@@ -1166,7 +1169,7 @@ function hapusAnggotaTim_(idPenugasan) {
   const target = String(idPenugasan || '').trim();
   if (!target) throw new Error('ID penugasan tidak valid.');
 
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Anggota_Tim_Kerja');
+  const sh = getDb_().getSheetByName('Anggota_Tim_Kerja');
   if (!sh || sh.getLastRow() < 2) return { pesan: 'Data kosong.' };
   const vals = sh.getDataRange().getValues();
   const hdr = vals[0].map(function (c) { return String(c || '').trim(); });
@@ -1270,7 +1273,7 @@ function simpanImportTimKerja_(namaFile, b64, mode) {
 
   tulisBatchTimKerja_(res.timList, m);
 
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   let shA = ss.getSheetByName('Anggota_Tim_Kerja');
   if (!shA) { migrasiPortalSdma_(); shA = ss.getSheetByName('Anggota_Tim_Kerja'); }
   const colsA = SKEMA_PORTAL.Anggota_Tim_Kerja;

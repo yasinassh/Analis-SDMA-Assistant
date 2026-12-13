@@ -90,7 +90,7 @@ function testSmokeEndpointReadOnly_() {
  *    mengikuti tanggal bayar (kolom 'tgl') dari Raw_UangMakan_PNS & Raw_UangMakan_PPPK.
  */
 function perbaikiBulanBayarUangMakanExisting() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   const tglMap = {}; // key: "uploadId|nip" -> { bulanBayar, tahunBayar }
 
   // Baca tanggal bayar aktual dari Raw_UangMakan_PNS (upload_id=0, tgl=5, nip=7)

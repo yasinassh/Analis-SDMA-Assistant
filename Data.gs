@@ -25,7 +25,7 @@ const JENIS_PEJABAT = ['PPABP', 'PPK', 'PIMPINAN_UNIT', 'LAINNYA'];
 const BATAS_ASET_BYTE = 2 * 1024 * 1024;
 
 function sheet_(nama) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nama);
+  const sh = getDb_().getSheetByName(nama);
   if (!sh) throw new Error('Sheet "' + nama + '" belum ada. Jalankan menu SDMA Assistant > Setup awal sistem dulu.');
   return sh;
 }
@@ -127,7 +127,7 @@ function simpanKonfig_(o) {
 }
 
 function muatAwal_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   const hilang = Object.keys(DEFINISI_SHEET).filter(function (n) { return !ss.getSheetByName(n); });
   if (hilang.length) return { sheet_hilang: hilang };
   const konfig = bacaKonfig_();

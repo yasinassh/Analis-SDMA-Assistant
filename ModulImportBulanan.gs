@@ -87,7 +87,7 @@ function prosesImportSpreadsheetBulanan(params) {
     const srcId = extractSpreadsheetId_(params.sourceUrlOrId);
     const srcSs = SpreadsheetApp.openById(srcId);
     const srcName = srcSs.getName();
-    const targetSs = SpreadsheetApp.getActiveSpreadsheet();
+    const targetSs = getDb_();
     const userEmail = Session.getActiveUser().getEmail() || 'admin@instansi.go.id';
     const labelBatch = params.labelBatch || 'Reguler';
     const modeDuplikat = params.modeDuplikat || 'TIMPA';
@@ -668,7 +668,7 @@ function appendRowsBatch_(sh, rows, textColIndices1Based) {
 
 // Membersihkan baris PPPK/P1 yang telanjur masuk ke Raw_UangMakan_PNS, UangMakan_Normalized, dan Data_Pegawai
 function bersihkanDataNyaruUangMakan() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   let dihapusRawPns = 0;
   let dihapusNorm = 0;
   let dihapusPeg = 0;
@@ -739,7 +739,7 @@ function bersihkanDataNyaruUangMakan() {
 
 // Self-check parser titik "." dan verifikasi keberadaan tab target
 function testImportBulananSchema() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getDb_();
   const wajib = [
     'Raw_Gaji', 'Gaji_Normalized', 'Raw_Tukin', 'Tukin_Normalized',
     'Raw_UangMakan_PNS', 'Raw_UangMakan_PPPK', 'UangMakan_Normalized',
@@ -764,7 +764,7 @@ function prosesCekDobelSemuaBulan_(hapusDobel) {
   lock.waitLock(20000);
 
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getDb_();
     const ui = SpreadsheetApp.getUi();
 
     if (hapusDobel) {

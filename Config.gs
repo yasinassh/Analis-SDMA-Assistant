@@ -56,7 +56,7 @@ const DEFINISI_SHEET = {
   Riwayat_Generate: ['waktu', 'user', 'jenis_dokumen', 'id_pegawai', 'nama', 'bulan', 'tahun', 'nomor_surat', 'file_pdf_id', 'status', 'versi_template'],
   Template_Dokumen: ['jenis_dokumen', 'nama_template', 'file_id', 'versi', 'aktif'],
   Aset_Visual: ['jenis_aset', 'nama', 'file_id', 'waktu_upload', 'aktif'],
-  Audit_Log: ['waktu', 'user', 'aksi', 'objek', 'detail'],
+  Audit_Log: ['waktu', 'user', 'aksi', 'objek', 'detail', 'peran', 'tingkat', 'kode', 'layar', 'versi', 'env', 'jejak'],
   // Struktur Fase 3 (Base Prompt Bagian 7)
   Database_Peraturan: ['id_peraturan', 'instansi', 'jenis_peraturan', 'nomor_peraturan', 'tahun', 'tentang', 'kategori', 'status_berlaku', 'link_dokumen', 'catatan'],
   Timeline_Tracker: ['id_timeline', 'nip_atau_id', 'nama', 'jenis_layanan', 'tanggal_target', 'status', 'pic', 'catatan'],
@@ -136,16 +136,9 @@ function catat_(level, pesan) {
   console.log('[' + level + '] ' + pesan);
 }
 
+// Pencatat lama. Kini meneruskan ke catatAudit_ (Fondasi.gs) agar format Audit_Log seragam.
 function auditLog_(aksi, objek, detail) {
-  try {
-    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Audit_Log');
-    if (!sh) return;
-    let user = '';
-    try { user = Session.getActiveUser().getEmail(); } catch (e) { user = ''; }
-    sh.appendRow([new Date(), user, aksi, objek, String(detail).substring(0, 5000)]);
-  } catch (e) {
-    catat_('ERROR', 'Gagal menulis audit log: ' + e.message);
-  }
+  catatAudit_({ aksi: aksi, tingkat: 'INFO', objek: objek, detail: detail });
 }
 
 function denganKunci_(nama, fn) {
@@ -181,13 +174,18 @@ function onOpen() {
     .addItem('Audit Data Dobel (Semua Bulan - Cek Saja)', 'auditDobelSemuaBulan')
     .addItem('Bersihkan Data Dobel (Semua Bulan)', 'bersihkanDobelSemuaBulan')
     .addItem('Generate Referensi & Peta Jabatan JF 2027', 'jalankanSeedReferensiJf')
+    .addSeparator()
+    .addSubMenu(ui.createMenu('Fondasi')
+      .addItem('Siapkan lingkungan UJI (salinan saja)', 'siapkanLingkunganUji')
+      .addItem('Migrasi kolom Audit_Log', 'migrasiAuditLog')
+      .addItem('Pasang pemicu arsip Audit_Log', 'pasangPemicuAudit'))
     .addToUi();
 }
 
 function setupSistem() {
   const migrasiPortal = typeof migrasiPortalSdma_ === 'function' ? migrasiPortalSdma_() : [];
   return denganKunci_('setupSistem', function () {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getDb_();
     const hasil = [];
     Object.keys(DEFINISI_SHEET).forEach(function (nama) {
       const header = DEFINISI_SHEET[nama];
@@ -262,7 +260,7 @@ function isiDefault_(sh, baris) {
 }
 
 function bacaMapping_() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Mapping_Komponen');
+  const sh = getDb_().getSheetByName('Mapping_Komponen');
   const v = sh.getDataRange().getValues();
   const h = v.shift();
   return v.filter(function (r) { return r[0] !== ''; }).map(function (r) {
