@@ -1,0 +1,2664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDMA Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#111111;
+  --bg:#F4F1EA;
+  --card:#FFFFFF;
+  --muted-bg:#ECE7DC;
+  --accent:#FFD600;
+  --primary:#2563EB;
+  --primary-ink:#FFFFFF;
+  --ok-bg:#BBF7D0;      --ok:#14532D;
+  --er-bg:#FECACA;      --er:#991B1B;
+  --wr-bg:#FDE68A;      --wr:#92400E;
+  --m:#4B5563;
+  --bdr:2.5px solid var(--ink);
+  --sh:4px 4px 0 var(--ink);
+  --sh-sm:2px 2px 0 var(--ink);
+  --sh-lg:7px 7px 0 var(--ink);
+  --font-head:'Space Grotesk',Arial,sans-serif;
+  --font-body:'Plus Jakarta Sans',Arial,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background-color:var(--bg);
+  background-image:radial-gradient(#C8C2B4 1px, transparent 1px);
+  background-size:20px 20px;
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.45;
+}
+
+header{background:var(--card);border-bottom:3px solid var(--ink);padding:12px 20px;position:sticky;top:0;z-index:10}
+.head-inner{max-width:1180px;margin:0 auto}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+h1{font-family:var(--font-head);font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:0;display:inline-flex;align-items:center;gap:10px}
+.brand-tag{background:var(--accent);border:2px solid var(--ink);box-shadow:var(--sh-sm);padding:2px 8px;font-size:11px;font-family:var(--font-mono);font-weight:700;text-transform:uppercase}
+.topbar-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+h3{font-family:var(--font-head);font-size:17px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button,.tab{
+  font-family:var(--font-head);font-weight:700;font-size:13px;border:2px solid var(--ink);
+  background:var(--card);color:var(--ink);padding:7px 12px;cursor:pointer;box-shadow:var(--sh-sm);
+  transition:transform .08s ease, box-shadow .08s ease, background .12s ease;
+}
+nav button:hover:not([disabled]),.tab:hover{background:#FFF9DB;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+nav button:active:not([disabled]),.tab:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+nav button.on,.tab.on{background:var(--accent);color:var(--ink);transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+nav button[disabled]{background:var(--muted-bg);color:#4B5563;border-style:dashed;box-shadow:none;cursor:not-allowed;opacity:.85}
+.tabs-bar{display:flex;flex-wrap:wrap;gap:8px}
+
+main{padding:20px;max-width:1180px;margin:0 auto}
+.kartu{background:var(--card);border:var(--bdr);box-shadow:var(--sh);padding:18px;margin-bottom:18px}
+.kartu.alert-er{background:var(--er-bg)}
+.kartu.alert-wr{background:var(--wr-bg)}
+.kartu.alert-ok{background:var(--ok-bg)}
+.kartu.sub{box-shadow:var(--sh-sm);background:#FAF8F3;margin-top:12px}
+
+.btn{
+  font-family:var(--font-head);font-weight:700;font-size:13.5px;background:var(--primary);color:var(--primary-ink);
+  border:2px solid var(--ink);padding:9px 16px;cursor:pointer;box-shadow:var(--sh-sm);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s ease, box-shadow .08s ease;
+}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+.btn.abu{background:var(--card);color:var(--ink)}
+.btn.abu:hover:not(:disabled){background:var(--muted-bg)}
+.btn.kuning{background:var(--accent);color:var(--ink)}
+.btn.bahaya{background:#B91C1C;color:#fff}
+.btn.kecil{padding:5px 10px;font-size:12px;box-shadow:2px 2px 0 var(--ink)}
+
+label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);margin:10px 0 4px}
+label.cek-baris{display:flex;align-items:flex-start;gap:8px;text-transform:none;letter-spacing:0;font-weight:600;font-size:13.5px;cursor:pointer;padding:6px 8px;border:2px solid transparent}
+label.cek-baris:hover{background:#FAF8F3;border-color:var(--ink)}
+input,select,textarea{
+  width:100%;padding:9px 11px;border:2px solid var(--ink);background:#FFFFFF;color:var(--ink);
+  font-family:var(--font-body);font-size:14px;font-weight:500;transition:box-shadow .1s ease, background .1s ease;
+}
+textarea{min-height:86px;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{background:#FFFBEB;box-shadow:3px 3px 0 var(--ink);outline:2px solid var(--ink);outline-offset:1px}
+input[readonly],select[disabled]{background:var(--muted-bg);color:#4B5563;cursor:not-allowed}
+input[type="checkbox"],input[type="radio"]{width:17px;height:17px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer;flex-shrink:0}
+input[type="file"]{padding:12px;border:2.5px dashed var(--ink);background:#FAF8F3;cursor:pointer;font-weight:600}
+input[type="file"]:hover{background:#FFF9DB}
+
+.baris{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.baris>*{flex:1;min-width:155px}
+.baris-aksi{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 14px}
+.form-sep{grid-column:1 / -1;font-family:var(--font-head);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--accent);border:2px solid var(--ink);padding:5px 10px;margin-top:12px}
+.aset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat-box{border:2px solid var(--ink);background:#FAF8F3;padding:12px;box-shadow:var(--sh-sm)}
+.stat-box.st-ok{background:var(--ok-bg)}
+.stat-box.st-er{background:var(--er-bg)}
+.stat-box.st-wr{background:var(--wr-bg)}
+.stat-box.st-ac{background:var(--accent)}
+.angka{font-family:var(--font-head);font-size:26px;font-weight:700;line-height:1.1;margin-bottom:4px}
+.stat-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
+
+.wrap{overflow-x:auto;border:2px solid var(--ink);background:var(--card);margin-top:8px}
+.wrap.scroll-y{max-height:260px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1.5px solid var(--ink);border-right:1px solid #D1D5DB;padding:8px 10px;text-align:left;vertical-align:middle}
+th:last-child,td:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+th{background:var(--ink);color:#FFFFFF;font-family:var(--font-head);font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:2;white-space:nowrap}
+tbody tr:nth-child(even){background:#FAF8F3}
+tbody tr:hover{background:#FFF9DB}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.num{font-family:var(--font-mono);text-align:right;white-space:nowrap;font-size:12.5px}
+
+.badge{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:700;padding:2px 7px;border:1.5px solid var(--ink);text-transform:uppercase;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.er{background:var(--er-bg);color:var(--er)}
+.badge.wr{background:var(--wr-bg);color:var(--wr)}
+.badge.neu{background:var(--muted-bg);color:var(--ink)}
+.badge.ac{background:var(--accent);color:var(--ink)}
+
+.chk-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:2px solid var(--ink);font-weight:800;font-size:13px}
+.chk-icon.ok{background:var(--ok-bg);color:var(--ok)}
+.chk-icon.er{background:var(--er-bg);color:var(--er)}
+
+.ok{color:var(--ok);font-weight:700}
+.er{color:var(--er);font-weight:700}
+.wr{color:var(--wr);font-weight:700}
+.m{color:var(--m);font-size:13px}
+
+.summary-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding:12px;border:2px solid var(--ink);background:#FFF9DB;font-size:13.5px}
+.summary-strip b{font-family:var(--font-mono)}
+
+.loading-box{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;padding:8px 14px;border:2px solid var(--ink);background:var(--accent);box-shadow:var(--sh-sm)}
+.spinner{width:14px;height:14px;border:2.5px solid var(--ink);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(17,17,17,.65);z-index:30;overflow:auto;padding:20px 12px}
+.modal .isi{background:var(--card);max-width:820px;margin:16px auto;border:3px solid var(--ink);box-shadow:var(--sh-lg);overflow:hidden}
+.modal-head{background:var(--accent);border-bottom:3px solid var(--ink);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h3{margin:0;font-size:18px}
+.modal-close{background:var(--card);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);width:32px;height:32px;font-weight:800;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--er-bg)}
+.modal-body{padding:18px;max-height:74vh;overflow-y:auto}
+.modal-foot{border-top:2.5px solid var(--ink);background:#FAF8F3;padding:12px 18px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+
+#toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#FFFFFF;border:2.5px solid var(--ink);box-shadow:var(--sh);padding:12px 18px;font-family:var(--font-head);font-weight:700;font-size:14px;display:none;z-index:50;max-width:min(440px,92vw)}
+
+img.pv{max-height:90px;max-width:100%;border:2px solid var(--ink);padding:6px;background:#FFFFFF;box-shadow:var(--sh-sm);display:block;margin-bottom:6px}
+code.ph{font-family:var(--font-mono);font-size:11.5px;background:#FAF8F3;border:1.5px solid var(--ink);padding:1px 5px;display:inline-block;margin:2px 1px}
+
+.kertas-surat{font-family:Arial,sans-serif;font-size:13px;background:#FFFFFF;border:2px solid var(--ink);padding:26px 30px;color:#000;line-height:1.5}
+.kertas-surat .ks-judul{text-align:center;font-weight:700;font-size:15px;text-decoration:underline;margin-bottom:2px}
+.kertas-surat .ks-no{text-align:center;margin-bottom:14px}
+.kertas-surat table.ks-tb{width:100%;border-collapse:collapse;margin:6px 0}
+.kertas-surat table.ks-tb td{border:0;padding:3px 6px;vertical-align:top}
+.kertas-surat table.ks-num td{border-bottom:1px solid #DDD;padding:4px 6px}
+.kertas-surat .ks-kop{border-bottom:2.5px solid #000;padding-bottom:8px;margin-bottom:14px}
+.kertas-surat .ks-ttd{width:270px;margin-left:auto;margin-top:18px}
+.kertas-surat .ks-ttd-box{height:52px;display:flex;align-items:center;font-style:italic;color:#4B5563;font-size:12px}
+
+td input.mp-in, td select.mp-in{padding:5px 7px;font-size:12.5px}
+
+.peg-picker{border:2px solid var(--ink);background:#FAF8F3;padding:10px}
+.peg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.peg-chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent);border:1.5px solid var(--ink);padding:3px 8px;font-size:12px;font-weight:700}
+.peg-chip button{background:none;border:0;font-weight:800;cursor:pointer;padding:0 2px}
+
+/* Komponen Portal Fase 3 */
+.peg-link{background:none;border:0;padding:0;font-family:inherit;font-weight:700;font-size:inherit;color:var(--primary);text-decoration:underline;cursor:pointer;text-align:left}
+.peg-link:hover{color:var(--ink);background:var(--accent)}
+.jab-card{border:2.5px solid var(--ink);background:var(--card);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.jab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.jab-metrics{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:8px;margin:12px 0}
+.jab-metric{border:2px solid var(--ink);background:#FAF8F3;padding:8px 10px}
+.jab-metric .n{font-family:var(--font-head);font-size:20px;font-weight:700}
+.jab-metric .l{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--m)}
+.chip-btn{font-family:var(--font-body);font-size:12.5px;font-weight:700;background:#FAF8F3;color:var(--ink);border:2px solid var(--ink);box-shadow:var(--sh-sm);padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip-btn:hover{background:var(--accent);transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.infojab-drawer{border-top:2px dashed var(--ink);margin-top:12px;padding-top:12px;display:none}
+.infojab-drawer.open{display:block}
+.iki-box{border:2px solid var(--ink);background:var(--accent);padding:10px 12px;margin-top:8px}
+.sop-item{border:2px solid var(--ink);background:var(--card);box-shadow:var(--sh-sm);padding:12px 14px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sop-item:hover,.sop-item.on{background:#FFF9DB;transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.profil-blok{border:2px solid var(--ink);background:#FAF8F3;padding:12px;margin-bottom:12px}
+.profil-blok h4{font-family:var(--font-head);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px;background:var(--accent);border:1.5px solid var(--ink);padding:3px 8px;display:inline-block}
+
+@media (max-width:640px){
+  header{padding:10px 14px}
+  main{padding:14px}
+  .kartu{padding:14px}
+  #toast{left:14px;right:14px;bottom:14px}
+  .jab-metrics{grid-template-columns:1fr}
+}
+
+/* Modul KB & Simulasi JF */
+  .jf-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .jf-tab-btn { background: var(--card); color: var(--ink); border: 2.5px solid var(--ink); padding: 8px 12px; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+  .jf-tab-btn[aria-selected="true"] { background: var(--accent); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .jf-tab-btn:focus-visible, .jf-focus:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+  .jf-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .jf-split-box { border: 2px solid var(--ink); padding: 10px; background: var(--bg); }
+  .jf-split-tu { border-left: 6px solid #1D4ED8; }
+  .jf-split-sdmo { border-left: 6px solid #14532D; }
+  .jf-filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+  .jf-field { display: flex; flex-direction: column; gap: 4px; min-width: 170px; flex: 1; }
+  .jf-field label { font-size: 12px; font-weight: 700; color: var(--ink); }
+  .jf-field input, .jf-field select, .jf-field textarea { border: 2px solid var(--ink); padding: 7px 9px; background: var(--card); color: var(--ink); font-size: 13px; }
+  .jf-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border: 2.5px solid var(--ink); background: var(--muted-bg); margin-bottom: 14px; }
+  .jf-badge-blue { background: #DBEAFE; color: #1E3A8A; border: 1.5px solid var(--ink); padding: 2px 7px; font-size: 11px; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="brand-row">
+      <h1>SDMA Assistant <span class="brand-tag" id="roleTag">Portal SDMO</span></h1>
+      <div class="topbar-links" id="topbarLinks"></div>
+    </div>
+    <nav id="menu"></nav>
+  </div>
+</header>
+<main id="isi"></main>
+<div id="modal" class="modal" onclick="if(event.target===this)tutup()">
+  <div class="isi" id="modalIsi" role="dialog" aria-modal="true"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var S = { satker: [], pejabat: [], pegawai: [], csv: '', mapping: [], kolomAngka: {}, portal: null };
+var MENU = [
+  ['dashboard','Dashboard'],
+  ['pegawai','Pegawai'],
+  ['org','Organisasi & Formasi'],
+  ['ak','Angka Kredit JF'],
+  ['pedoman','Pedoman'],
+  ['rekam','Rekam Data Bulanan'],
+  ['surat','Surat Penghasilan'],
+  ['tnd','Dokumen TND'],
+  ['riwayat','Riwayat'],
+  ['pengaturan','Pengaturan'],
+  ['lembur','Lembur','Fase 4']
+];
+
+function $(id){ return document.getElementById(id); }
+function namaSatker(kode){ var s=S.satker.filter(function(x){return String(x.kode_satker)===String(kode);})[0]; return (s&&s.nama_satker)?String(s.nama_satker):String(kode===null||kode===undefined?'':kode); }
+function opsiSatker(){ var h={}; S.satker.forEach(function(s){var n=s.nama_satker||s.kode_satker; h[n]=(h[n]||0)+1;}); return S.satker.map(function(s){var n=s.nama_satker||s.kode_satker; return [s.kode_satker,h[n]>1?n+' ('+s.kode_satker+')':n];}); }
+function esc(s){ return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function jq(s){ return esc(JSON.stringify(String(s===null||s===undefined?'':s))); }
+window.addEventListener('error',function(e){ try{ toast('Error skrip: '+(e.message||'tidak diketahui'),true); }catch(x){} });
+window.addEventListener('unhandledrejection',function(e){ try{ toast('Error: '+((e.reason&&e.reason.message)||e.reason||'tidak diketahui'),true); }catch(x){} });
+function loadingHtml(teks){ return '<div class="loading-box"><span class="spinner"></span><span>'+esc(teks||'Memuat data...')+'</span></div>'; }
+
+function toast(m,err){
+  var t=$('toast');
+  t.textContent=m;
+  t.style.background=err?'#991B1B':'#111111';
+  t.style.color='#FFFFFF';
+  t.style.display='block';
+  clearTimeout(toast.h);
+  toast.h=setTimeout(function(){t.style.display='none';},err?8000:3500);
+}
+function galat(e){ toast(e.message||String(e),true); }
+// VIEW naik setiap pindah menu/sub-tab. Respons BACA dari layar lama dibuang diam-diam,
+// supaya tidak menulis ke elemen yang sudah tidak ada (null innerHTML). Aksi TULIS tetap diproses.
+var VIEW=0;
+var API_TULIS=/^api(Simpan|Buat|Unggah|SetAktif|SetFolder|Void|Hapus|Seed|Unduh|Periksa|Pratinjau|Preview|Detail)/;
+function api(nama){
+  var args=[].slice.call(arguments,1), tok=VIEW, tulis=API_TULIS.test(nama);
+  function basi(){ return !tulis && tok!==VIEW; }
+  return new Promise(function(ok,gagal){
+    var r=google.script.run
+      .withSuccessHandler(function(x){ if(basi()) return; if(x&&x.ok) ok(x.data); else gagal(new Error(x?x.error:'Tidak ada respons')); })
+      .withFailureHandler(function(e){ if(basi()) return; gagal(e); });
+    if(typeof r[nama]!=='function'){ gagal(new Error('Fungsi server "'+nama+'" tidak ditemukan. Pastikan Web.gs versi terbaru sudah dipasang dan di-deploy sebagai New version.')); return; }
+    r[nama].apply(r,args);
+  });
+}
+
+function tampilModal(judul, bodyHtml, footHtml){
+  if(bodyHtml===undefined){
+    $('modalIsi').innerHTML='<div class="modal-body">'+judul+'</div>';
+  } else {
+    $('modalIsi').innerHTML=
+      '<div class="modal-head"><h3>'+esc(judul)+'</h3><button class="modal-close" type="button" aria-label="Tutup dialog" title="Tutup (Esc)" onclick="tutup()">&#10005;</button></div>'+
+      '<div class="modal-body">'+bodyHtml+'</div>'+
+      (footHtml?'<div class="modal-foot">'+footHtml+'</div>':'');
+  }
+  $('modal').style.display='block';
+}
+function tutup(){ $('modal').style.display='none'; }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('modal').style.display==='block') tutup(); });
+
+function muatTopbarPortal(){
+  api('apiKonteksPortal').then(function(p){
+    S.portal = p;
+    if($('roleTag')) $('roleTag').textContent = p.is_admin ? 'Admin SDMO' : 'TU Satker';
+    var h = '<a class="btn kuning kecil" href="'+esc(p.url_ekinerja_bkn)+'" target="_blank" rel="noopener" style="text-decoration:none">Buka E-Kinerja BKN</a>';
+    if(p.url_penilaian_internal){
+      h += '<a class="btn abu kecil" href="'+esc(p.url_penilaian_internal)+'" target="_blank" rel="noopener" style="text-decoration:none">Penilaian Internal / Rubrik PJLP</a>';
+    }
+    if($('topbarLinks')) $('topbarLinks').innerHTML = h;
+  }).catch(function(){});
+}
+
+function bangunMenu(aktif){
+  $('menu').innerHTML=MENU.map(function(m){
+    if(m[2]) return '<button disabled title="Tersedia di '+m[2]+'">'+esc(m[1])+' <small>('+m[2]+')</small></button>';
+    return '<button class="'+(m[0]===aktif?'on':'')+'" onclick="buka(\''+m[0]+'\')">'+esc(m[1])+'</button>';
+  }).join('');
+}
+function buka(h){
+  VIEW++; WADAH='isi';
+  if(ALIAS[h]){ GRUP_STATE.tab[ALIAS[h][0]]=ALIAS[h][1]; h=ALIAS[h][0]; }
+  bangunMenu(h);
+  if(GRUP[h]) tampilGrup(h);
+  else if(h==='dashboard') tampilDashboard();
+  else if(h==='pegawai') tampilPegawai();
+  else if(h==='rekam') tampilRekam();
+  else if(h==='surat') tampilSurat();
+  else if(h==='tnd') tampilTnd('buat');
+  else if(h==='riwayat') tampilRiwayat('generate');
+  else tampilPengaturan('umum');
+}
+
+// ---------- Form umum (modal) ----------
+function formModal(judul, fields, nilai, simpan){
+  var h='<div class="form-grid">';
+  fields.forEach(function(f){
+    if(f.sep){ h+='<div class="form-sep">'+esc(f.sep)+'</div>'; return; }
+    var v=nilai[f.k];
+    if(f.t==='check'){
+      h+='<div style="display:flex;align-items:flex-end"><label class="cek-baris" style="width:100%"><input type="checkbox" id="f_'+f.k+'" '+((v===false||String(v).toUpperCase()==='FALSE')?'':'checked')+'> <span>'+esc(f.l)+'</span></label></div>';
+    } else if(f.t==='select'){
+      h+='<div><label for="f_'+f.k+'">'+esc(f.l)+(f.w?' <span class="er">*</span>':'')+'</label><select id="f_'+f.k+'"'+(f.ro?' disabled':'')+'><option value="">-- Pilih --</option>'+
+        f.o.map(function(o){ var ov=Array.isArray(o)?o[0]:o, ol=Array.isArray(o)?o[1]:o;
+          return '<option value="'+esc(ov)+'"'+(String(v)===String(ov)?' selected':'')+'>'+esc(ol)+'</option>'; }).join('')+'</select></div>';
+    } else {
+      h+='<div><label for="f_'+f.k+'">'+esc(f.l)+(f.w?' <span class="er">*</span>':'')+'</label><input id="f_'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(v===undefined?'':v)+'"'+(f.ro?' readonly':'')+'></div>';
+    }
+  });
+  h+='</div>';
+  var foot='<button class="btn abu" type="button" onclick="tutup()">Batal</button><button class="btn" type="button" id="fm_ok">Simpan Data</button>';
+  tampilModal(judul, h, foot);
+  $('fm_ok').onclick=function(){
+    var o={};
+    fields.forEach(function(f){
+      if(f.sep) return;
+      var e=$('f_'+f.k);
+      o[f.k]=(f.t==='check')?e.checked:e.value;
+    });
+    simpan(o);
+  };
+}
+function lapor(r){ toast(r.pesan||'Tersimpan'); if(r.peringatan&&r.peringatan.length) setTimeout(function(){toast('Perhatian: '+r.peringatan.join(' '),true);},3600); }
+
+// ---------- Dashboard ----------
+function baris(ok,teks){
+  return '<tr><td style="width:44px;text-align:center"><span class="chk-icon '+(ok?'ok':'er')+'">'+(ok?'&#10004;':'&#10006;')+'</span></td><td>'+teks+'</td></tr>';
+}
+function kartuAngka(n,l,k){
+  var cls=k==='ok'?'st-ok':(k==='er'?'st-er':(k==='wr'?'st-wr':(k==='ac'?'st-ac':'')));
+  return '<div class="stat-box '+cls+'"><div class="angka">'+n+'</div><div class="stat-label">'+esc(l)+'</div></div>';
+}
+function tampilDashboard(){
+  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Memuat dashboard...')+'</div>';
+  api('apiMuatAwal').then(function(d){
+    if(d.sheet_hilang&&d.sheet_hilang.length){
+      $('isi').innerHTML='<div class="kartu alert-er"><b>Sheet belum lengkap.</b> Jalankan menu <i>SDMA Assistant &gt; Setup awal sistem</i> di Spreadsheet. Sheet hilang: '+esc(d.sheet_hilang.join(', '))+'</div>'; return;
+    }
+    var k=d.konfig, r=d.ringkas, st=r.pegawai_per_status||{};
+    var aset=Object.keys(r.aset).map(function(j){ return baris(r.aset[j],'Aset visual: <b>'+esc(j)+'</b>'); }).join('');
+    $('isi').innerHTML=
+      '<div class="kartu"><h3><span>Pegawai Terdaftar</span><span class="baris-aksi"><button class="btn kuning kecil" onclick="buka(\'ak_jf\')">Monitoring AK JF</button><button class="btn abu kecil" onclick="buka(\'pegawai\')">Kelola Pegawai</button></span></h3><div class="grid">'+
+      kartuAngka(st['PNS']||0,'PNS Aktif')+
+      kartuAngka(st['PPPK']||0,'PPPK Aktif')+
+      kartuAngka(st['PJLP']||0,'PJLP Aktif')+
+      kartuAngka(r.pegawai_total,'Total Terdaftar','ac')+
+      '</div></div>'+
+      '<div class="kartu"><h3><span>Kelengkapan Data Bulanan</span></h3><div class="baris"><div><label for="k_bulan">Bulan realisasi</label>'+selBulanHtml('k_bulan',bulanLalu().b,'muatKel()')+'</div><div><label for="k_tahun">Tahun</label><input id="k_tahun" type="number" value="'+bulanLalu().t+'" onchange="muatKel()"></div></div><div id="kel" style="margin-top:14px">'+loadingHtml('Memeriksa kelengkapan...')+'</div></div>'+
+      '<div class="kartu"><h3><span>Kesiapan Sistem</span><button class="btn kuning kecil" onclick="diagnostikLayar()">Diagnostik Sistem</button></h3><div class="wrap"><table><tbody>'+
+      baris(!!(k.nama_kementerian&&k.nama_ditjen&&k.kota_surat),'Konfigurasi umum (kementerian, Ditjen, kota surat)')+
+      baris(r.satker_aktif>0,'Satuan kerja aktif: <b>'+r.satker_aktif+'</b>')+
+      baris(r.pejabat.PPABP>0,'Pejabat PPABP aktif: <b>'+r.pejabat.PPABP+'</b>')+
+      baris(r.pejabat.PPK>0,'Pejabat PPK aktif: <b>'+r.pejabat.PPK+'</b>')+
+      baris(r.template_asn,'Template surat penghasilan ASN')+baris(r.template_nonasn,'Template surat penghasilan PJLP')+
+      baris(r.folder_output,'Folder output PDF')+baris(r.folder_aset,'Folder aset privat')+aset+
+      '</tbody></table></div></div>';
+    muatKel();
+  }).catch(galat);
+}
+
+// ---------- Pegawai ----------
+var STATUS=['PNS','PPPK','PPPK Paruh Waktu','PJLP'];
+function statusTampil(v){ return v==='NON_ASN'?'PJLP':v; }
+function fieldPegawai(edit){
+  return [
+    {sep:'Data Utama Pegawai'},
+    {k:'nip_atau_id',l:'NIP / ID',w:1,ro:edit},{k:'nama',l:'Nama Lengkap',w:1},
+    {k:'status_pegawai',l:'Status Pegawai',t:'select',o:STATUS,w:1},
+    {k:'kode_satker',l:'Satuan Kerja',t:'select',o:opsiSatker(),w:1},
+    {k:'unit_kerja',l:'Unit Kerja'},{k:'jabatan',l:'Jabatan'},{k:'pangkat_gol',l:'Pangkat / Gol.'},{k:'kelas_jabatan',l:'Kelas Jabatan / Grade'},
+    {k:'aktif',l:'Status Pegawai Aktif',t:'check'},
+    {sep:'Administrasi, Pajak & Rekening'},
+    {k:'tanggal_lahir',l:'Tanggal Lahir',t:'date'},{k:'npwp',l:'NPWP'},{k:'status_ptkp',l:'Status PTKP'},
+    {k:'no_bpjs_kes',l:'No. BPJS Kesehatan'},{k:'no_bpjs_tk',l:'No. BPJS Ketenagakerjaan'},{k:'no_taspen',l:'No. Taspen'},
+    {k:'rekening',l:'Nomor Rekening'},{k:'nama_bank',l:'Nama Bank'},{k:'email_dinas',l:'Email Dinas',t:'email'},
+    {sep:'Data Karier & Angka Kredit JF'},
+    {k:'jenjang_jf',l:'Jenjang JF (kosongkan jika bukan JF)'},{k:'tmt_cpns_atau_awal',l:'TMT CPNS / Awal Kerja',t:'date'},
+    {k:'tmt_pangkat_terakhir',l:'TMT Pangkat Terakhir',t:'date'},{k:'tmt_kgb_terakhir',l:'TMT KGB Terakhir',t:'date'},
+    {k:'tmt_jenjang_jf',l:'TMT Jenjang JF',t:'date'},{k:'angka_kredit_terakhir',l:'Angka Kredit Terakhir'},
+    {k:'tanggal_cut_off_pak',l:'Tanggal Cut-Off PAK Terakhir',t:'date'},
+    {k:'status_ukom',l:'Status Uji Kompetensi (Ukom)',t:'select',o:['Sudah Lulus','Belum Lulus','Tidak Wajib']},
+    {k:'tmt_masuk_unit',l:'TMT Masuk Unit Saat Ini',t:'date'},{k:'akhir_kontrak_pppk_pjlp',l:'Akhir Kontrak (PPPK / Paruh Waktu / PJLP)',t:'date'},
+    {k:'bup_usia',l:'Batas Usia Pensiun (kosong = bawaan)',t:'number'}
+  ];
+}
+function tampilPegawai(){
+  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Memuat daftar pegawai...')+'</div>';
+  Promise.all([api('apiDaftarSatker'),api('apiDaftarPegawai')]).then(function(x){
+    S.satker=x[0]; S.pegawai=x[1];
+    $('isi').innerHTML=
+      '<div class="kartu"><h3><span>Daftar Pegawai</span><span class="baris-aksi"><button class="btn" onclick="tambahPegawai()">+ Tambah Pegawai</button><button class="btn kuning" onclick="bukaImport()">Import CSV</button></span></h3>'+
+      '<div class="baris">'+
+      '<div style="flex:2"><label for="q">Cari (NIP / Nama)</label><input id="q" placeholder="Ketik NIP atau nama pegawai..." oninput="gambarPegawai()"></div>'+
+      '<div><label for="fs">Status</label><select id="fs" onchange="gambarPegawai()"><option value="">Semua Status</option>'+STATUS.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></div>'+
+      '<div><label for="fk">Satker</label><select id="fk" onchange="gambarPegawai()"><option value="">Semua Satker</option>'+opsiSatker().map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>';}).join('')+'</select></div>'+
+      '<div><label for="fa">Status Aktif</label><select id="fa" onchange="gambarPegawai()"><option value="1">Aktif saja</option><option value="">Semua</option><option value="0">Nonaktif saja</option></select></div>'+
+      '</div></div><div class="kartu"><div id="tabelPeg"></div></div>';
+    gambarPegawai();
+  }).catch(galat);
+}
+function aktifBool(v){ return v===true||String(v).toUpperCase()==='TRUE'; }
+function gambarPegawai(){
+  var q=($('q').value||'').toLowerCase(), fs=$('fs').value, fk=$('fk').value, fa=$('fa').value, n=0, h='';
+  S.pegawai.forEach(function(p,i){
+    if(fs&&statusTampil(p.status_pegawai)!==fs) return;
+    if(fk&&String(p.kode_satker)!==fk) return;
+    if(fa==='1'&&!aktifBool(p.aktif)) return;
+    if(fa==='0'&&aktifBool(p.aktif)) return;
+    if(q&&(String(p.nip_atau_id)+' '+String(p.nama)).toLowerCase().indexOf(q)<0) return;
+    n++; if(n>200) return;
+    h+='<tr><td class="mono">'+esc(p.nip_atau_id)+'</td><td><button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(p.nip_atau_id)+')">'+esc(p.nama)+'</button></td><td><span class="badge neu">'+esc(statusTampil(p.status_pegawai))+'</span></td><td>'+esc(namaSatker(p.kode_satker))+'</td><td>'+esc(p.jabatan)+'</td>'+
+      '<td>'+(aktifBool(p.aktif)?'<span class="badge ok">Aktif</span>':'<span class="badge neu">Nonaktif</span>')+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn kecil" onclick="editPegawai('+i+')">Edit</button> <button class="btn kecil abu" onclick="togglePegawai('+i+')">'+(aktifBool(p.aktif)?'Nonaktifkan':'Aktifkan')+'</button></td></tr>';
+  });
+  $('tabelPeg').innerHTML='<div class="m" style="font-weight:700">Menampilkan '+Math.min(n,200)+' dari '+n+' pegawai'+(n>200?' (gunakan kotak pencarian untuk mempersempit)':'')+'</div>'+
+    '<div class="wrap"><table><thead><tr><th>NIP/ID</th><th>Nama (Klik untuk Profil)</th><th>Status</th><th>Satker</th><th>Jabatan</th><th>Aktif</th><th>Aksi</th></tr></thead><tbody>'+
+    (h||'<tr><td colspan="7" class="m" style="text-align:center;padding:18px">Belum ada data pegawai yang cocok.</td></tr>')+'</tbody></table></div>';
+}
+function tambahPegawai(){
+  if(!S.satker.length){ toast('Isi dulu Satuan Kerja di Pengaturan.',true); return; }
+  formModal('Tambah Pegawai',fieldPegawai(false),{aktif:true},function(o){
+    api('apiSimpanPegawai',o,'tambah').then(function(r){ lapor(r); tutup(); tampilPegawai(); }).catch(galat); });
+}
+function editPegawai(i){
+  var v=Object.assign({},S.pegawai[i]); v.status_pegawai=statusTampil(v.status_pegawai);
+  formModal('Edit Pegawai',fieldPegawai(true),v,function(o){
+    api('apiSimpanPegawai',o,'edit').then(function(r){ lapor(r); tutup(); tampilPegawai(); }).catch(galat); });
+}
+function togglePegawai(i){
+  var p=S.pegawai[i], baru=!aktifBool(p.aktif);
+  if(!confirm((baru?'Aktifkan ':'Nonaktifkan ')+p.nama+'?')) return;
+  api('apiSetAktifPegawai',String(p.nip_atau_id),baru).then(function(r){ toast(r.pesan); tampilPegawai(); }).catch(galat);
+}
+
+// ---------- Import CSV pegawai ----------
+function csvEsc(v){ v=String(v===null||v===undefined?'':v); return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function unduh(nama,teks){
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+teks],{type:'text/csv;charset=utf-8'})); a.download=nama; document.body.appendChild(a); a.click(); a.remove();
+}
+function unduhTemplate(){
+  unduh('template_pegawai.csv','nip_atau_id,nama,status_pegawai,kode_satker,unit_kerja,jabatan,pangkat_gol,kelas_jabatan,tanggal_lahir,npwp,status_ptkp,no_bpjs_kes,no_bpjs_tk,no_taspen,rekening,nama_bank,aktif,jenjang_jf,tmt_cpns_atau_awal,tmt_pangkat_terakhir,tmt_kgb_terakhir,tmt_jenjang_jf,angka_kredit_terakhir,tmt_masuk_unit,akhir_kontrak_pppk_pjlp,bup_usia,email_dinas,tanggal_cut_off_pak,status_ukom\n');
+}
+function unduhTemplatePjlp(){
+  unduh('template_pjlp.csv','id_pegawai,nama,bulan,tahun,jabatan,gaji_pokok,bpjs_kesehatan,bpjs_ketenagakerjaan,pph,potongan_lain,bersih,nama_bank,rekening\n');
+}
+function bukaImport(){
+  var body=
+    '<p class="m" style="margin-top:0">Kolom wajib: <code class="ph">nip_atau_id</code> <code class="ph">nama</code> <code class="ph">status_pegawai</code> <code class="ph">kode_satker</code>. Pemisah koma atau titik koma. Satker harus sudah ada di Pengaturan.</p>'+
+    '<button class="btn kuning kecil" type="button" onclick="unduhTemplate()">Unduh Template CSV</button>'+
+    '<label for="csv" style="margin-top:12px">Pilih File CSV</label>'+
+    '<input type="file" id="csv" accept=".csv,text/csv,text/plain"><div id="hasil" style="margin-top:12px"></div>';
+  var foot='<button class="btn abu" type="button" onclick="tutup();tampilPegawai()">Tutup</button>';
+  tampilModal('Import Pegawai dari CSV', body, foot);
+  $('csv').onchange=function(){
+    var f=this.files[0]; if(!f) return;
+    $('hasil').innerHTML=loadingHtml('Memeriksa file CSV...');
+    var r=new FileReader();
+    r.onload=function(){ S.csv=r.result; api('apiPreviewImportPegawai',S.csv).then(tampilPreview).catch(galat); };
+    r.readAsText(f,'UTF-8');
+  };
+}
+function tampilPreview(p){
+  var h='';
+  if(p.kolom_hilang.length){ $('hasil').innerHTML='<div class="kartu alert-er">Kolom wajib tidak ditemukan: <b>'+esc(p.kolom_hilang.join(', '))+'</b></div>'; return; }
+  if(!p.total){ $('hasil').innerHTML='<div class="kartu alert-er">File tidak berisi baris data.</div>'; return; }
+  h+='<div class="grid" style="margin:10px 0">'+
+    kartuAngka(p.total,'Total Baris')+kartuAngka(p.valid,'Valid','ok')+kartuAngka(p.error.length,'Error',p.error.length?'er':'')+
+    kartuAngka(p.baru,'Baru')+kartuAngka(p.sudah_ada,'Sudah Ada')+'</div>';
+  if(p.kolom_diabaikan.length) h+='<p class="m">Kolom tidak dikenal (diabaikan): '+esc(p.kolom_diabaikan.join(', '))+'</p>';
+  if(p.peringatan.length) h+='<p class="wr">'+p.peringatan.length+' peringatan, contoh: baris '+p.peringatan[0].baris+' - '+esc(p.peringatan[0].pesan)+'</p>';
+  if(p.error.length){
+    h+='<div class="wrap scroll-y"><table><thead><tr><th>Baris</th><th>NIP</th><th>Masalah</th></tr></thead><tbody>'+p.error.slice(0,50).map(function(e){return '<tr><td class="mono">'+e.baris+'</td><td class="mono">'+esc(e.nip_atau_id)+'</td><td>'+esc(e.pesan)+'</td></tr>';}).join('')+'</tbody></table></div>'+
+      '<button class="btn abu kecil" style="margin-top:8px" id="unduhErr">Unduh Daftar Error (CSV)</button>';
+  }
+  if(p.valid>0){
+    h+='<div class="kartu sub"><label class="cek-baris"><input type="radio" name="mode" value="lewati" checked> <span>Pegawai yang sudah ada: <b>dilewati</b></span></label>'+
+      '<label class="cek-baris"><input type="radio" name="mode" value="perbarui"> <span>Pegawai yang sudah ada: <b>diperbarui</b> (hanya kolom yang ada di file)</span></label>'+
+      '<div style="margin-top:10px"><button class="btn" id="simpanImp">Simpan '+p.valid+' Baris Valid</button></div><p class="m" style="margin:6px 0 0">Baris error tidak ikut disimpan.</p></div>';
+  }
+  $('hasil').innerHTML=h;
+  if($('unduhErr')) $('unduhErr').onclick=function(){ unduh('error_import_pegawai.csv','baris,nip_atau_id,nama,masalah\n'+p.error.map(function(e){return [e.baris,e.nip_atau_id,e.nama,e.pesan].map(csvEsc).join(',');}).join('\n')); };
+  if($('simpanImp')) $('simpanImp').onclick=function(){
+    var mode=document.querySelector('input[name=mode]:checked').value; this.disabled=true;
+    api('apiSimpanImportPegawai',S.csv,mode).then(function(r){
+      $('hasil').innerHTML='<div class="kartu alert-ok"><b>Selesai!</b> Ditambah: <b>'+r.tambah+'</b>, diperbarui: <b>'+r.perbarui+'</b>, dilewati: <b>'+r.lewati+'</b>, error: <b>'+r.error+'</b>.</div>';
+    }).catch(function(e){ galat(e); $('simpanImp').disabled=false; });
+  };
+}
+
+// ---------- Pengaturan ----------
+var TAB=[['umum','Umum'],['satker','Satuan Kerja'],['pejabat','Pejabat'],['template','Template & Folder'],['aset','Aset Visual'],['mapping','Mapping Komponen']];
+function tampilPengaturan(tab){
+  VIEW++;
+  $('isi').innerHTML='<div class="kartu"><div class="tabs-bar">'+TAB.map(function(t){return '<button class="tab '+(t[0]===tab?'on':'')+'" onclick="tampilPengaturan(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div></div><div id="tabIsi"><div class="kartu">'+loadingHtml('Memuat pengaturan...')+'</div></div>';
+  ({umum:tabUmum,satker:tabSatker,pejabat:tabPejabat,template:tabTemplate,aset:tabAset,mapping:tabMapping})[tab]();
+}
+var LABEL_KONFIG=[
+  ['nama_kementerian','Nama kementerian'],['nama_ditjen','Nama Ditjen'],['kota_surat','Kota di kaki surat'],
+  ['alamat_kop','Alamat, Telepon & Website di Kop Surat'],
+  ['kode_klasifikasi_default','Kode klasifikasi arsip default'],['format_nomor_asn','Format nomor surat ASN'],
+  ['format_nomor_nonasn','Format nomor surat PJLP'],['format_nomor_tnd','Format nomor surat Dokumen TND'],
+  ['toleransi_selisih','Toleransi selisih netto (Rp)'],
+  ['akhiran_kode_unit_ppk','Akhiran kode unit di nomor surat PJLP (mis. -PPK)'],
+  ['email_pic_sdm','Email PIC utama SDMO'],['admin_sdm_emails','Email Admin SDMO / PPABP tambahan (pisah koma)'],
+  ['url_ekinerja_bkn','URL Portal E-Kinerja BKN'],['url_penilaian_internal','URL Penilaian Internal / Rubrik PJLP'],
+  ['target_jp_pns','Target JP tahunan PNS'],['target_jp_pppk','Target JP tahunan PPPK'],
+  ['hari_alert_h_minus','Hari peringatan dini sebelum jatuh tempo (H-)'],['bup_usia_default','Batas usia pensiun bawaan (tahun)']
+];
+function tabUmum(){
+  api('apiKonfig').then(function(k){
+    $('tabIsi').innerHTML='<div class="kartu"><h3>Pengaturan Umum</h3><div class="form-grid">'+
+      LABEL_KONFIG.map(function(l){return '<div><label for="k_'+l[0]+'">'+l[1]+'</label><input id="k_'+l[0]+'" value="'+esc((l[0]==='akhiran_kode_unit_ppk'&&k[l[0]]===undefined)?'-PPK':k[l[0]])+'"></div>';}).join('')+
+      '</div><div class="kartu sub" style="margin-top:14px"><b>Placeholder nomor surat:</b><br>'+
+      ['{nomor_urut}','{kode_unit}','{kode_unit_ppk}','{kode_klasifikasi}','{bulan_2_digit}','{tahun}'].map(function(x){return '<code class="ph">'+x+'</code>';}).join(' ')+
+      '</div><div style="margin-top:14px"><button class="btn" id="simpanK">Simpan Pengaturan</button></div></div>';
+    $('simpanK').onclick=function(){ var o={}; LABEL_KONFIG.forEach(function(l){o[l[0]]=$('k_'+l[0]).value;}); api('apiSimpanKonfig',o).then(function(){toast('Pengaturan tersimpan');muatTopbarPortal();}).catch(galat); };
+  }).catch(galat);
+}
+var FIELD_SATKER=[
+  {k:'kode_satker',l:'Kode satker (sama dengan kdsatker di file keuangan)',w:1},
+  {k:'kode_unit_surat',l:'Kode unit surat (mis. DJPRD.1)'},
+  {k:'nama_satker',l:'Nama satker',w:1},{k:'nama_unit_surat',l:'Nama unit di surat'},
+  {k:'eselon',l:'Eselon'},{k:'nama_pejabat',l:'Nama pejabat unit'},{k:'nip_pejabat',l:'NIP pejabat unit'},
+  {k:'jabatan_pejabat',l:'Jabatan pejabat unit'},{k:'kode_klasifikasi',l:'Kode klasifikasi arsip'},
+  {k:'aktif',l:'Satuan Kerja Aktif',t:'check'}
+];
+function tabSatker(){
+  api('apiDaftarSatker').then(function(r){
+    S.satker=r;
+    $('tabIsi').innerHTML='<div class="kartu"><h3><span>Satuan Kerja</span><button class="btn" onclick="tambahSatker()">+ Tambah Satuan Kerja</button></h3><div class="wrap"><table><thead><tr><th>Kode</th><th>Kode Unit Surat</th><th>Nama</th><th>Klasifikasi</th><th>Aktif</th><th>Aksi</th></tr></thead><tbody>'+
+      (r.map(function(s,i){return '<tr><td class="mono">'+esc(s.kode_satker)+'</td><td class="mono">'+esc(s.kode_unit_surat)+'</td><td><b>'+esc(s.nama_satker)+'</b></td><td class="mono">'+esc(s.kode_klasifikasi)+'</td><td>'+(aktifBool(s.aktif)?'<span class="badge ok">Ya</span>':'<span class="badge neu">Tidak</span>')+'</td><td><button class="btn kecil" onclick="editSatker('+i+')">Edit</button></td></tr>';}).join('')||'<tr><td colspan="6" class="m" style="text-align:center;padding:16px">Belum ada satuan kerja.</td></tr>')+'</tbody></table></div></div>';
+  }).catch(galat);
+}
+function tambahSatker(){ formModal('Tambah Satuan Kerja',FIELD_SATKER,{aktif:true},function(o){ api('apiSimpanSatker',o,'tambah').then(function(r){lapor(r);tutup();tabSatker();}).catch(galat); }); }
+function editSatker(i){ var f=FIELD_SATKER.map(function(x){return x.k==='kode_satker'?Object.assign({},x,{ro:true}):x;}); formModal('Edit Satuan Kerja',f,S.satker[i],function(o){ api('apiSimpanSatker',o,'edit').then(function(r){lapor(r);tutup();tabSatker();}).catch(galat); }); }
+
+function fieldPejabat(){ return [{k:'jenis_penandatangan',l:'Jenis',t:'select',o:['PPABP','PPK','PIMPINAN_UNIT','LAINNYA'],w:1},{k:'nama',l:'Nama',w:1},{k:'nip',l:'NIP',w:1},{k:'jabatan',l:'Jabatan'},{k:'kode_satker',l:'Satuan kerja',t:'select',o:opsiSatker()},{k:'aktif',l:'Pejabat Aktif',t:'check'}]; }
+function tabPejabat(){
+  Promise.all([api('apiDaftarSatker'),api('apiDaftarPejabat')]).then(function(x){
+    S.satker=x[0]; S.pejabat=x[1];
+    $('tabIsi').innerHTML='<div class="kartu"><h3><span>Pejabat Penandatangan</span><button class="btn" onclick="tambahPejabat()">+ Tambah Pejabat</button></h3><p class="m">Untuk PPABP/PPK hanya 1 aktif per satker. Untuk penandatangan TND, gunakan jenis <b>PIMPINAN_UNIT</b> atau <b>LAINNYA</b>.</p><div class="wrap"><table><thead><tr><th>ID</th><th>Jenis</th><th>Nama</th><th>NIP</th><th>Jabatan</th><th>Satker</th><th>Aktif</th><th>Aksi</th></tr></thead><tbody>'+
+      (S.pejabat.map(function(p,i){return '<tr><td class="mono">'+esc(p.id_pejabat)+'</td><td><span class="badge ac">'+esc(p.jenis_penandatangan)+'</span></td><td><b>'+esc(p.nama)+'</b></td><td class="mono">'+esc(p.nip)+'</td><td>'+esc(p.jabatan)+'</td><td>'+esc(namaSatker(p.kode_satker))+'</td><td>'+(aktifBool(p.aktif)?'<span class="badge ok">Ya</span>':'<span class="badge neu">Tidak</span>')+'</td><td><button class="btn kecil" onclick="editPejabat('+i+')">Edit</button></td></tr>';}).join('')||'<tr><td colspan="8" class="m" style="text-align:center;padding:16px">Belum ada pejabat.</td></tr>')+'</tbody></table></div></div>';
+  }).catch(galat);
+}
+function tambahPejabat(){ formModal('Tambah Pejabat',fieldPejabat(),{aktif:true},function(o){ api('apiSimpanPejabat',o).then(function(r){lapor(r);tutup();tabPejabat();}).catch(galat); }); }
+function editPejabat(i){ var v=Object.assign({},S.pejabat[i]); formModal('Edit Pejabat',fieldPejabat(),v,function(o){ o.id_pejabat=v.id_pejabat; api('apiSimpanPejabat',o).then(function(r){lapor(r);tutup();tabPejabat();}).catch(galat); }); }
+
+function tabTemplate(){
+  api('apiKonfig').then(function(k){
+    function blok(judul,kunci){
+      var val=k[kunci];
+      return '<label>'+judul+' '+(val?'<span class="badge ok">Terpasang: '+esc(val)+'</span>':'<span class="badge er">Belum diatur</span>')+'</label>';
+    }
+    var phList=['{{NOMOR_SURAT}}','{{NAMA_DITJEN}}','{{NAMA}}','{{NIP}}','{{PANGKAT_GOL}}','{{JABATAN}}','{{NAMA_BANK}}','{{GAJI_POKOK}}','{{BULAN}}','{{TAHUN}}','{{TANGGAL_SURAT}}','{{KOTA}}','{{NAMA_PEJABAT}}','{{NIP_PEJABAT}}','{{TTD_PEJABAT}}','{{P1_NAMA}}..{{P10_NAMA}}','{{P1}}..{{P10}}','{{JUMLAH_BRUTO}}','{{POT1_NAMA}}..{{POT6_NAMA}}','{{POT1}}..{{POT6}}','{{JUMLAH_PENGURANGAN}}','{{JUMLAH_NETTO}}'];
+    $('tabIsi').innerHTML=
+      '<div class="kartu"><h3>Template Surat Keterangan Penghasilan</h3><p class="m">Membuat Google Docs ringkas 1 halaman untuk Surat Keterangan Penghasilan ASN / PJLP. (Untuk template Dokumen TND, buka menu <b>Dokumen TND &gt; Template &amp; Kaidah 03/2019</b>).</p>'+
+      '<div class="baris-aksi"><button class="btn" onclick="buatContoh(\'ASN\')">Buat Template Penghasilan ASN</button><button class="btn kuning" onclick="buatContoh(\'NON_ASN\')">Buat Template Penghasilan PJLP</button></div><div id="hasilContoh" style="margin-top:10px"></div>'+
+      '<div class="kartu sub"><b>Daftar Placeholder Surat Penghasilan:</b><div style="margin-top:6px">'+phList.map(function(p){return '<code class="ph">'+p+'</code>';}).join(' ')+'</div></div></div>'+
+      '<div class="kartu"><h3>Template Google Docs Sendiri (Surat Penghasilan)</h3>'+
+      blok('Template ASN','template_asn_id')+'<div class="baris"><div style="flex:3"><input id="t_asn" placeholder="Tempel URL atau ID Google Docs"></div><div style="flex:0 0 auto"><button class="btn" onclick="simpanT(\'ASN\',\'t_asn\')">Simpan</button></div></div>'+
+      blok('Template PJLP','template_nonasn_id')+'<div class="baris"><div style="flex:3"><input id="t_non" placeholder="Tempel URL atau ID Google Docs"></div><div style="flex:0 0 auto"><button class="btn" onclick="simpanT(\'NON_ASN\',\'t_non\')">Simpan</button></div></div></div>'+
+      '<div class="kartu"><h3>Folder Drive (Privat)</h3>'+
+      blok('Folder Output PDF','folder_output_id')+'<div class="baris"><div style="flex:3"><input id="f_out" placeholder="Kosongkan lalu klik Simpan untuk membuat folder otomatis"></div><div style="flex:0 0 auto"><button class="btn" onclick="simpanF(\'output\',\'f_out\')">Simpan</button></div></div>'+
+      blok('Folder Aset (Logo, Garuda, TTD)','folder_aset_id')+'<div class="baris"><div style="flex:3"><input id="f_aset" placeholder="Kosongkan lalu klik Simpan untuk membuat folder otomatis"></div><div style="flex:0 0 auto"><button class="btn" onclick="simpanF(\'aset\',\'f_aset\')">Simpan</button></div></div></div>';
+  }).catch(galat);
+}
+function buatContoh(j){
+  $('hasilContoh').innerHTML=loadingHtml('Membuat template Google Docs...');
+  api('apiBuatTemplateContoh',j).then(function(r){
+    $('hasilContoh').innerHTML='<div class="kartu alert-ok" style="margin:0"><span class="ok">'+esc(r.pesan)+'</span> &nbsp;<a class="btn kecil kuning" href="'+esc(r.url)+'" target="_blank" style="text-decoration:none">Buka Google Docs &rarr;</a></div>';
+  }).catch(function(e){ $('hasilContoh').innerHTML='<div class="kartu alert-er" style="margin:0">'+esc(e.message)+'</div>'; });
+}
+function simpanT(j,id){ api('apiSimpanTemplate',j,$(id).value).then(function(r){toast(r.pesan);tabTemplate();}).catch(galat); }
+function simpanF(j,id){ api('apiSetFolder',j,$(id).value).then(function(r){toast(r.pesan);tabTemplate();}).catch(galat); }
+
+var JENIS_ASET=[['LOGO_KEMENTERIAN','Logo Kementerian'],['LAMBANG_GARUDA','Lambang Garuda (Kop Menteri)'],['TTD_PPABP','Tanda Tangan PPABP / Pejabat'],['TTD_PPK','Tanda Tangan PPK']];
+function tabAset(){
+  $('tabIsi').innerHTML='<div class="kartu alert-wr"><b>Catatan Keamanan:</b> Aset visual disimpan di folder Drive privat, tidak dibagikan. Format PNG atau JPG, maksimal 2 MB.</div>'+
+    '<div class="aset-grid">'+
+    JENIS_ASET.map(function(j){
+      return '<div class="kartu" style="margin:0"><h3>'+j[1]+'</h3><div id="pv_'+j[0]+'" class="m" style="margin:8px 0">'+loadingHtml('Memuat...')+'</div><input type="file" id="u_'+j[0]+'" accept="image/png,image/jpeg"><div style="margin-top:10px"><button class="btn" onclick="unggah(\''+j[0]+'\')">Unggah Gambar</button></div></div>';
+    }).join('')+'</div>';
+  JENIS_ASET.forEach(function(j){
+    api('apiPreviewAset',j[0]).then(function(p){
+      $('pv_'+j[0]).innerHTML=p?'<img class="pv" src="'+p.src+'" alt="'+esc(j[1])+'"><div class="mono" style="font-size:11.5px">'+esc(p.nama)+' ('+esc(p.waktu)+')</div>':'<span class="badge neu">Belum diunggah</span>';
+    }).catch(function(){ $('pv_'+j[0]).innerHTML='<span class="er">Gagal memuat.</span>'; });
+  });
+}
+function unggah(jenis){
+  var f=$('u_'+jenis).files[0]; if(!f){ toast('Pilih file dulu.',true); return; }
+  var r=new FileReader();
+  r.onload=function(){ api('apiUnggahAset',jenis,f.name,f.type,String(r.result).split(',')[1]).then(function(x){toast(x.pesan);tabAset();}).catch(galat); };
+  r.readAsDataURL(f);
+}
+
+// ---------- Pengaturan > Mapping Komponen ----------
+function tabMapping(){
+  api('apiDaftarMapping').then(function(res){
+    S.mapping=res.rows; S.kolomAngka=res.kolom_tersedia;
+    gambarMapping();
+  }).catch(galat);
+}
+function opsiSumberHtml(val){
+  var h='<option value="">(Kosong = 0)</option>';
+  Object.keys(S.kolomAngka).forEach(function(tb){
+    h+='<optgroup label="'+esc(tb)+'">'+S.kolomAngka[tb].map(function(k){
+      var v=tb+'.'+k; return '<option value="'+v+'"'+(v===val?' selected':'')+'>'+v+'</option>';
+    }).join('')+'</optgroup>';
+  });
+  return h;
+}
+function gambarMapping(){
+  var h='<div class="kartu"><h3><span>Mapping Komponen Penghasilan &amp; Potongan</span><span class="baris-aksi">'+
+    '<button class="btn kuning kecil" onclick="tambahBarisMapping()">+ Tambah Baris</button>'+
+    '<button class="btn abu kecil" onclick="resetMapping()">Reset Default</button>'+
+    '<button class="btn kecil" onclick="simpanMappingUi()">Simpan Mapping</button></span></h3>'+
+    '<p class="m" style="margin-top:0">Satu komponen boleh memiliki beberapa baris sumber (otomatis dijumlahkan). Bagian <b>REKON</b> dipakai sebagai pembanding netto terhadap angka bersih dari file keuangan.</p>'+
+    '<div class="wrap"><table><thead><tr><th style="width:105px">Jenis</th><th style="width:130px">Bagian</th><th style="width:65px">Urut</th><th>Nama Komponen di Surat</th><th style="width:210px">Sumber (tabel.kolom)</th><th style="width:55px">Aktif</th><th>Catatan</th><th style="width:45px"></th></tr></thead><tbody id="mpBody">'+
+    S.mapping.map(function(m,i){ return barisMappingHtml(m,i); }).join('')+
+    '</tbody></table></div></div>';
+  $('tabIsi').innerHTML=h;
+}
+function barisMappingHtml(m,i){
+  return '<tr data-idx="'+i+'">'+
+    '<td><select class="mp-in mp-jenis"><option value="ASN"'+(m.jenis==='ASN'?' selected':'')+'>ASN</option><option value="NON_ASN"'+(m.jenis==='NON_ASN'?' selected':'')+'>NON_ASN</option></select></td>'+
+    '<td><select class="mp-in mp-bagian">'+['PENGHASILAN','POTONGAN','REKON'].map(function(b){return '<option value="'+b+'"'+(m.bagian===b?' selected':'')+'>'+b+'</option>';}).join('')+'</select></td>'+
+    '<td><input class="mp-in mp-urut" type="number" min="1" max="99" value="'+esc(m.urutan||1)+'"></td>'+
+    '<td><input class="mp-in mp-komp" value="'+esc(m.komponen||'')+'"></td>'+
+    '<td><select class="mp-in mp-sumber">'+opsiSumberHtml(m.sumber||'')+'</select></td>'+
+    '<td style="text-align:center"><input type="checkbox" class="mp-aktif"'+(aktifBool(m.aktif)?' checked':'')+'></td>'+
+    '<td><input class="mp-in mp-cat" value="'+esc(m.catatan||'')+'"></td>'+
+    '<td><button class="btn kecil bahaya" title="Hapus baris" onclick="hapusBarisMapping(this)">&#10005;</button></td></tr>';
+}
+function tambahBarisMapping(){
+  var tb=$('mpBody'), tr=document.createElement('tr');
+  tr.innerHTML=barisMappingHtml({jenis:'ASN',bagian:'PENGHASILAN',urutan:10,komponen:'',sumber:'',aktif:true,catatan:''}, tb.children.length).replace(/^<tr[^>]*>|<\/tr>$/g,'');
+  tb.appendChild(tr);
+}
+function hapusBarisMapping(btn){ btn.closest('tr').remove(); }
+function simpanMappingUi(){
+  var rows=[].map.call($('mpBody').querySelectorAll('tr'),function(tr){
+    return {
+      jenis: tr.querySelector('.mp-jenis').value,
+      bagian: tr.querySelector('.mp-bagian').value,
+      urutan: Number(tr.querySelector('.mp-urut').value),
+      komponen: tr.querySelector('.mp-komp').value,
+      sumber: tr.querySelector('.mp-sumber').value,
+      aktif: tr.querySelector('.mp-aktif').checked,
+      catatan: tr.querySelector('.mp-cat').value
+    };
+  });
+  api('apiSimpanMapping',rows).then(function(r){ toast(r.pesan); tabMapping(); }).catch(galat);
+}
+function resetMapping(){
+  if(!confirm('Kembalikan semua mapping komponen ke pengaturan default?')) return;
+  api('apiResetMapping').then(function(r){ toast(r.pesan); tabMapping(); }).catch(galat);
+}
+
+// ---------- Rekam Data Bulanan & ADK Penghasilan Lain ----------
+var JENIS_UP=[['gaji','Data Gaji'],['tukin','Data Tukin'],['makan_pns','Uang Makan PNS'],['makan_pppk','Uang Makan PPPK'],['pjlp','Data PJLP / Non-ASN']];
+var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var PETUNJUK={
+  gaji:'Bulan = bulan realisasi. Baris berbulan lain di file dianggap susulan dan masuk ke bulan ini. Gunakan Label Batch THR atau Bulan Ke-13 untuk gaji ke-13/THR.',
+  tukin:'Bulan = bulan realisasi (bulan dibayarkan). Pilih Label Batch THR atau Bulan Ke-13 jika mengunggah tukin THR/Ke-13.',
+  makan_pns:'Bulan = bulan realisasi. Baris berbulan lain di file dianggap susulan dan masuk ke bulan ini.',
+  makan_pppk:'Bulan = bulan realisasi. Baris berbulan lain di file dianggap susulan dan masuk ke bulan ini.',
+  pjlp:'Bisa upload CSV/XLSX sesuai template atau klik "+ Input Manual PJLP" di kanan atas.'
+};
+var U={jenis:'gaji',b64:'',nama:'',hasil:null};
+function rp(n){ return Number(n).toLocaleString('id-ID'); }
+function opsiUp(){ return {bulan:+$('u_bulan').value,tahun:+$('u_tahun').value,label_batch:$('u_label')?$('u_label').value:''}; }
+
+function tampilRekam(jenis){
+  if(jenis) U.jenis=jenis; U.b64=''; U.nama=''; U.hasil=null;
+  var now=new Date(), b=now.getMonth(), t=now.getFullYear(); if(b===0){b=12;t--;}
+  var tab=JENIS_UP.map(function(j){return '<button class="tab '+(j[0]===U.jenis?'on':'')+'" onclick="tampilRekam(\''+j[0]+'\')">'+j[1]+'</button>';}).join('');
+  var label=(U.jenis==='pjlp')?'':'<div><label for="u_label">Label Batch</label><select id="u_label"><option>Reguler</option><option>Susulan</option><option>Rapelan</option><option>THR</option><option>Bulan Ke-13</option></select></div>';
+  var aksiPjlp=(U.jenis==='pjlp')?'<span class="baris-aksi"><button class="btn kuning kecil" onclick="bukaManualPjlp()">+ Input Manual PJLP</button><button class="btn abu kecil" onclick="unduhTemplatePjlp()">Unduh Template CSV</button></span>':'';
+  var kartuAdk=(U.jenis!=='tukin')?'':
+    '<div class="kartu"><h3><span>Unduh ADK Penghasilan Lain</span><span class="badge ac">Gaji Web v1.2</span></h3>'+
+    '<p class="m" style="margin-top:0"><b>.txt</b> (tanpa header, siap upload ke Aplikasi Gaji Web) atau <b>.xlsx</b> (dengan header, untuk cek/edit di Excel). Bulan setelah batas realisasi otomatis diisi <b>0</b>.</p>'+
+    '<div class="baris">'+
+    '<div><label for="adk_tahun">Tahun</label><input id="adk_tahun" type="number" value="'+t+'"></div>'+
+    '<div><label for="adk_jenis">Jenis Pegawai</label><select id="adk_jenis"><option value="PNS">PNS</option><option value="PPPK">PPPK</option></select></div>'+
+    '<div><label for="adk_batas">Ambil Data s.d. Bulan Realisasi</label><select id="adk_batas"><option value="11" selected>November (Desember = 0)</option><option value="10">Oktober (Nov &amp; Des = 0)</option><option value="12">Desember (Semua bulan)</option><option value="0">Semua 0 (Full lewat Gaji Web)</option></select></div>'+
+    '<div style="flex:0 0 auto" class="baris-aksi"><button class="btn kuning" id="adk_txt" type="button" onclick="unduhAdkTukin(\'txt\')">Unduh .txt</button><button class="btn abu" id="adk_xlsx" type="button" onclick="unduhAdkTukin(\'xlsx\')">Unduh .xlsx</button></div>'+
+    '</div><div id="adk_info" style="margin-top:10px"></div></div>';
+  $('isi').innerHTML=
+    '<div class="kartu"><div class="tabs-bar">'+tab+'</div></div>'+
+    '<div class="kartu"><h3><span>Rekam Data Bulanan</span>'+aksiPjlp+'</h3><div class="baris">'+
+    '<div><label for="u_bulan">Bulan Realisasi</label><select id="u_bulan">'+BULAN.map(function(n,i){return '<option value="'+(i+1)+'"'+((i+1)===b?' selected':'')+'>'+n+'</option>';}).join('')+'</select></div>'+
+    '<div><label for="u_tahun">Tahun</label><input id="u_tahun" type="number" value="'+t+'"></div>'+label+'</div>'+
+    '<div class="kartu sub" style="margin:12px 0"><b>Petunjuk:</b> '+PETUNJUK[U.jenis]+'</div>'+
+    '<label for="u_file">File (.xlsx atau .csv) - Upload file asli dari sistem keuangan, jangan dibuka &amp; disimpan ulang di Excel</label>'+
+    '<input type="file" id="u_file" accept=".xlsx,.csv">'+
+    '<div style="margin-top:12px"><button class="btn" id="u_periksa" disabled>Periksa File</button></div><div id="u_hasil" style="margin-top:14px"></div></div>'+
+    kartuAdk+
+    '<div class="kartu"><h3>Riwayat Upload Terakhir</h3><div id="u_riwayat">'+loadingHtml('Memuat riwayat...')+'</div></div>';
+  $('u_file').onchange=function(){
+    var f=this.files[0]; U.b64=''; U.hasil=null; $('u_hasil').innerHTML=''; $('u_periksa').disabled=true; if(!f) return;
+    if(f.size>10*1024*1024){ toast('File lebih dari 10 MB.',true); return; }
+    var r=new FileReader();
+    r.onload=function(){ U.b64=String(r.result).split(',')[1]; U.nama=f.name; $('u_periksa').disabled=false; };
+    r.readAsDataURL(f);
+  };
+  $('u_periksa').onclick=periksaUp;
+  muatRiwayatUp();
+}
+
+function unduhAdkTukin(fmt){
+  var b1=$('adk_txt'), b2=$('adk_xlsx');
+  if(b1) b1.disabled=true; if(b2) b2.disabled=true;
+  $('adk_info').innerHTML=loadingHtml('Menyusun file ADK ('+fmt+')...');
+  api('apiUnduhAdk', +$('adk_tahun').value, $('adk_jenis').value, +$('adk_batas').value, fmt).then(function(r){
+    if(b1) b1.disabled=false; if(b2) b2.disabled=false;
+    var blob;
+    if(r.format==='xlsx'){
+      var bin=atob(r.b64), arr=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+      blob=new Blob([arr],{type:r.mime});
+    } else {
+      blob=new Blob([r.teks],{type:'text/plain;charset=utf-8'});
+    }
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=r.nama_file;
+    document.body.appendChild(a); a.click(); a.remove();
+    $('adk_info').innerHTML='<div class="kartu alert-ok" style="margin:0;padding:10px"><b>Berhasil diunduh:</b> '+esc(r.nama_file)+' ('+r.jumlah_pegawai+' pegawai, '+r.jumlah_baris+' baris).</div>'+
+      (r.peringatan.length?'<div class="kartu alert-wr" style="margin-top:8px;padding:10px"><b>Perhatian ('+r.peringatan.length+'):</b><br>'+r.peringatan.map(esc).join('<br>')+'</div>':'');
+  }).catch(function(e){
+    if(b1) b1.disabled=false; if(b2) b2.disabled=false;
+    $('adk_info').innerHTML='<div class="kartu alert-er" style="margin:0;padding:10px">'+esc(e.message)+'</div>';
+  });
+}
+
+function bukaManualPjlp(){
+  api('apiDaftarPegawai').then(function(list){
+    var pjlp=list.filter(function(p){ return aktifBool(p.aktif) && statusTampil(p.status_pegawai)==='PJLP'; });
+    if(!pjlp.length){ toast('Belum ada pegawai aktif berstatus PJLP di menu Pegawai.',true); return; }
+    var b=+$('u_bulan').value, t=+$('u_tahun').value;
+    var fields=[
+      {k:'id_pegawai',l:'Pegawai PJLP',t:'select',w:1,o:pjlp.map(function(p){return [p.nip_atau_id,p.nama+' ('+p.nip_atau_id+')'];})},
+      {k:'bulan',l:'Bulan',t:'number',w:1},{k:'tahun',l:'Tahun',t:'number',w:1},
+      {k:'gaji_pokok',l:'Gaji Pokok (Rp)',t:'number',w:1},
+      {k:'bpjs_kesehatan',l:'BPJS Kesehatan (Rp)',t:'number'},
+      {k:'bpjs_ketenagakerjaan',l:'BPJS Ketenagakerjaan (Rp)',t:'number'},
+      {k:'pph',l:'Pajak Penghasilan / PPh (Rp)',t:'number'},
+      {k:'potongan_lain',l:'Potongan Lainnya (Rp)',t:'number'},
+      {k:'bersih',l:'Bersih / Netto (kosong = hitung otomatis)',t:'number'}
+    ];
+    formModal('Input Manual Data PJLP', fields, {bulan:b,tahun:t,gaji_pokok:0,bpjs_kesehatan:0,bpjs_ketenagakerjaan:0,pph:0,potongan_lain:0,bersih:''}, function(o){
+      api('apiSimpanNonAsnManual',o).then(function(r){
+        if(r.butuh_konfirmasi){
+          if(!confirm(r.pesan)) return;
+          o.aksi_duplikat='replace';
+          api('apiSimpanNonAsnManual',o).then(function(r2){ toast(r2.pesan); tutup(); muatRiwayatUp(); }).catch(galat);
+          return;
+        }
+        toast(r.pesan); tutup(); muatRiwayatUp();
+      }).catch(galat);
+    });
+  }).catch(galat);
+}
+
+function periksaUp(){
+  $('u_periksa').disabled=true;
+  $('u_hasil').innerHTML=loadingHtml('Memeriksa file...');
+  api('apiPeriksaUpload',U.jenis,opsiUp(),U.nama,U.b64).then(function(p){ U.hasil=p; $('u_periksa').disabled=false; tampilHasilUp(p); })
+    .catch(function(e){ $('u_periksa').disabled=false; $('u_hasil').innerHTML='<div class="kartu alert-er">'+esc(e.message)+'</div>'; });
+}
+
+function tampilHasilUp(p){
+  var h='';
+  if(p.catatan&&p.catatan.length) h+=p.catatan.map(function(c){return '<div class="kartu alert-wr" style="padding:10px">'+esc(c)+'</div>';}).join('');
+  if(p.kolom_hilang.length){
+    $('u_hasil').innerHTML=h+'<div class="kartu alert-er"><b>Kolom wajib tidak ditemukan:</b> '+esc(p.kolom_hilang.join(', '))+'. Header terbaca di baris '+p.baris_header+'. Pastikan jenis data dan file yang dipilih sudah benar.</div>'; return;
+  }
+  if(!p.total){ $('u_hasil').innerHTML=h+'<div class="kartu alert-er">File tidak berisi baris data.</div>'; return; }
+  h+='<div class="grid" style="margin:10px 0">'+
+    kartuAngka(p.total,'Total Baris')+kartuAngka(p.jumlah_valid,'Valid','ok')+kartuAngka(p.jumlah_error,'Error',p.jumlah_error?'er':'')+
+    kartuAngka(p.jumlah_peringatan,'Peringatan',p.jumlah_peringatan?'wr':'')+kartuAngka(p.ringkasan.pegawai_unik,'Pegawai Unik','ac')+'</div>';
+  p.peringatan_file.forEach(function(x){ h+='<div class="kartu alert-er" style="padding:10px"><b>Perhatian:</b> '+esc(x)+'</div>'; });
+  var j=p.ringkasan.jumlah;
+  h+='<div class="summary-strip"><span>Total (baris valid):</span> '+Object.keys(j).map(function(k){return '<span>'+esc(k)+' <b>Rp '+rp(j[k])+'</b></span>';}).join(' &bull; ')+'</div>';
+  if(p.contoh.length){
+    var kol=Object.keys(p.contoh[0]);
+    h+='<div class="wrap"><table><thead><tr>'+kol.map(function(k){return '<th>'+esc(k)+'</th>';}).join('')+'</tr></thead><tbody>'+
+      p.contoh.map(function(r){return '<tr>'+kol.map(function(k){return '<td class="'+(typeof r[k]==='number'?'num':'')+'">'+esc(typeof r[k]==='number'?rp(r[k]):r[k])+'</td>';}).join('')+'</tr>';}).join('')+
+      '</tbody></table></div><p class="m">5 baris valid pertama (hasil pemetaan).</p>';
+  }
+  if(p.error.length){
+    h+='<h3 class="er" style="margin-top:14px">Baris Error (Tidak Akan Disimpan)</h3><div class="wrap scroll-y"><table><thead><tr><th>Baris</th><th>NIP/ID</th><th>Masalah</th></tr></thead><tbody>'+p.error.slice(0,40).map(function(e){return '<tr><td class="mono">'+e.baris+'</td><td class="mono">'+esc(e.id)+'</td><td>'+esc(e.pesan)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  if(p.peringatan.length){
+    h+='<h3 class="wr" style="margin-top:14px">Peringatan (Tetap Disimpan)</h3><div class="wrap scroll-y"><table><thead><tr><th>Baris</th><th>NIP/ID</th><th>Catatan</th></tr></thead><tbody>'+p.peringatan.slice(0,15).map(function(e){return '<tr><td class="mono">'+e.baris+'</td><td class="mono">'+esc(e.id)+'</td><td>'+esc(e.pesan)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  if(p.error.length||p.peringatan.length) h+='<div style="margin-top:8px"><button class="btn abu kecil" id="u_unduh">Unduh Laporan Lengkap (CSV)</button></div>';
+  if(p.duplikat.ada){
+    h+='<div class="kartu alert-wr" style="margin-top:12px"><b>Data bulan ini sudah ada ('+p.duplikat.jumlah_baris+' baris aktif).</b>'+
+      p.duplikat.upload_lama.map(function(u){return '<div style="font-size:12.5px;margin-top:4px">Upload sebelumnya: <b>'+esc(u.nama_file)+'</b> ('+esc(u.waktu)+'), '+esc(u.baris_valid)+' baris</div>';}).join('')+
+      '<div style="margin-top:8px">'+
+      '<label class="cek-baris"><input type="radio" name="u_aksi" value="replace"> <span><b>Replace:</b> ganti semua data bulan ini. Data lama dinonaktifkan, tidak dihapus.</span></label>'+
+      '<label class="cek-baris"><input type="radio" name="u_aksi" value="revisi"> <span><b>Revisi:</b> hanya pegawai di file ini yang menggantikan data lama.</span></label>'+
+      '<label class="cek-baris"><input type="radio" name="u_aksi" value="batal"> <span><b>Batal:</b> jangan simpan apa-apa.</span></label></div></div>';
+  }
+  if(p.jumlah_error) h+='<label class="cek-baris" style="margin-top:10px;border-color:var(--ink);background:#FAF8F3"><input type="checkbox" id="u_setuju"> <span>Saya mengerti <b>'+p.jumlah_error+' baris error</b> tidak akan disimpan.</span></label>';
+  if(p.jumlah_valid) h+='<div style="margin-top:12px"><button class="btn" id="u_simpan">Simpan '+p.jumlah_valid+' Baris Valid</button></div>';
+  $('u_hasil').innerHTML=h;
+  if($('u_unduh')) $('u_unduh').onclick=function(){ unduh('laporan_upload.csv','tingkat,baris,id,pesan\n'+p.laporan.map(function(e){return [e.tingkat,e.baris,e.id,e.pesan].map(csvEsc).join(',');}).join('\n')); };
+  if($('u_simpan')) $('u_simpan').onclick=simpanUp;
+}
+
+function simpanUp(){
+  var p=U.hasil, aksi='';
+  if(p.duplikat.ada){ var r=document.querySelector('input[name=u_aksi]:checked'); if(!r){ toast('Pilih Replace, Revisi, atau Batal dulu.',true); return; } aksi=r.value; }
+  var setuju=$('u_setuju')?$('u_setuju').checked:false;
+  if(p.jumlah_error&&!setuju){ toast('Centang persetujuan untuk baris error dulu.',true); return; }
+  $('u_simpan').disabled=true;
+  api('apiSimpanUpload',U.jenis,opsiUp(),U.nama,U.b64,aksi,setuju).then(function(r){
+    var c=(r.catatan||[]).map(function(x){return '<div style="margin-top:4px">'+esc(x)+'</div>';}).join('');
+    $('u_hasil').innerHTML='<div class="kartu '+(r.dibatalkan?'alert-wr':'alert-ok')+'"><b>'+esc(r.pesan)+'</b>'+(r.upload_id?' <span class="badge neu">ID '+esc(r.upload_id)+'</span>':'')+c+'</div>';
+    U.b64=''; U.hasil=null; $('u_file').value=''; $('u_periksa').disabled=true; muatRiwayatUp();
+  }).catch(function(e){ $('u_simpan').disabled=false; galat(e); });
+}
+
+function muatRiwayatUp(){
+  api('apiRiwayatUpload',U.jenis).then(function(r){
+    $('u_riwayat').innerHTML=r.length?'<div class="wrap"><table><thead><tr><th>Waktu</th><th>File</th><th>Bulan</th><th>Label</th><th>Valid</th><th>Error</th><th>Aksi</th><th>Status</th></tr></thead><tbody>'+
+      r.map(function(x){return '<tr><td class="mono">'+esc(x.waktu)+'</td><td><b>'+esc(x.nama_file)+'</b></td><td class="mono">'+esc(x.bulan)+'/'+esc(x.tahun)+'</td><td><span class="badge neu">'+esc(x.label_batch)+'</span></td><td class="num">'+esc(x.baris_valid)+'</td><td class="num">'+esc(x.baris_error)+'</td><td>'+esc(x.aksi)+'</td><td><span class="badge ok">'+esc(x.status)+'</span></td></tr>';}).join('')+'</tbody></table></div>':'<p class="m">Belum ada riwayat upload.</p>';
+  }).catch(function(){ $('u_riwayat').innerHTML='<span class="er">Gagal memuat riwayat.</span>'; });
+}
+
+// ---------- Kelengkapan data (Dashboard) ----------
+function bulanLalu(){ var n=new Date(), b=n.getMonth(), t=n.getFullYear(); if(b===0){b=12;t--;} return {b:b,t:t}; }
+function selBulanHtml(id,b,onch){ return '<select id="'+id+'"'+(onch?' onchange="'+onch+'"':'')+'>'+BULAN.map(function(n,i){return '<option value="'+(i+1)+'"'+((i+1)===b?' selected':'')+'>'+n+'</option>';}).join('')+'</select>'; }
+function muatKel(){
+  var b=+$('k_bulan').value, t=+$('k_tahun').value;
+  $('kel').innerHTML=loadingHtml('Memeriksa kelengkapan data...');
+  api('apiKelengkapan',b,t).then(function(k){
+    var r=k.ringkasan, h='<div class="grid">'+
+      kartuAngka(r.aktif.PNS,'PNS Aktif')+kartuAngka(r.aktif.PPPK,'PPPK Aktif')+kartuAngka(r.aktif.PJLP,'PJLP Aktif')+
+      kartuAngka(r.punya_gaji,'Punya Gaji')+kartuAngka(r.punya_tukin,'Punya Tukin')+kartuAngka(r.punya_makan,'Uang Makan')+kartuAngka(r.punya_pjlp,'Data PJLP')+
+      kartuAngka(r.lengkap,'Data Lengkap','ok')+kartuAngka(r.belum_lengkap,'Belum Lengkap',r.belum_lengkap?'wr':'')+kartuAngka(k.selisih,'Selisih Rekon',k.selisih?'er':'')+'</div>'+
+      (r.dikecualikan?'<div class="kartu alert-wr" style="margin-top:12px;padding:10px">'+r.dikecualikan+' pegawai aktif berstatus lain (mis. PPPK Paruh Waktu) belum termasuk surat penghasilan.</div>':'')+
+      '<div class="summary-strip"><span>Total Bruto: <b>Rp '+rp(r.bruto)+'</b></span> &bull; <span>Potongan: <b>Rp '+rp(r.pengurangan)+'</b></span> &bull; <span>Netto: <b>Rp '+rp(r.netto)+'</b></span></div>';
+    if(k.belum_lengkap.length){
+      h+='<h3 class="wr" style="margin-top:16px">Pegawai dengan Data Belum Lengkap</h3><div class="wrap scroll-y"><table><thead><tr><th>Nama</th><th>NIP/ID</th><th>Status</th><th>Satker</th><th>Belum Ada</th></tr></thead><tbody>'+
+        k.belum_lengkap.slice(0,100).map(function(x){return '<tr><td><button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(x.id)+')">'+esc(x.nama)+'</button></td><td class="mono">'+esc(x.id)+'</td><td><span class="badge neu">'+esc(x.status)+'</span></td><td>'+esc(x.satker)+'</td><td><span class="badge wr">'+esc(x.kurang)+'</span></td></tr>';}).join('')+
+        '</tbody></table></div>';
+    } else if(r.aktif.PNS+r.aktif.PPPK+r.aktif.PJLP>0){
+      h+='<div class="kartu alert-ok" style="margin-top:12px;padding:10px"><b>Lengkap!</b> Semua pegawai aktif punya data lengkap untuk bulan ini.</div>';
+    }
+    if(k.riwayat_upload.length){
+      h+='<h3 style="margin-top:16px">Upload Terakhir</h3><div class="wrap"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Bulan</th><th>Label</th><th>Valid</th><th>Error</th></tr></thead><tbody>'+
+        k.riwayat_upload.map(function(x){return '<tr><td class="mono">'+esc(x.waktu)+'</td><td><span class="badge neu">'+esc(x.jenis)+'</span></td><td class="mono">'+esc(x.bulan)+'/'+esc(x.tahun)+'</td><td>'+esc(x.label)+'</td><td class="num">'+esc(x.valid)+'</td><td class="num">'+esc(x.error)+'</td></tr>';}).join('')+'</tbody></table></div>';
+    }
+    $('kel').innerHTML=h;
+  }).catch(function(e){ $('kel').innerHTML='<div class="kartu alert-er">'+esc(e.message)+'</div>'; });
+}
+
+// ---------- Surat Keterangan Penghasilan ----------
+var SK={jenis:'ASN',konteks:null,pr:null,args:null};
+function pad2(n){ return ('0'+n).slice(-2); }
+function tampilSurat(jenis){
+  if(jenis) SK.jenis=jenis; SK.pr=null;
+  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Memuat konteks surat...')+'</div>';
+  api('apiMuatKonteksSurat').then(function(k){ SK.konteks=k; gambarSurat(); }).catch(galat);
+}
+function gambarSurat(){
+  var k=SK.konteks, bl=bulanLalu();
+  var tab=[['ASN','Surat ASN'],['PJLP','Surat PJLP / Non-ASN']].map(function(j){return '<button class="tab '+(j[0]===SK.jenis?'on':'')+'" onclick="tampilSurat(\''+j[0]+'\')">'+j[1]+'</button>';}).join('');
+  var h='<div class="kartu"><div class="tabs-bar">'+tab+'</div></div>';
+  if(!k.template[SK.jenis]) h+='<div class="kartu alert-er"><b>Template '+esc(SK.jenis)+' belum diatur.</b> Buka Pengaturan &gt; Template &amp; Folder lalu klik "Buat Template Penghasilan".</div>';
+  if(!k.satker.length) h+='<div class="kartu alert-er">Belum ada satuan kerja aktif.</div>';
+  h+='<div class="kartu"><h3>Parameter Surat Penghasilan ('+SK.jenis+')</h3><div class="baris">'+
+    '<div><label for="s_bulan">Bulan Penghasilan</label>'+selBulanHtml('s_bulan',bl.b)+'</div>'+
+    '<div><label for="s_tahun">Tahun</label><input id="s_tahun" type="number" value="'+bl.t+'"></div>'+
+    '<div><label for="s_satker">Satuan Kerja</label><select id="s_satker">'+k.satker.map(function(s){return '<option value="'+esc(s.kode)+'">'+esc(s.nama)+'</option>';}).join('')+'</select></div></div>'+
+    '<div style="margin-top:12px"><button class="btn" id="s_tampil">Tampilkan Pegawai</button></div>'+
+    '<div id="s_proses" style="margin-top:14px"></div>'+
+    '<div id="s_hasil" style="margin-top:14px"></div></div>';
+  $('isi').innerHTML=h;
+  $('s_tampil').onclick=function(){ $('s_proses').innerHTML=''; pratinjauSurat(); };
+}
+function argsSurat(){
+  return {
+    jenis:SK.jenis, bulan:+$('s_bulan').value, tahun:+$('s_tahun').value,
+    kode_satker:$('s_satker').value
+  };
+}
+function pratinjauSurat(){
+  SK.args=argsSurat();
+  $('s_hasil').innerHTML=loadingHtml('Memeriksa data pegawai...');
+  api('apiPratinjauSurat',SK.args).then(function(p){ SK.pr=p; gambarPratinjau(); }).catch(function(e){ $('s_hasil').innerHTML='<div class="kartu alert-er">'+esc(e.message)+'</div>'; });
+}
+function gambarPratinjau(){
+  var p=SK.pr, h='';
+  if(!p.eligible.length) h+='<div class="kartu alert-er">Tidak ada pegawai yang datanya cukup untuk bulan dan satker ini.</div>';
+  else {
+    h+='<div class="wrap"><table><thead><tr><th style="width:36px"><input type="checkbox" id="s_semua" aria-label="Pilih semua pegawai" checked onchange="pilihSemua(this.checked)"></th><th>Nama</th><th>NIP/ID</th><th>Data</th><th class="num">Bruto</th><th class="num">Potongan</th><th class="num">Netto</th><th>Rekonsiliasi</th><th>Status Cetak</th><th>Pratinjau</th></tr></thead><tbody>'+
+      p.eligible.map(function(e,i){
+        var otomatis=(e.rekon==='COCOK'&&!e.nomor_ada);
+        return '<tr><td><input type="checkbox" class="s_cek" aria-label="Pilih '+esc(e.nama)+'" data-i="'+i+'"'+(otomatis?' checked':'')+'></td><td><button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(e.id)+')">'+esc(e.nama)+'</button></td><td class="mono">'+esc(e.id)+'</td><td>'+(e.kurang.length?'<span class="badge wr">tanpa '+esc(e.kurang.join(', '))+'</span>':'<span class="badge ok">Lengkap</span>')+'</td><td class="num">'+rp(e.bruto)+'</td><td class="num">'+rp(e.pengurangan)+'</td><td class="num"><b>'+rp(e.netto)+'</b></td><td>'+(e.rekon==='COCOK'?'<span class="badge ok">COCOK</span>':'<span class="badge er">'+esc(e.rekon)+' '+esc(e.selisih)+'</span>')+'</td><td>'+(e.nomor_ada?'<span class="badge neu">Sudah ada</span>':'<span class="m">Belum</span>')+'</td><td><button class="btn kecil kuning" onclick="rincianSurat('+i+')">Preview</button></td></tr>';
+      }).join('')+'</tbody></table></div>'+
+      '<p class="m">Yang tercentang otomatis: rekonsiliasi <b>COCOK</b> dan belum pernah dicetak bulan ini.</p>'+
+      '<div class="kartu sub">'+
+      '<label class="cek-baris"><input type="checkbox" id="s_selisih"> <span>Saya sudah memeriksa pegawai berstatus <b>SELISIH</b> dan tetap ingin membuat PDF-nya</span></label>'+
+      '<label class="cek-baris"><input type="checkbox" id="s_ulang"> <span>Buat ulang PDF yang sudah ada (versi lama ditandai REVISED)</span></label>'+
+      '<div style="margin-top:12px"><button class="btn" id="s_buat">Buat PDF Surat Terpilih</button></div></div>';
+  }
+  if(p.tidak_eligible.length){
+    h+='<h3 class="wr" style="margin-top:16px">Tidak Bisa Dibuatkan PDF</h3><div class="wrap"><table><thead><tr><th>Nama</th><th>NIP/ID</th><th>Alasan</th></tr></thead><tbody>'+
+      p.tidak_eligible.map(function(e){return '<tr><td><b>'+esc(e.nama)+'</b></td><td class="mono">'+esc(e.id)+'</td><td>'+esc(e.alasan)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  $('s_hasil').innerHTML=h;
+  if($('s_buat')) $('s_buat').onclick=buatSemua;
+}
+function pilihSemua(v){ [].forEach.call(document.querySelectorAll('.s_cek'),function(c){c.checked=v;}); }
+
+function rincianSurat(i){
+  var e=SK.pr.eligible[i], a=argsSurat();
+  var isAsn=SK.jenis==='ASN';
+  var idHtml=isAsn
+    ?'<tr style="background:#fff"><td style="width:155px">Nama</td><td>: '+esc(e.nama)+'</td></tr><tr style="background:#F5F4F0"><td>NIP</td><td>: '+esc(e.id)+'</td></tr><tr style="background:#fff"><td>Pangkat/Gol./Ruang</td><td>: '+esc(e.pangkat_gol)+'</td></tr><tr style="background:#F5F4F0"><td>Gaji Pokok</td><td>: Rp '+rp(e.penghasilan[0]?e.penghasilan[0].n:0)+'</td></tr><tr style="background:#fff"><td>Nama Bank</td><td>: '+esc(e.nama_bank)+'</td></tr>'
+    :'<tr style="background:#fff"><td style="width:155px">Nama</td><td>: '+esc(e.nama)+'</td></tr><tr style="background:#F5F4F0"><td>Jabatan</td><td>: '+esc(e.jabatan)+'</td></tr><tr style="background:#fff"><td>Gaji Pokok</td><td>: Rp '+rp(e.penghasilan[0]?e.penghasilan[0].n:0)+'</td></tr><tr style="background:#F5F4F0"><td>Nama Bank</td><td>: '+esc(e.nama_bank)+'</td></tr>';
+
+  var htmlSurat=
+    '<div class="kertas-surat">'+
+    '<div class="ks-judul" style="font-weight:400;margin-bottom:16px">SURAT KETERANGAN PENGHASILAN</div>'+
+    '<table class="ks-tb">'+idHtml+'</table>'+
+    '<p style="margin-top:14px">Penghasilan Bulan '+esc(BULAN[a.bulan-1])+' '+a.tahun+':</p>'+
+    '<table class="ks-tb ks-num">'+e.penghasilan.map(function(x,idx){return '<tr style="background:'+(idx%2===1?'#F7F6F2':'#fff')+'"><td style="width:24px">'+(idx+1)+'.</td><td>'+esc(x.k)+'</td><td class="num">Rp '+rp(x.n)+'</td></tr>';}).join('')+
+    '<tr style="background:#EFECE6"><td></td><td>Jumlah Penghasilan Bruto</td><td class="num">Rp '+rp(e.bruto)+'</td></tr></table>'+
+    '<p style="margin-top:14px">Potongan:</p>'+
+    '<table class="ks-tb ks-num">'+e.potongan.map(function(x,idx){return '<tr style="background:'+(idx%2===1?'#F7F6F2':'#fff')+'"><td style="width:24px">'+(idx+1)+'.</td><td>'+esc(x.k)+'</td><td class="num">Rp '+rp(x.n)+'</td></tr>';}).join('')+
+    '<tr style="background:#F7F6F2"><td></td><td>Jumlah Pengurangan</td><td class="num">Rp '+rp(e.pengurangan)+'</td></tr>'+
+    '<tr style="background:#EFECE6"><td></td><td>Jumlah Penghasilan Netto</td><td class="num">Rp '+rp(e.netto)+'</td></tr></table></div>';
+
+  var catatan=e.catatan.length?e.catatan.map(function(c){return '<div class="kartu alert-wr" style="padding:8px;margin-top:10px">'+esc(c)+'</div>';}).join(''):'';
+  tampilModal('Pratinjau PDF: '+e.nama, htmlSurat+catatan, '<button class="btn abu" onclick="tutup()">Tutup</button>');
+}
+
+function buatSemua(){
+  var pilih=[].filter.call(document.querySelectorAll('.s_cek'),function(c){return c.checked;}).map(function(c){return SK.pr.eligible[+c.dataset.i];});
+  if(!pilih.length){ toast('Pilih pegawai dulu.',true); return; }
+  var selisih=$('s_selisih').checked, ulang=$('s_ulang').checked;
+  if(pilih.some(function(e){return e.rekon!=='COCOK';})&&!selisih){ toast('Ada pegawai berstatus SELISIH. Centang konfirmasi atau hilangkan dari pilihan.',true); return; }
+  if(pilih.some(function(e){return e.nomor_ada;})&&!ulang){ toast('Ada pegawai yang sudah punya PDF bulan ini. Centang "Buat ulang PDF yang sudah ada" atau hilangkan dari pilihan.',true); return; }
+  if(!confirm('Buat '+pilih.length+' file PDF penghasilan?')) return;
+
+  var args=argsSurat();
+  args.konfirmasi_selisih=selisih;
+  args.buat_ulang=ulang;
+
+  $('s_buat').disabled=true;
+  var semua=[];
+  var ids=pilih.map(function(e){return e.id;});
+  $('s_proses').scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  function tiap(sisa){
+    if(!sisa.length) return selesaiBuat(semua,args);
+    var potong=sisa.slice(0,5), rest=sisa.slice(5);
+    $('s_proses').innerHTML='<div class="kartu sub">'+loadingHtml('Memproses '+semua.length+' dari '+ids.length+' PDF... (jangan tutup halaman)')+tabelHasil(semua)+'</div>';
+    api('apiBuatSurat',args,potong).then(function(r){
+      semua=semua.concat(r.hasil);
+      tiap((r.sisa||[]).concat(rest));
+    }).catch(function(e){
+      semua.push({id:'-',nama:'(proses terhenti)',status:'GAGAL',nomor:'',pesan:e.message});
+      selesaiBuat(semua,args);
+    });
+  }
+  tiap(ids);
+}
+function tabelHasil(a){
+  if(!a.length) return '';
+  return '<div class="wrap" style="margin-top:10px"><table><thead><tr><th>Nama</th><th>Status</th><th>Ref Arsip</th><th>Keterangan</th><th>Unduh</th></tr></thead><tbody>'+a.map(function(x){
+    var k=x.status==='OK'?'ok':(x.status==='DILEWATI'?'wr':'er');
+    return '<tr><td><b>'+esc(x.nama)+'</b></td><td><span class="badge '+k+'">'+esc(x.status)+'</span></td><td class="mono">'+esc(x.nomor)+'</td><td>'+esc(x.pesan)+'</td><td>'+(x.file_id?'<button class="btn kecil" onclick="unduhFile('+jq(x.file_id)+')">Unduh PDF</button>':'')+'</td></tr>';
+  }).join('')+'</tbody></table></div>';
+}
+function selesaiBuat(semua,args){
+  var ok=semua.filter(function(x){return x.status==='OK';});
+  $('s_proses').innerHTML='<div class="kartu alert-ok"><h3><span>Selesai: '+ok.length+' PDF Dibuat'+(semua.length-ok.length?' ('+(semua.length-ok.length)+' dilewati/gagal)':'')+'</span>'+
+    (ok.length>1?'<button class="btn kuning" id="s_zip">Buat &amp; Unduh ZIP ('+ok.length+' file)</button>':'')+
+    '</h3>'+tabelHasil(semua)+
+    '<p class="m" style="margin:10px 0 0;color:var(--ink)">Semua PDF tersimpan di Drive privat pada Output / Tahun / Bulan / Jenis / Satker dan tercatat di Riwayat.</p></div>';
+  var z=$('s_zip');
+  if(z) z.onclick=function(){ z.disabled=true; api('apiBuatZip',ok.map(function(x){return x.file_id;}),args.jenis+'_'+args.tahun+'-'+pad2(args.bulan)).then(function(r){ unduhFile(r.file_id); z.disabled=false; }).catch(function(e){ z.disabled=false; galat(e); }); };
+  if($('s_buat')) $('s_buat').disabled=false;
+  pratinjauSurat();
+}
+function unduhFile(id){
+  api('apiUnduhBerkas',id).then(function(x){
+    var bin=atob(x.b64), arr=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([arr],{type:x.mime})); a.download=x.nama; document.body.appendChild(a); a.click(); a.remove();
+  }).catch(galat);
+}
+
+// ---------- Dokumen Tata Naskah Dinas (Fase 2) ----------
+var TND = { tab: 'buat', konteks: null, jenis: 'SURAT_DINAS', pilihPeg: [] };
+
+function tampilTnd(tab){
+  if(tab) TND.tab = tab;
+  $('isi').innerHTML='<div class="kartu">'+loadingHtml('Memuat modul Tata Naskah Dinas...')+'</div>';
+  api('apiMuatKonteksTnd').then(function(k){
+    TND.konteks = k;
+    gambarShellTnd();
+  }).catch(galat);
+}
+
+function gambarShellTnd(){
+  var tabs = [['buat','Buat Dokumen TND'],['template','Template & Kaidah 03/2019'],['riwayat','Riwayat Dokumen TND']];
+  $('isi').innerHTML =
+    '<div class="kartu"><div class="tabs-bar">'+
+    tabs.map(function(t){ return '<button class="tab '+(t[0]===TND.tab?'on':'')+'" onclick="tampilTnd(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+
+    '</div></div><div id="tndIsi"></div>';
+  if(TND.tab==='buat') gambarFormTnd();
+  else if(TND.tab==='template') gambarTemplateTnd();
+  else gambarRiwayatTnd();
+}
+
+function specTndAktif(){
+  return TND.konteks.jenis_list.filter(function(x){ return x.kode === TND.jenis; })[0] || TND.konteks.jenis_list[0];
+}
+
+function gambarFormTnd(){
+  var k = TND.konteks, sp = specTndAktif();
+  var n = new Date(), hariIni = n.getFullYear()+'-'+pad2(n.getMonth()+1)+'-'+pad2(n.getDate());
+  var adaTtd = k.aset && (k.aset.ttd_ppabp || k.aset.ttd_ppk);
+
+  var h = '';
+  if(!k.satker.length) h += '<div class="kartu alert-er">Belum ada satuan kerja aktif di Pengaturan &gt; Satuan Kerja.</div>';
+  if(!k.pejabat.length) h += '<div class="kartu alert-er">Belum ada pejabat penandatangan aktif. Tambahkan di Pengaturan &gt; Pejabat (jenis PIMPINAN_UNIT / LAINNYA) atau di Satuan Kerja.</div>';
+
+  h += '<div class="kartu"><h3><span>Generator Dokumen TND (Permenkominfo 03/2019)</span><span class="badge ac">'+esc(sp.acuan)+'</span></h3>'+
+    '<div class="baris">'+
+      '<div style="flex:1.4"><label for="tnd_jenis">Jenis Naskah Dinas</label><select id="tnd_jenis" onchange="ubahJenisTnd(this.value)">'+
+        k.jenis_list.map(function(j){ return '<option value="'+esc(j.kode)+'"'+(j.kode===TND.jenis?' selected':'')+'>'+esc(j.nama)+' ('+esc(j.acuan)+')</option>'; }).join('')+
+      '</select></div>'+
+      '<div><label for="tnd_satker">Satuan Kerja</label><select id="tnd_satker" onchange="cekNomorTnd()">'+
+        k.satker.map(function(s){ return '<option value="'+esc(s.kode)+'">'+esc(s.nama)+'</option>'; }).join('')+
+      '</select></div>'+
+      '<div><label for="tnd_tgl">Tanggal Naskah</label><input id="tnd_tgl" type="date" value="'+hariIni+'" onchange="cekNomorTnd()"></div>'+
+    '</div>'+
+    '<div class="baris" style="margin-top:6px">'+
+      '<div><label for="tnd_kop">Kop Naskah Dinas</label><select id="tnd_kop">'+
+        '<option value="KOP_UNIT"'+(sp.kop_default==='KOP_UNIT'?' selected':'')+'>Kop Unit / Kementerian (Logo Kementerian)</option>'+
+        '<option value="KOP_GARUDA">Kop Menteri (Lambang Garuda)</option>'+
+        '<option value="TANPA_KOP">Tanpa Kop (Margin Atas 3,5 cm)</option>'+
+      '</select></div>'+
+      '<div><label for="tnd_pej">Pejabat Penandatangan</label><select id="tnd_pej">'+
+        k.pejabat.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.nama)+' - '+esc(p.jabatan)+'</option>'; }).join('')+
+      '</select></div>'+
+      '<div><label for="tnd_mulai">Nomor Urut Mulai (jika belum ada)</label><input id="tnd_mulai" type="number" min="1" value="1" onchange="cekNomorTnd()"></div>'+
+    '</div>'+
+    '<div class="summary-strip" style="justify-content:space-between;align-items:center">'+
+      '<div>Format: <b>'+esc(sp.kertas)+' &bull; '+esc(sp.font)+'</b> &bull; '+esc(sp.ket_cap)+'</div>'+
+      '<div id="tnd_no_info" class="mono">Memeriksa nomor...</div>'+
+    '</div>'+
+    '<div style="margin-top:8px"><label class="cek-baris" style="display:inline-flex"><input type="checkbox" id="tnd_ttd"'+(adaTtd?'':' disabled')+'> <span>Sertakan gambar tanda tangan pejabat '+(adaTtd?'<span class="badge ok">Aset Siap</span>':'<span class="badge neu">Belum diunggah</span>')+'</span></label></div>'+
+    '</div>';
+
+  h += '<div class="kartu"><h3>Isian Konten: '+esc(sp.nama)+'</h3><div id="tnd_fields">'+bangunFieldsTnd(TND.jenis)+'</div>'+
+    '<div class="baris-aksi" style="margin-top:16px">'+
+      '<button class="btn kuning" type="button" onclick="previewDokumenTnd()">Preview Tata Letak (HTML)</button>'+
+      '<button class="btn" type="button" id="tnd_btn_buat" onclick="prosesBuatTnd()">Generate PDF &amp; Simpan ke Drive</button>'+
+    '</div>'+
+    '<div id="tnd_hasil" style="margin-top:14px"></div></div>';
+
+  $('tndIsi').innerHTML = h;
+  if(TND.jenis === 'SURAT_TUGAS') renderChipsPegawaiTnd();
+  cekNomorTnd();
+}
+
+function ubahJenisTnd(j){
+  TND.jenis = j;
+  TND.pilihPeg = [];
+  gambarFormTnd();
+}
+
+function cekNomorTnd(){
+  if(!$('tnd_satker') || !$('tnd_tgl')) return;
+  var kode = $('tnd_satker').value, tgl = $('tnd_tgl').value, mulai = +$('tnd_mulai').value || 1;
+  api('apiPratinjauNomorTnd', TND.jenis, kode, tgl, mulai).then(function(r){
+    if(!$('tnd_no_info')) return;
+    $('tnd_no_info').innerHTML = r.teks
+      ? 'Nomor: <span class="badge ac">'+esc(r.teks)+'</span>'
+      : '<span class="er">'+esc(r.pesan)+'</span>';
+  }).catch(function(e){ if($('tnd_no_info')) $('tnd_no_info').innerHTML='<span class="er">'+esc(e.message)+'</span>'; });
+}
+
+function opsiPegawaiTndHtml(){
+  return '<option value="">-- Pilih dari Master Pegawai --</option>' +
+    TND.konteks.pegawai.map(function(p){
+      return '<option value="'+esc(p.nip)+'">'+esc(p.nama)+' ('+esc(p.nip)+') - '+esc(p.jabatan)+'</option>';
+    }).join('');
+}
+
+function bangunFieldsTnd(j){
+  if(j === 'SURAT_DINAS'){
+    return '<div class="baris">'+
+      '<div><label for="tf_sifat">Sifat</label><select id="tf_sifat"><option>Biasa</option><option>Segera</option><option>Sangat Segera</option><option>Rahasia</option></select></div>'+
+      '<div><label for="tf_lampiran">Lampiran</label><input id="tf_lampiran" value="-"></div>'+
+      '<div style="flex:2"><label for="tf_hal">Hal <span class="er">*</span></label><input id="tf_hal" placeholder="Perihal surat dinas..."></div></div>'+
+      '<div class="baris"><div style="flex:2"><label for="tf_tujuan">Tujuan (Yth.) <span class="er">*</span></label><input id="tf_tujuan" placeholder="Kepala Biro Sumber Daya Manusia dan Organisasi"></div>'+
+      '<div><label for="tf_alamat_tujuan">Alamat Tujuan</label><input id="tf_alamat_tujuan" value="di Tempat"></div></div>'+
+      '<label for="tf_isi">Isi Surat <span class="er">*</span></label><textarea id="tf_isi" rows="6" placeholder="Sehubungan dengan..., bersama ini kami sampaikan..."></textarea>'+
+      '<label for="tf_tembusan">Tembusan (opsional, satu per baris)</label><textarea id="tf_tembusan" rows="2" placeholder="1. Direktur Jenderal Pengawasan Ruang Digital&#10;2. Arsip"></textarea>';
+  }
+  if(j === 'NOTA_DINAS'){
+    return '<div class="baris">'+
+      '<div><label for="tf_tujuan">Yth. <span class="er">*</span></label><input id="tf_tujuan" placeholder="Sekretaris Direktorat Jenderal..."></div>'+
+      '<div><label for="tf_dari">Dari <span class="er">*</span></label><input id="tf_dari" placeholder="Ketua Tim Kerja SDM dan Organisasi"></div></div>'+
+      '<div class="baris"><div><label for="tf_sifat">Sifat</label><select id="tf_sifat"><option>Biasa</option><option>Segera</option><option>Sangat Segera</option></select></div>'+
+      '<div><label for="tf_lampiran">Lampiran</label><input id="tf_lampiran" value="-"></div>'+
+      '<div style="flex:2"><label for="tf_hal">Hal <span class="er">*</span></label><input id="tf_hal" placeholder="Perihal nota dinas..."></div></div>'+
+      '<label for="tf_isi">Isi Nota Dinas <span class="er">*</span></label><textarea id="tf_isi" rows="6" placeholder="Dengan hormat, bersama ini kami laporkan/sampaikan..."></textarea>'+
+      '<label for="tf_tembusan">Tembusan (opsional)</label><textarea id="tf_tembusan" rows="2"></textarea>';
+  }
+  if(j === 'SURAT_TUGAS'){
+    return '<label for="tf_menimbang">Menimbang</label><textarea id="tf_menimbang" rows="2">bahwa dalam rangka kelancaran pelaksanaan tugas kedinasan, perlu menugaskan pegawai di lingkungan Direktorat Jenderal Pengawasan Ruang Digital.</textarea>'+
+      '<label for="tf_dasar">Dasar</label><textarea id="tf_dasar" rows="2" placeholder="1. Undangan / Nota Dinas Nomor...&#10;2. DIPA Tahun Anggaran..."></textarea>'+
+      '<label for="tf_peg_pick">Pegawai yang Ditugaskan (Kepada) <span class="er">*</span></label>'+
+      '<div class="peg-picker"><div class="baris"><div style="flex:3"><select id="tf_peg_pick">'+opsiPegawaiTndHtml()+'</select></div>'+
+      '<div style="flex:0 0 auto"><button class="btn kecil kuning" type="button" onclick="tambahPegawaiTnd()">+ Tambah ke Daftar</button></div></div>'+
+      '<div id="tf_peg_chips" class="peg-chips"></div></div>'+
+      '<label for="tf_untuk">Untuk (Maksud Penugasan) <span class="er">*</span></label><textarea id="tf_untuk" rows="3" placeholder="Mengikuti kegiatan rapat koordinasi / melakukan pendampingan..."></textarea>'+
+      '<div class="baris"><div><label for="tf_waktu">Waktu Pelaksanaan</label><input id="tf_waktu" placeholder="Senin s.d. Rabu, 7 s.d. 9 Desember 2026"></div>'+
+      '<div><label for="tf_tempat">Tempat Pelaksanaan</label><input id="tf_tempat" placeholder="Jakarta / Bandung"></div></div>'+
+      '<label for="tf_tembusan">Tembusan (opsional)</label><textarea id="tf_tembusan" rows="2"></textarea>';
+  }
+  if(j === 'LAPORAN'){
+    return '<label for="tf_tentang">Tentang (Judul Laporan) <span class="er">*</span></label><input id="tf_tentang" placeholder="PELAKSANAAN KEGIATAN REKONSILIASI DATA KEPEGAWAIAN">'+
+      '<div class="form-grid">'+
+      '<div><label for="tf_lap_umum">I.A. Umum</label><textarea id="tf_lap_umum" rows="2" placeholder="Latar belakang singkat kegiatan..."></textarea></div>'+
+      '<div><label for="tf_lap_maksud">I.B. Maksud dan Tujuan</label><textarea id="tf_lap_maksud" rows="2" placeholder="Maksud dan tujuan pelaksanaan..."></textarea></div>'+
+      '<div><label for="tf_lap_ruang">I.C. Ruang Lingkup</label><textarea id="tf_lap_ruang" rows="2" placeholder="Ruang lingkup pembahasan/kegiatan..."></textarea></div>'+
+      '<div><label for="tf_dasar">I.D. Dasar</label><textarea id="tf_dasar" rows="2" placeholder="Surat Tugas Nomor..."></textarea></div></div>'+
+      '<label for="tf_lap_kegiatan">II. Kegiatan yang Dilaksanakan <span class="er">*</span></label><textarea id="tf_lap_kegiatan" rows="3" placeholder="Uraian pelaksanaan kegiatan..."></textarea>'+
+      '<label for="tf_lap_hasil">III. Hasil yang Dicapai</label><textarea id="tf_lap_hasil" rows="3" placeholder="Output / capaian kegiatan..."></textarea>'+
+      '<label for="tf_lap_simpulan">IV. Simpulan dan Saran</label><textarea id="tf_lap_simpulan" rows="2"></textarea>'+
+      '<label for="tf_lap_penutup">V. Penutup</label><textarea id="tf_lap_penutup" rows="2">Demikian laporan ini disampaikan sebagai bahan pertanggungjawaban dan tindak lanjut.</textarea>';
+  }
+  if(j === 'SURAT_PERINTAH_PLT' || j === 'SURAT_PERINTAH_PLH'){
+    var peran = j === 'SURAT_PERINTAH_PLT' ? 'Pelaksana Tugas (Plt.)' : 'Pelaksana Harian (Plh.)';
+    return '<label for="tf_menimbang">Menimbang</label><textarea id="tf_menimbang" rows="2">bahwa untuk kelancaran pelaksanaan tugas dan fungsi organisasi, perlu menunjuk '+peran+'.</textarea>'+
+      '<label for="tf_dasar">Dasar</label><textarea id="tf_dasar" rows="2" placeholder="1. Peraturan BKN / SE Kepala BKN tentang Kewenangan Plt. dan Plh.&#10;2. ..."></textarea>'+
+      '<div class="baris"><div><label for="tf_peg_target">Pegawai yang Diperintahkan (Kepada) <span class="er">*</span></label><select id="tf_peg_target">'+opsiPegawaiTndHtml()+'</select></div>'+
+      '<div><label for="tf_jabatan_plt">Jabatan '+peran+' yang Diemban <span class="er">*</span></label><input id="tf_jabatan_plt" placeholder="Kepala Bagian Umum / Direktur..."></div></div>'+
+      '<div class="baris"><div><label for="tf_tgl_mulai">Tanggal Mulai Berlaku</label><input id="tf_tgl_mulai" type="date"></div>'+
+      '<div><label for="tf_tgl_selesai">Tanggal Selesai (kosong = s.d. pejabat definitif)</label><input id="tf_tgl_selesai" type="date"></div></div>'+
+      '<label for="tf_untuk">Keterangan Tambahan (Untuk)</label><textarea id="tf_untuk" rows="2" placeholder="Melaksanakan tugas dengan penuh tanggung jawab dan melaporkan hasilnya kepada pimpinan."></textarea>'+
+      '<label for="tf_tembusan">Tembusan (opsional)</label><textarea id="tf_tembusan" rows="2"></textarea>';
+  }
+  if(j === 'BERITA_ACARA'){
+    return '<label for="tf_tentang">Tentang (Judul Berita Acara) <span class="er">*</span></label><input id="tf_tentang" placeholder="SERAH TERIMA DOKUMEN KEPEGAWAIAN / PENGHASILAN">'+
+      '<div class="baris"><div><label for="tf_hari_ba">Redaksi Hari &amp; Tanggal</label><input id="tf_hari_ba" placeholder="Jumat tanggal empat bulan Desember tahun dua ribu dua puluh enam"></div>'+
+      '<div><label for="tf_p2_nama">Nama Pihak Kedua <span class="er">*</span></label><input id="tf_p2_nama" placeholder="Nama lengkap pihak kedua"></div></div>'+
+      '<div class="baris"><div><label for="tf_p2_nip">NIP / ID Pihak Kedua</label><input id="tf_p2_nip"></div>'+
+      '<div><label for="tf_p2_jab">Jabatan Pihak Kedua</label><input id="tf_p2_jab" placeholder="Jabatan pihak kedua"></div></div>'+
+      '<label for="tf_isi">Isi / Uraian Berita Acara <span class="er">*</span></label><textarea id="tf_isi" rows="4" placeholder="PIHAK PERTAMA telah menyerahkan kepada PIHAK KEDUA berupa..."></textarea>';
+  }
+  if(j === 'SURAT_PENGANTAR'){
+    return '<div class="baris"><div style="flex:2"><label for="tf_tujuan">Tujuan (Yth.) <span class="er">*</span></label><input id="tf_tujuan" placeholder="Kepala Biro Keuangan dan Barang Milik Negara"></div>'+
+      '<div><label for="tf_alamat_tujuan">Alamat Tujuan</label><input id="tf_alamat_tujuan" value="di Tempat"></div></div>'+
+      '<label for="tf_barang">Naskah Dinas / Barang yang Dikirimkan <span class="er">*</span></label><textarea id="tf_barang" rows="3" placeholder="1. Berkas usul Kenaikan Gaji Berkala (KGB) periode...&#10;2. Rekapitulasi Surat Keterangan Penghasilan..."></textarea>'+
+      '<div class="baris"><div><label for="tf_banyak">Banyaknya</label><input id="tf_banyak" value="1 (satu) berkas"></div>'+
+      '<div style="flex:2"><label for="tf_ket_sp">Keterangan</label><input id="tf_ket_sp" value="Disampaikan dengan hormat untuk dapat dipergunakan sebagaimana mestinya."></div></div>';
+  }
+  return '<div class="baris"><div><label for="tf_peg_target">Ambil dari Master Pegawai (opsional)</label><select id="tf_peg_target" onchange="isiSubjekKet(this.value)">'+opsiPegawaiTndHtml()+'</select></div>'+
+    '<div><label for="tf_sub_nama">Nama yang Diterangkan <span class="er">*</span></label><input id="tf_sub_nama" placeholder="Nama pegawai / pihak yang diterangkan"></div></div>'+
+    '<div class="baris"><div><label for="tf_sub_nip">NIP / ID</label><input id="tf_sub_nip"></div>'+
+    '<div><label for="tf_sub_pangkat">Pangkat / Golongan</label><input id="tf_sub_pangkat"></div>'+
+    '<div><label for="tf_sub_jabatan">Jabatan</label><input id="tf_sub_jabatan"></div></div>'+
+    '<label for="tf_isi">Isi Keterangan <span class="er">*</span></label><textarea id="tf_isi" rows="4" placeholder="Adalah benar pegawai aktif pada Direktorat Jenderal Pengawasan Ruang Digital..."></textarea>';
+}
+
+function isiSubjekKet(nip){
+  var p = TND.konteks.pegawai.filter(function(x){ return x.nip === nip; })[0];
+  if(!p) return;
+  $('tf_sub_nama').value = p.nama;
+  $('tf_sub_nip').value = p.nip;
+  $('tf_sub_pangkat').value = p.pangkat_gol;
+  $('tf_sub_jabatan').value = p.jabatan;
+}
+
+function tambahPegawaiTnd(){
+  var sel = $('tf_peg_pick');
+  var nip = sel.value;
+  if(!nip) return;
+  if(TND.pilihPeg.indexOf(nip) < 0) TND.pilihPeg.push(nip);
+  sel.value = '';
+  renderChipsPegawaiTnd();
+}
+function hapusPegawaiTnd(nip){
+  TND.pilihPeg = TND.pilihPeg.filter(function(x){ return x !== nip; });
+  renderChipsPegawaiTnd();
+}
+function renderChipsPegawaiTnd(){
+  var box = $('tf_peg_chips');
+  if(!box) return;
+  if(!TND.pilihPeg.length){ box.innerHTML = '<span class="m">Belum ada pegawai dipilih.</span>'; return; }
+  box.innerHTML = TND.pilihPeg.map(function(nip, idx){
+    var p = TND.konteks.pegawai.filter(function(x){ return x.nip === nip; })[0] || { nama: nip };
+    return '<span class="peg-chip">'+(idx+1)+'. '+esc(p.nama)+' ('+esc(nip)+') <button type="button" aria-label="Hapus '+esc(p.nama)+'" onclick="hapusPegawaiTnd('+jq(nip)+')">&#10005;</button></span>';
+  }).join('');
+}
+
+function kumpulkanPayloadTnd(){
+  var g = function(id){ return $(id) ? $(id).value : ''; };
+  return {
+    jenis: TND.jenis,
+    kode_satker: g('tnd_satker'),
+    tanggal_surat: g('tnd_tgl'),
+    jenis_kop: g('tnd_kop'),
+    id_pejabat: g('tnd_pej'),
+    nomor_mulai: +g('tnd_mulai') || 1,
+    pakai_ttd: $('tnd_ttd') ? $('tnd_ttd').checked : false,
+    sifat: g('tf_sifat'),
+    lampiran: g('tf_lampiran'),
+    hal: g('tf_hal'),
+    tujuan: g('tf_tujuan'),
+    alamat_tujuan: g('tf_alamat_tujuan'),
+    dari: g('tf_dari'),
+    isi_surat: g('tf_isi'),
+    tembusan: g('tf_tembusan'),
+    menimbang: g('tf_menimbang'),
+    dasar: g('tf_dasar'),
+    pegawai_ids: TND.pilihPeg.slice(),
+    untuk: g('tf_untuk'),
+    waktu_pelaksanaan: g('tf_waktu'),
+    tempat_pelaksanaan: g('tf_tempat'),
+    tentang: g('tf_tentang'),
+    lap_umum: g('tf_lap_umum'),
+    lap_maksud: g('tf_lap_maksud'),
+    lap_ruang_lingkup: g('tf_lap_ruang'),
+    lap_hasil: g('tf_lap_hasil'),
+    lap_simpulan: g('tf_lap_simpulan'),
+    lap_penutup: g('tf_lap_penutup'),
+    pegawai_target_id: g('tf_peg_target'),
+    jabatan_plt: g('tf_jabatan_plt'),
+    tanggal_mulai: g('tf_tgl_mulai'),
+    tanggal_selesai: g('tf_tgl_selesai'),
+    hari_tanggal_ba: g('tf_hari_ba'),
+    pihak_kedua_nama: g('tf_p2_nama'),
+    pihak_kedua_nip: g('tf_p2_nip'),
+    pihak_kedua_jabatan: g('tf_p2_jab'),
+    daftar_barang: g('tf_barang'),
+    banyaknya: g('tf_banyak'),
+    keterangan_pengantar: g('tf_ket_sp'),
+    subjek_nama: g('tf_sub_nama'),
+    subjek_nip: g('tf_sub_nip'),
+    subjek_pangkat: g('tf_sub_pangkat'),
+    subjek_jabatan: g('tf_sub_jabatan')
+  };
+}
+
+function previewDokumenTnd(){
+  var d = kumpulkanPayloadTnd(), sp = specTndAktif(), kf = TND.konteks.konfig;
+  var pej = TND.konteks.pejabat.filter(function(p){ return p.id === d.id_pejabat; })[0] || { nama:'-', nip:'-', jabatan:'-' };
+  var noTeks = $('tnd_no_info') ? $('tnd_no_info').textContent.replace('Nomor:','').trim() : '(otomatis)';
+  var kopHtml = d.jenis_kop === 'TANPA_KOP' ? '' :
+    (d.jenis_kop === 'KOP_GARUDA'
+      ? '<div class="ks-kop" style="text-align:center"><b>MENTERI '+esc((kf.nama_kementerian||'').toUpperCase())+'</b></div>'
+      : '<div class="ks-kop"><b>'+esc((kf.nama_kementerian||'').toUpperCase())+' RI</b><br><b>'+esc((kf.nama_ditjen||'').toUpperCase())+'</b><br><small>'+esc(kf.alamat_kop||'')+'</small></div>');
+
+  var badan = '';
+  if(d.jenis === 'SURAT_DINAS'){
+    badan = '<div style="text-align:right">'+esc(kf.kota_surat||'')+', '+esc(d.tanggal_surat)+'</div>'+
+      '<table class="ks-tb"><tr><td style="width:80px">Nomor</td><td>: '+esc(noTeks)+'</td></tr><tr><td>Sifat</td><td>: '+esc(d.sifat)+'</td></tr><tr><td>Lampiran</td><td>: '+esc(d.lampiran)+'</td></tr><tr><td>Hal</td><td>: <b>'+esc(d.hal)+'</b></td></tr></table>'+
+      '<p>Yth. '+esc(d.tujuan)+'<br>'+esc(d.alamat_tujuan)+'</p>'+
+      '<p style="white-space:pre-line">'+esc(d.isi_surat)+'</p>';
+  } else if(d.jenis === 'NOTA_DINAS'){
+    badan = '<div class="ks-judul" style="text-decoration:none">NOTA DINAS</div><br>'+
+      '<table class="ks-tb"><tr><td style="width:80px">Yth.</td><td>: '+esc(d.tujuan)+'</td></tr><tr><td>Dari</td><td>: '+esc(d.dari)+'</td></tr><tr><td>Tanggal</td><td>: '+esc(d.tanggal_surat)+'</td></tr><tr><td>Nomor</td><td>: '+esc(noTeks)+'</td></tr><tr><td>Hal</td><td>: <b>'+esc(d.hal)+'</b></td></tr></table><hr>'+
+      '<p style="white-space:pre-line">'+esc(d.isi_surat)+'</p>';
+  } else if(d.jenis === 'SURAT_TUGAS'){
+    var pegTeks = d.pegawai_ids.map(function(nip,i){
+      var p = TND.konteks.pegawai.filter(function(x){ return x.nip === nip; })[0] || { nama:nip, jabatan:'-' };
+      return (i+1)+'. '+p.nama+' (NIP. '+nip+' / '+p.jabatan+')';
+    }).join('\n');
+    badan = '<div class="ks-judul" style="text-decoration:none">SURAT TUGAS</div><div class="ks-no">NOMOR '+esc(noTeks)+'</div>'+
+      '<table class="ks-tb"><tr><td style="width:95px">Menimbang</td><td>: '+esc(d.menimbang)+'</td></tr><tr><td>Dasar</td><td style="white-space:pre-line">: '+esc(d.dasar)+'</td></tr></table>'+
+      '<p style="text-align:center"><b>Memberi Tugas</b></p>'+
+      '<table class="ks-tb"><tr><td style="width:95px">Kepada</td><td style="white-space:pre-line">: '+esc(pegTeks||'-')+'</td></tr><tr><td>Untuk</td><td style="white-space:pre-line">: '+esc(d.untuk)+'</td></tr><tr><td>Waktu</td><td>: '+esc(d.waktu_pelaksanaan)+'</td></tr><tr><td>Tempat</td><td>: '+esc(d.tempat_pelaksanaan)+'</td></tr></table>';
+  } else {
+    badan = '<div class="ks-judul" style="text-decoration:none">'+esc(sp.nama.toUpperCase())+'</div><div class="ks-no">NOMOR '+esc(noTeks)+'</div>'+
+      '<p style="white-space:pre-line">'+esc(d.isi_surat || d.isi_kegiatan || d.untuk || d.daftar_barang || '-')+'</p>';
+  }
+
+  var ttd = '<div class="ks-ttd"><div>'+esc(kf.kota_surat||'')+', '+esc(d.tanggal_surat)+'</div><div>'+esc(pej.jabatan)+',</div>'+
+    '<div class="ks-ttd-box">'+(d.pakai_ttd?'[Gambar TTD akan disisipkan]':'[Ruang tanda tangan]')+'</div>'+
+    '<div><b>'+esc(pej.nama)+'</b></div><div>NIP. '+esc(pej.nip)+'</div></div>';
+
+  tampilModal('Pratinjau Tata Letak: '+sp.nama, '<div class="kertas-surat">'+kopHtml+badan+ttd+'</div>', '<button class="btn abu" onclick="tutup()">Tutup</button>');
+}
+
+function prosesBuatTnd(){
+  var payload = kumpulkanPayloadTnd();
+  var btn = $('tnd_btn_buat');
+  btn.disabled = true;
+  $('tnd_hasil').innerHTML = loadingHtml('Menyusun dokumen Google Docs & PDF sesuai TND 03/2019...');
+  api('apiBuatDokumenTnd', payload).then(function(r){
+    btn.disabled = false;
+    $('tnd_hasil').innerHTML = '<div class="kartu alert-ok" style="margin:0">'+
+      '<b>'+esc(r.pesan)+'</b><br>'+
+      'Nomor Surat: <span class="badge ac">'+esc(r.nomor_surat)+'</span> &nbsp; '+
+      '<button class="btn kecil" onclick="unduhFile('+jq(r.file_id)+')">Unduh PDF</button>'+
+      '<p class="m" style="margin:8px 0 0;color:var(--ink)">Tersimpan di Drive privat pada folder Output / Tahun / Bulan / Dokumen_TND / '+esc(specTndAktif().nama)+'.</p></div>';
+    cekNomorTnd();
+  }).catch(function(e){
+    btn.disabled = false;
+    $('tnd_hasil').innerHTML = '<div class="kartu alert-er" style="margin:0">'+esc(e.message)+'</div>';
+  });
+}
+
+function gambarTemplateTnd(){
+  var k = TND.konteks;
+  var phTnd = ['{{NOMOR_SURAT}}','{{NAMA_KEMENTERIAN}}','{{NAMA_DITJEN}}','{{NAMA_UNIT_SURAT}}','{{ALAMAT_KOP}}','{{KOTA}}','{{TANGGAL_SURAT}}','{{SIFAT}}','{{LAMPIRAN}}','{{HAL}}','{{TUJUAN}}','{{DARI}}','{{ISI_SURAT}}','{{MENIMBANG}}','{{DASAR}}','{{DAFTAR_PEGAWAI}}','{{UNTUK}}','{{NAMA_TARGET}}','{{NIP_TARGET}}','{{JABATAN_PLT}}','{{NAMA_PEJABAT}}','{{NIP_PEJABAT}}','{{JABATAN_PEJABAT}}','{{TTD_PEJABAT}}','{{TEMBUSAN}}'];
+  var h = '<div class="kartu"><h3><span>Template Resmi Pedoman Menkominfo No. 03 Tahun 2019</span>'+
+    '<button class="btn kuning kecil" id="btn_all_tnd" onclick="buatSemuaTplTnd()">Buat Semua Template Standar (1-Klik)</button></h3>'+
+    '<p class="m" style="margin-top:0">Setiap template standar otomatis memakai ukuran kertas, margin (atas 5 cm berkop / 3,5 cm tanpa kop), dan tipografi (Arial 12 pt / 14 pt judul) sesuai TND 03/2019.</p>'+
+    '<div class="wrap"><table><thead><tr><th>Jenis Dokumen</th><th>Acuan 03/2019</th><th>Format</th><th>Status Template</th><th>Aksi</th></tr></thead><tbody>'+
+    k.jenis_list.map(function(j){
+      return '<tr><td><b>'+esc(j.nama)+'</b></td><td>'+esc(j.acuan)+'</td><td class="mono">'+esc(j.kertas)+' &bull; '+esc(j.font)+'</td>'+
+        '<td>'+(j.template_ada?'<span class="badge ok">Aktif v'+j.template_versi+'</span>':'<span class="badge neu">Belum dibuat</span>')+'</td>'+
+        '<td style="white-space:nowrap">'+
+          '<button class="btn kecil" onclick="buatSatuTplTnd('+jq(j.kode)+')">'+(j.template_ada?'Buat Ulang':'Buat Standar')+'</button> '+
+          (j.template_url?'<a class="btn kecil kuning" href="'+esc(j.template_url)+'" target="_blank" style="text-decoration:none">Buka Docs</a> ':'')+
+          '<button class="btn kecil abu" onclick="modalPasangTplTnd('+jq(j.kode)+','+jq(j.nama)+')">Pasang ID</button>'+
+        '</td></tr>';
+    }).join('')+
+    '</tbody></table></div></div>'+
+    '<div class="kartu"><h3>Daftar Placeholder Template TND</h3><div>'+phTnd.map(function(p){ return '<code class="ph">'+p+'</code>'; }).join(' ')+'</div></div>';
+  $('tndIsi').innerHTML = h;
+}
+
+function buatSatuTplTnd(kode){
+  toast('Membuat template Google Docs...');
+  api('apiBuatTemplateTnd', kode, '').then(function(r){ toast(r.pesan); tampilTnd('template'); }).catch(galat);
+}
+function buatSemuaTplTnd(){
+  var b = $('btn_all_tnd'); if(b) b.disabled = true;
+  toast('Membuat template standar TND yang belum tersedia...');
+  api('apiBuatSemuaTemplateTnd').then(function(r){ toast(r.pesan); tampilTnd('template'); }).catch(function(e){ if(b) b.disabled=false; galat(e); });
+}
+function modalPasangTplTnd(kode, nama){
+  tampilModal('Pasang Template Google Docs: '+nama,
+    '<label for="tnd_custom_url">URL atau File ID Google Docs</label><input id="tnd_custom_url" placeholder="https://docs.google.com/document/d/...">',
+    '<button class="btn abu" onclick="tutup()">Batal</button><button class="btn" onclick="simpanCustomTplTnd('+jq(kode)+')">Simpan</button>');
+}
+function simpanCustomTplTnd(kode){
+  api('apiSimpanTemplateTnd', kode, $('tnd_custom_url').value).then(function(r){ toast(r.pesan); tutup(); tampilTnd('template'); }).catch(galat);
+}
+
+function gambarRiwayatTnd(){
+  $('tndIsi').innerHTML = '<div class="kartu">'+loadingHtml('Memuat riwayat dokumen TND...')+'</div>';
+  api('apiRiwayatTnd').then(function(r){
+    if(!r.length){ $('tndIsi').innerHTML='<div class="kartu"><p class="m">Belum ada dokumen TND yang dibuat.</p></div>'; return; }
+    TND.riwayat = r;
+    $('tndIsi').innerHTML = '<div class="kartu"><h3>Riwayat Dokumen Tata Naskah Dinas</h3><div class="wrap"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Nomor Surat</th><th>Hal / Subjek</th><th>Status</th><th>Versi</th><th>Aksi</th></tr></thead><tbody>'+
+      r.map(function(x, i){
+        return '<tr><td class="mono">'+esc(x.waktu)+'</td><td><span class="badge ac">'+esc(x.jenis)+'</span></td><td class="mono"><b>'+esc(x.nomor)+'</b></td><td>'+esc(x.subjek)+'</td>'+
+          '<td><span class="badge '+(x.status==='GENERATED'?'ok':'er')+'">'+esc(x.status)+'</span></td><td class="mono">v'+esc(x.versi)+'</td>'+
+          '<td style="white-space:nowrap"><button class="btn kecil" onclick="unduhFile('+jq(x.file_id)+')">Unduh PDF</button> '+
+          (x.status==='GENERATED'?'<button class="btn kecil bahaya" onclick="voidTnd('+i+')">VOID</button>':'')+'</td></tr>';
+      }).join('')+
+      '</tbody></table></div></div>';
+  }).catch(function(e){ $('tndIsi').innerHTML='<div class="kartu alert-er">'+esc(e.message)+'</div>'; });
+}
+function voidTnd(i){
+  var x = TND.riwayat[i];
+  var alasan = prompt('Alasan membatalkan (VOID) dokumen nomor '+x.nomor+' ('+x.subjek+')?\nNomor ini tidak akan dipakai ulang.');
+  if(!alasan) return;
+  api('apiVoidSurat', x.nomor, alasan).then(function(r){ toast(r.pesan); gambarRiwayatTnd(); }).catch(galat);
+}
+
+// ---------- Riwayat Umum ----------
+var RW=[['generate','Surat Penghasilan'],['nomor','Nomor Surat'],['upload','Upload Data']];
+function tampilRiwayat(tab){
+  $('isi').innerHTML='<div class="kartu"><div class="tabs-bar">'+RW.map(function(t){return '<button class="tab '+(t[0]===tab?'on':'')+'" onclick="tampilRiwayat(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div></div><div id="rwIsi" class="kartu">'+loadingHtml('Memuat riwayat...')+'</div>';
+  var fn={generate:'apiRiwayatGenerate',nomor:'apiRiwayatNomor',upload:'apiRiwayatUploadSemua'}[tab];
+  api(fn).then(function(r){
+    var h='';
+    if(!r.length){ $('rwIsi').innerHTML='<p class="m">Belum ada data riwayat.</p>'; return; }
+    if(tab==='generate'){
+      RW.data=r;
+      h='<div class="wrap"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Nama</th><th>Bulan</th><th>Ref Arsip</th><th>Status</th><th>Template</th><th>Aksi</th></tr></thead><tbody>'+r.map(function(x,i){
+        return '<tr><td class="mono">'+esc(x.waktu)+'</td><td><span class="badge ac">'+esc(x.jenis)+'</span></td><td><b>'+esc(x.nama)+'</b><div class="mono m" style="font-size:11.5px">'+esc(x.id)+'</div></td><td class="mono">'+esc(x.bulan)+'/'+esc(x.tahun)+'</td><td class="mono">'+esc(x.nomor)+'</td><td><span class="badge '+(x.status==='GENERATED'?'ok':'neu')+'">'+esc(x.status)+'</span></td><td class="mono">v'+esc(x.versi)+'</td><td style="white-space:nowrap"><button class="btn kecil" onclick="unduhFile('+jq(x.file_id)+')">Unduh</button> '+(x.status==='GENERATED'?'<button class="btn kecil bahaya" onclick="batalkan('+i+')">VOID</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';
+    } else if(tab==='nomor'){
+      h='<p class="m" style="margin-top:0">Nomor surat yang sudah pernah dipakai tidak akan dipakai lagi, termasuk yang dibatalkan (VOID).</p><div class="wrap"><table><thead><tr><th>Nomor / Ref</th><th>Jenis</th><th>Satker</th><th>Tahun</th><th>Urut</th><th>Waktu</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>'+r.map(function(x){
+        var stCls=x.status==='TERPAKAI'?'ok':(x.status==='VOID'?'er':'wr');
+        return '<tr><td class="mono"><b>'+esc(x.nomor)+'</b></td><td><span class="badge ac">'+esc(x.jenis)+'</span></td><td>'+esc(x.satker)+'</td><td class="mono">'+esc(x.tahun)+'</td><td class="num">'+esc(x.urut)+'</td><td class="mono">'+esc(x.waktu)+'</td><td><span class="badge '+stCls+'">'+esc(x.status)+'</span></td><td>'+esc(x.ket)+'</td></tr>';}).join('')+'</tbody></table></div>';
+    } else {
+      h='<div class="wrap"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Label</th><th>File</th><th>Bulan</th><th>Valid</th><th>Error</th><th>Aksi</th><th>Status</th></tr></thead><tbody>'+r.map(function(x){
+        return '<tr><td class="mono">'+esc(x.waktu)+'</td><td><span class="badge neu">'+esc(x.jenis)+'</span></td><td>'+esc(x.label)+'</td><td><b>'+esc(x.file)+'</b></td><td class="mono">'+esc(x.bulan)+'/'+esc(x.tahun)+'</td><td class="num">'+esc(x.valid)+'</td><td class="num">'+esc(x.error)+'</td><td>'+esc(x.aksi)+'</td><td><span class="badge ok">'+esc(x.status)+'</span></td></tr>';}).join('')+'</tbody></table></div>';
+    }
+    $('rwIsi').innerHTML=h;
+  }).catch(function(e){ $('rwIsi').innerHTML='<div class="kartu alert-er">'+esc(e.message)+'</div>'; });
+}
+function batalkan(i){
+  var x=RW.data[i], alasan=prompt('Alasan membatalkan dokumen '+x.nomor+' ('+x.nama+')?');
+  if(!alasan) return;
+  api('apiVoidSurat',x.nomor,alasan).then(function(r){ toast(r.pesan); tampilRiwayat('generate'); }).catch(galat);
+}
+
+// ---------- Fitur 3: Modal Detail Profil per Pegawai ----------
+function bukaProfilPegawai(nip){
+  tampilModal('Profil Keputusan Pegawai', loadingHtml('Memuat profil pegawai...'), '<button class="btn abu" onclick="tutup()">Tutup</button>');
+  api('apiDetailProfilPegawai', nip).then(function(d){
+    var id = d.identitas, kr = d.karier, bg = d.bangkom;
+    var akHtml = kr.prediksi_ak
+      ? '<div><b>Proyeksi AK ('+esc(kr.prediksi_ak.jenjang_jf)+'):</b> '+kr.prediksi_ak.proyeksi_ak+' / Target '+kr.prediksi_ak.target_ak+
+        ' <span class="badge '+kr.prediksi_ak.badge_kelas+'">'+esc(kr.prediksi_ak.status_kelayakan)+'</span>'+
+        '<div class="m" style="font-size:12px">AK Awal: '+kr.prediksi_ak.ak_terakhir+' + Est. '+kr.prediksi_ak.estimasi_tambahan+' ('+kr.prediksi_ak.selisih_bulan+' bln sejak '+esc(kr.prediksi_ak.cut_off_str)+') | Ukom: '+esc(kr.prediksi_ak.status_ukom)+'</div></div>'
+      : '<div class="m">Status Jabatan: <span class="badge neu">NON-JF</span></div>';
+
+    var diklatHtml = bg.riwayat_terakhir.length
+      ? '<ul style="margin:6px 0 0;padding-left:18px">'+bg.riwayat_terakhir.map(function(x){
+          return '<li><b>'+esc(x.judul)+'</b> ('+x.jp+' JP &bull; '+esc(x.tanggal)+')</li>';
+        }).join('')+'</ul>'
+      : '<div class="m" style="margin-top:4px">Belum ada catatan diklat di Riwayat_Bangkom_JP.</div>';
+
+    var timHtml = d.penugasan_tim.length
+      ? '<div class="wrap"><table><thead><tr><th>Tim Kerja</th><th>Nomor SK</th><th>Peran</th><th>Beban</th></tr></thead><tbody>'+
+        d.penugasan_tim.map(function(t){
+          return '<tr><td><b>'+esc(t.nama_tim)+'</b><div class="m" style="font-size:12px">'+esc(t.uraian)+'</div></td><td class="mono">'+esc(t.nomor_sk)+'</td><td><span class="badge ac">'+esc(t.peran)+'</span></td><td class="num">'+t.porsi_beban+'%</td></tr>';
+        }).join('')+'</tbody></table></div>'
+      : '<div class="m">Belum tercatat sebagai anggota pada SK Tim Kerja aktif.</div>';
+
+    var gajiBlok = '';
+    if(d.is_admin){
+      gajiBlok = '<div class="profil-blok"><h4>5. Ringkasan Penghasilan (Akses Admin SDMO)</h4>'+
+        (d.penghasilan
+          ? '<div>Periode Terakhir: <b>'+esc(d.penghasilan.periode)+'</b> &bull; Gaji Pokok: <b>Rp '+rp(d.penghasilan.gaji_pokok)+'</b> &bull; Tukin Bruto: <b>Rp '+rp(d.penghasilan.tukin_kotor)+'</b> &bull; Netto: <b>Rp '+rp(d.penghasilan.netto_terakhir)+'</b></div>'
+          : '<div class="m">Belum ada data penghasilan bulanan terekam untuk pegawai ini.</div>')+
+        '</div>';
+    }
+
+    var body =
+      '<div class="profil-blok"><h4>1. Identitas &amp; Posisi</h4>'+
+        '<div><b>'+esc(id.nama)+'</b> (<span class="mono">'+esc(id.nip)+'</span>) &bull; <span class="badge ac">'+esc(id.status_pegawai)+'</span></div>'+
+        '<div style="margin-top:4px">Jabatan: <b>'+esc(id.jabatan)+'</b> ('+esc(id.jenjang_jf)+') &bull; Pangkat/Gol: <b>'+esc(id.pangkat_gol)+'</b> &bull; Kelas: <b>'+esc(id.kelas_jabatan)+'</b></div>'+
+        '<div style="margin-top:4px">Satker/Unit: '+esc(id.satker)+' / '+esc(id.unit_kerja)+' &bull; Lama di Unit: <b>'+esc(id.lama_bertugas_unit)+'</b></div>'+
+      '</div>'+
+      '<div class="profil-blok"><h4>2. Radar Siklus Karier &amp; Prediksi AK</h4>'+
+        '<div>TMT Pangkat Terakhir: <b>'+esc(kr.tmt_pangkat)+'</b> ('+kr.masa_pangkat_bulan+' bulan)</div>'+
+        '<div style="margin-top:4px">TMT KGB Terakhir: <b>'+esc(kr.tmt_kgb)+'</b> &bull; Proyeksi KGB: <b>'+esc(kr.proyeksi_kgb)+'</b> <span class="badge neu">'+esc(kr.status_kgb)+'</span></div>'+
+        '<div style="margin-top:4px">'+akHtml+'</div>'+
+        '<div style="margin-top:4px">Batas Masa Kerja: <b>'+esc(kr.sisa_masa_kerja)+'</b></div>'+
+      '</div>'+
+      '<div class="profil-blok"><h4>3. Pengembangan Kompetensi ('+bg.tahun+')</h4>'+
+        '<div>Capaian JP: <b>'+bg.realisasi_jp+' / '+bg.target_jp+' JP</b> <span class="badge '+(bg.status_jp==='TERPENUHI'?'ok':(bg.status_jp==='0 JP'?'er':'wr'))+'">'+esc(bg.status_jp)+'</span></div>'+
+        diklatHtml+
+      '</div>'+
+      '<div class="profil-blok"><h4>4. Penugasan pada SK Tim Kerja</h4>'+timHtml+'</div>'+
+      gajiBlok;
+
+    tampilModal('Profil Keputusan: '+id.nama, body, '<button class="btn abu" onclick="tutup()">Tutup</button>');
+  }).catch(function(e){
+    tampilModal('Profil Keputusan Pegawai', '<div class="kartu alert-er">'+esc(e.message)+'</div>', '<button class="btn abu" onclick="tutup()">Tutup</button>');
+  });
+}
+
+// ---------- Fitur 2: Monitoring & Prediksi AK JF 5 Tahun + Import/Migrasi & CRUD ----------
+var AK_DATA = null, AK_MIG_PREVIEW = null;
+function isAdminPortal(){ return !!(S.portal && S.portal.is_admin); }
+
+function tampilMonitoringAkJf(){
+  $(WADAH).innerHTML = '<div class="kartu">'+loadingHtml('Menghitung proyeksi Angka Kredit JF 5 tahun...')+'</div>';
+  var siap = S.portal ? Promise.resolve(S.portal) : api('apiKonteksPortal').then(function(p){ S.portal = p; return p; }).catch(function(){ return {}; });
+  Promise.all([siap, api('apiMonitoringAkJf')]).then(function(res){
+    var d = res[1];
+    AK_DATA = d;
+    var r = d.ringkas;
+    var btnAdmin = (d.is_admin || isAdminPortal())
+      ? '<span class="baris-aksi"><button class="btn kuning kecil" type="button" onclick="bukaModalMigrasiAk()">Import / Migrasi AK JF</button><button class="btn abu kecil" type="button" onclick="unduhTemplateAk()">Unduh Template CSV</button></span>'
+      : '';
+    var opsiTahun = '<option value="">Semua Target Tahun</option>' +
+      (d.tahun_list || []).map(function(y){ return '<option value="'+y+'">Siap / Terpenuhi '+y+'</option>'; }).join('');
+
+    $(WADAH).innerHTML =
+      '<div class="kartu"><h3><span>Monitoring &amp; Proyeksi AK JF 5 Tahun</span><span class="baris-aksi"><span class="badge ac">'+esc(d.bulan_acuan)+'</span>'+btnAdmin+'</span></h3>'+
+      '<p class="m" style="margin-top:0">Asumsi predikat SKP <b>Baik (100%)</b> per PermenPANRB No. 1/2023 &amp; PerBKN No. 3/2023. Proyeksi dihitung dari <b>Angka Kredit Terakhir</b>.</p>'+
+      '<div class="grid">'+
+        kartuAngka(r.total_jf,'Total Pegawai JF')+
+        kartuAngka(r.siap_naik_jenjang,'Siap Naik Jenjang','ok')+
+        kartuAngka(r.siap_kp,'Siap Usul KP JF','ok')+
+        kartuAngka(r.mendekati_atau_ukom,'Mendekati / Perlu Ukom','wr')+
+        kartuAngka(r.dalam_progres,'Dalam Progres')+
+      '</div></div>'+
+      '<div class="kartu"><div class="baris">'+
+        '<div style="flex:2"><label for="ak_q">Cari Nama / NIP / Jabatan</label><input id="ak_q" placeholder="Ketik nama, NIP, atau jenjang..." oninput="gambarTabelAk()"></div>'+
+        '<div><label for="ak_st">Filter Kelayakan Saat Ini</label><select id="ak_st" onchange="gambarTabelAk()"><option value="">Semua Status</option><option value="SIAP NAIK JENJANG">Siap Naik Jenjang</option><option value="SIAP USUL KP JF">Siap Usul KP JF</option><option value="PERLU UKOM">Perlu Ukom</option><option value="MENDEKATI SYARAT">Mendekati Syarat (&lt;= 3 Bln)</option><option value="DALAM PROGRES">Dalam Progres</option></select></div>'+
+        '<div><label for="ak_thn">Filter Target Tahun</label><select id="ak_thn" onchange="gambarTabelAk()">'+opsiTahun+'</select></div>'+
+      '</div><div id="ak_tabel" style="margin-top:12px"></div></div>';
+    gambarTabelAk();
+  }).catch(galat);
+}
+
+function gambarTabelAk(){
+  if(!AK_DATA) return;
+  var q = ($('ak_q').value||'').toLowerCase(), st = $('ak_st').value, thnFilter = $('ak_thn').value;
+  var admin = AK_DATA.is_admin || isAdminPortal();
+  var thnList = AK_DATA.tahun_list || [];
+
+  var rows = AK_DATA.rows.filter(function(x){
+    if(st && x.status_kelayakan.indexOf(st) < 0) return false;
+    if(thnFilter){
+      var cocokThn = (x.proyeksi_tahunan || []).some(function(pt){ return String(pt.tahun) === thnFilter && !!pt.status; });
+      if(!cocokThn) return false;
+    }
+    if(q && (x.nama+' '+x.nip+' '+x.jabatan+' '+x.jenjang_jf).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+
+  if(!rows.length){
+    $('ak_tabel').innerHTML = '<div class="kartu sub"><p class="m" style="margin:0">Tidak ada pegawai JF yang sesuai filter. Gunakan tombol <b>Import / Migrasi AK JF</b> atau isi kolom <b>jenjang_jf</b> pada Data_Pegawai.</p></div>';
+    return;
+  }
+
+  var thTahun = thnList.map(function(y){ return '<th class="num">Proyeksi '+y+'</th>'; }).join('');
+  $('ak_tabel').innerHTML = '<div class="wrap"><table><thead><tr>'+
+    '<th>Nama &amp; NIP</th><th>Jenjang &amp; Gol.</th><th class="num">Koef/Thn</th><th class="num">AK Terakhir</th>'+
+    thTahun+
+    '<th>Ukom</th><th>Status Saat Ini</th>'+(admin?'<th>Aksi</th>':'')+
+    '</tr></thead><tbody>'+
+    rows.map(function(x, idx){
+      var tdTahun = (x.proyeksi_tahunan || []).map(function(pt){
+        var bdg = pt.status ? '<div><span class="badge '+pt.kelas+'">'+esc(pt.status)+'</span></div>' : '';
+        return '<td class="num"><b>'+pt.ak+'</b>'+bdg+'</td>';
+      }).join('');
+      return '<tr>'+
+        '<td><button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(x.nip)+')">'+esc(x.nama)+'</button><div class="mono m" style="font-size:11.5px">'+esc(x.nip)+'</div></td>'+
+        '<td><b>'+esc(x.jenjang_jf)+'</b> ('+esc(x.pangkat_gol)+')<div class="m" style="font-size:11.5px">Cut-off: '+esc(x.cut_off_str||'-')+'</div></td>'+
+        '<td class="num"><b>'+x.koef_tahunan+'</b><div class="m" style="font-size:11px">('+x.koef_bulanan+'/bln)</div></td>'+
+        '<td class="num"><b>'+x.ak_terakhir+'</b><div class="m" style="font-size:11px">Target: '+x.target_ak+'</div></td>'+
+        tdTahun+
+        '<td><span class="badge '+(x.status_ukom==='Sudah Lulus'?'ok':'neu')+'">'+esc(x.status_ukom)+'</span></td>'+
+        '<td><span class="badge '+x.badge_kelas+'">'+esc(x.status_kelayakan)+'</span>'+(x.catatan?'<div class="m" style="font-size:11px;margin-top:3px">'+esc(x.catatan)+'</div>':'')+'</td>'+
+        (admin?'<td style="white-space:nowrap"><button type="button" class="btn kecil" onclick="editSatuanAk('+idx+')">Edit</button></td>':'')+
+      '</tr>';
+    }).join('')+'</tbody></table></div>';
+}
+
+function editSatuanAk(idx){
+  var x = AK_DATA.rows[idx];
+  var fields = [
+    {k:'nip',l:'NIP',ro:true},
+    {k:'nama',l:'Nama Pegawai',ro:true},
+    {k:'jenjang_jf',l:'Jenjang JF',t:'select',o:['Terampil','Mahir','Penyelia','Ahli Pertama','Ahli Muda','Ahli Madya','Ahli Utama'],w:1},
+    {k:'angka_kredit_terakhir',l:'Angka Kredit Terakhir',t:'number',w:1},
+    {k:'tanggal_cut_off_pak',l:'Tanggal Cut-Off PAK Terakhir',t:'date'},
+    {k:'tmt_pangkat_terakhir',l:'TMT Pangkat Terakhir',t:'date'},
+    {k:'tmt_jenjang_jf',l:'TMT Jenjang JF',t:'date'},
+    {k:'status_ukom',l:'Status Uji Kompetensi (Ukom)',t:'select',o:['Sudah Lulus','Belum Lulus','Tidak Wajib']}
+  ];
+  formModal('Edit Data AK JF: '+x.nama, fields, {
+    nip: x.nip, nama: x.nama, jenjang_jf: x.jenjang_jf,
+    angka_kredit_terakhir: x.ak_terakhir, tanggal_cut_off_pak: x.cut_off_str,
+    tmt_pangkat_terakhir: x.tmt_pangkat_str, tmt_jenjang_jf: x.tmt_jenjang_str,
+    status_ukom: x.status_ukom
+  }, function(o){
+    api('apiSimpanSatuanAkJf', o).then(function(r){ toast(r.pesan); tutup(); tampilMonitoringAkJf(); }).catch(galat);
+  });
+}
+
+function unduhTemplateAk(){
+  unduh('template_ak_jf.csv','nip_atau_id,jenjang_jf,tmt_pangkat_terakhir,tmt_jenjang_jf,angka_kredit_terakhir,tanggal_cut_off_pak,status_ukom\n199001012015031001,Ahli Pertama,2022-04-01,2022-04-01,53.125,2025-12-31,Belum Lulus\n');
+}
+
+function bukaModalMigrasiAk(){
+  AK_MIG_PREVIEW = null;
+  var body =
+    '<div class="tabs-bar" style="margin-bottom:12px">'+
+      '<button type="button" class="tab on" id="tab_mig_url" onclick="pilihTabMigrasiAk(\'url\')">1. Migrasi dari URL Google Sheets</button>'+
+      '<button type="button" class="tab" id="tab_mig_file" onclick="pilihTabMigrasiAk(\'file\')">2. Upload File (.xlsx / .csv)</button>'+
+    '</div>'+
+    '<div id="pane_mig_url">'+
+      '<label for="ak_sheet_url">URL Google Sheets Monitoring AK JF</label>'+
+      '<input id="ak_sheet_url" placeholder="https://docs.google.com/spreadsheets/d/...">'+
+      '<p class="m" style="margin:6px 0 10px">Membaca otomatis 5 tab unit Eselon II (Setditjen wasdig, Dit. Strajak, Dit. PSTE, Dit. Penyidikan, Dit. Pengendalian) dan mengambil kolom <b>Angka Kredit Terakhir</b>.</p>'+
+      '<button type="button" class="btn" id="btn_cek_url_ak" onclick="periksaMigrasiAkUrl()">Periksa URL Google Sheets</button>'+
+    '</div>'+
+    '<div id="pane_mig_file" style="display:none">'+
+      '<label for="ak_file_up">Pilih File (.xlsx atau .csv)</label>'+
+      '<input type="file" id="ak_file_up" accept=".xlsx,.csv">'+
+      '<p class="m" style="margin:6px 0 0">Hanya kolom JF yang diperbarui pada Data_Pegawai berdasarkan kecocokan NIP.</p>'+
+    '</div>'+
+    '<div id="ak_mig_hasil" style="margin-top:14px"></div>';
+  tampilModal('Import / Migrasi Angka Kredit JF', body, '<button type="button" class="btn abu" onclick="tutup()">Tutup</button>');
+
+  $('ak_file_up').onchange = function(){
+    var f = this.files[0]; if(!f) return;
+    $('ak_mig_hasil').innerHTML = loadingHtml('Memeriksa file AK JF...');
+    var r = new FileReader();
+    r.onload = function(){
+      var b64 = String(r.result).split(',')[1];
+      api('apiPratinjauImportAkFile', f.name, b64).then(tampilPreviewMigrasiAk).catch(function(e){
+        $('ak_mig_hasil').innerHTML = '<div class="kartu alert-er">'+esc(e.message)+'</div>';
+      });
+    };
+    r.readAsDataURL(f);
+  };
+}
+
+function pilihTabMigrasiAk(mode){
+  $('tab_mig_url').classList.toggle('on', mode === 'url');
+  $('tab_mig_file').classList.toggle('on', mode === 'file');
+  $('pane_mig_url').style.display = mode === 'url' ? 'block' : 'none';
+  $('pane_mig_file').style.display = mode === 'file' ? 'block' : 'none';
+  $('ak_mig_hasil').innerHTML = '';
+}
+
+function periksaMigrasiAkUrl(){
+  var url = $('ak_sheet_url').value;
+  var btn = $('btn_cek_url_ak'); btn.disabled = true;
+  $('ak_mig_hasil').innerHTML = loadingHtml('Membaca 5 tab unit Eselon II dari Google Sheets...');
+  api('apiPratinjauMigrasiAkUrl', url).then(function(p){
+    btn.disabled = false;
+    tampilPreviewMigrasiAk(p);
+  }).catch(function(e){
+    btn.disabled = false;
+    $('ak_mig_hasil').innerHTML = '<div class="kartu alert-er">'+esc(e.message)+'</div>';
+  });
+}
+
+function tampilPreviewMigrasiAk(p){
+  AK_MIG_PREVIEW = p;
+  var h = '<div class="grid" style="margin-bottom:10px">'+
+    kartuAngka(p.total_terbaca,'Baris JF Terbaca')+
+    kartuAngka(p.cocok.length,'Cocok di Data_Pegawai','ok')+
+    kartuAngka(p.tidak_ditemukan.length,'NIP Tidak Ditemukan',p.tidak_ditemukan.length?'wr':'')+
+  '</div>';
+  if(p.tab_ditemukan && p.tab_ditemukan.length){
+    h += '<p class="m">Tab diproses: <b>'+esc(p.tab_ditemukan.join(', '))+'</b></p>';
+  }
+  if(p.cocok.length){
+    h += '<div class="wrap scroll-y"><table><thead><tr><th>Nama &amp; NIP</th><th>Jenjang JF</th><th class="num">AK Lama</th><th class="num">AK Baru</th><th>TMT Pangkat</th><th>TMT Jenjang</th></tr></thead><tbody>'+
+      p.cocok.slice(0, 60).map(function(c){
+        return '<tr><td><b>'+esc(c.nama)+'</b><div class="mono m" style="font-size:11px">'+esc(c.nip)+'</div></td>'+
+          '<td>'+esc(c.jenjang_jf)+'</td><td class="num">'+c.ak_lama+'</td><td class="num"><b>'+c.angka_kredit_terakhir+'</b></td>'+
+          '<td class="mono">'+esc(c.tmt_pangkat_terakhir||'-')+'</td><td class="mono">'+esc(c.tmt_jenjang_jf||'-')+'</td></tr>';
+      }).join('')+'</tbody></table></div>'+
+      '<div style="margin-top:12px"><button type="button" class="btn" id="btn_simpan_mig_ak" onclick="eksekusiSimpanMigrasiAk()">Simpan Pembaruan ('+p.cocok.length+' Pegawai)</button></div>';
+  } else {
+    h += '<div class="kartu alert-wr">Tidak ada NIP yang cocok dengan Data_Pegawai. Pastikan master pegawai sudah diunggah terlebih dahulu.</div>';
+  }
+  $('ak_mig_hasil').innerHTML = h;
+}
+
+function eksekusiSimpanMigrasiAk(){
+  if(!AK_MIG_PREVIEW || !AK_MIG_PREVIEW.cocok.length) return;
+  var btn = $('btn_simpan_mig_ak'); btn.disabled = true;
+  api('apiSimpanMigrasiAkJf', AK_MIG_PREVIEW.cocok).then(function(r){
+    toast(r.pesan); tutup(); tampilMonitoringAkJf();
+  }).catch(function(e){ btn.disabled = false; galat(e); });
+}
+
+// ---------- Fitur 4: Peta Jabatan, Komparasi ABK & Bezetting + Import & CRUD ----------
+var PETA_DATA = null, PJ_IMP_FILE = null;
+function tampilPetaJabatan(){
+  $(WADAH).innerHTML = '<div class="kartu">'+loadingHtml('Memuat Peta Jabatan, ABK, dan Bezetting...')+'</div>';
+  var siap = S.portal ? Promise.resolve(S.portal) : api('apiKonteksPortal').then(function(p){ S.portal = p; return p; }).catch(function(){ return {}; });
+  Promise.all([siap, api('apiPetaJabatanDirektorat')]).then(function(res){
+    var d = res[1];
+    PETA_DATA = d;
+    var btnAdmin = (d.is_admin || isAdminPortal())
+      ? '<span class="baris-aksi"><button class="btn kecil" type="button" onclick="bukaFormPetaJabatan(null)">+ Tambah Jabatan</button><button class="btn kuning kecil" type="button" onclick="bukaModalImportPeta()">Import Excel/CSV</button><button class="btn abu kecil" type="button" onclick="unduhTemplatePetaJabatan()">Unduh Template CSV</button></span>'
+      : '';
+    $(WADAH).innerHTML =
+      '<div class="kartu"><h3><span>Peta Jabatan, Komparasi ABK &amp; Bezetting</span><span class="baris-aksi"><span class="badge ac">Standar 1.250 Jam/Thn</span>'+btnAdmin+'</span></h3>'+
+      '<div class="baris">'+
+        '<div style="flex:1.5"><label for="pj_unit">Unit Eselon II / Direktorat</label><select id="pj_unit" onchange="gambarPetaJabatan()"><option value="">Semua Unit Eselon II</option>'+
+          d.unit_list.map(function(u){ return '<option value="'+esc(u)+'">'+esc(u)+'</option>'; }).join('')+
+        '</select></div>'+
+        '<div><label for="pj_rumpun">Rumpun Jabatan</label><select id="pj_rumpun" onchange="gambarPetaJabatan()"><option value="">Semua Rumpun</option><option value="Manajerial">Manajerial</option><option value="Jabatan Fungsional">Jabatan Fungsional</option><option value="Jabatan Pelaksana">Jabatan Pelaksana</option></select></div>'+
+        '<div><label for="pj_q">Cari Nama Jabatan</label><input id="pj_q" placeholder="Ketik nama jabatan..." oninput="gambarPetaJabatan()"></div>'+
+      '</div></div>'+
+      '<div id="pj_list"></div>'+
+      '<div id="pj_pjlp"></div>';
+    gambarPetaJabatan();
+  }).catch(galat);
+}
+
+function toggleInfojab(idx){
+  var el = $('ij_'+idx);
+  if(el) el.classList.toggle('open');
+}
+
+function gambarPetaJabatan(){
+  if(!PETA_DATA) return;
+  var u = $('pj_unit').value, rmp = $('pj_rumpun').value, q = ($('pj_q').value||'').toLowerCase();
+  var admin = PETA_DATA.is_admin || isAdminPortal();
+  var filtered = [];
+  PETA_DATA.jabatan_list.forEach(function(j, origIdx){
+    if(u && j.unit_eselon_2 !== u) return;
+    if(rmp && j.rumpun_jabatan.toLowerCase() !== rmp.toLowerCase()) return;
+    if(q && (j.nama_jabatan+' '+j.tim_kerja+' '+j.kode_jabatan).toLowerCase().indexOf(q) < 0) return;
+    filtered.push({ j: j, origIdx: origIdx });
+  });
+
+  if(!filtered.length){
+    $('pj_list').innerHTML = '<div class="kartu"><p class="m" style="margin:0">Belum ada data pada <b>Master_Peta_Jabatan</b> untuk filter ini. Gunakan tombol <b>+ Tambah Jabatan</b> atau <b>Import Excel/CSV</b>.</p></div>';
+  } else {
+    $('pj_list').innerHTML = filtered.map(function(wrap, idx){
+      var j = wrap.j;
+      var chips = j.pemangku.length
+        ? j.pemangku.map(function(m){ return '<button type="button" class="chip-btn" onclick="bukaProfilPegawai('+jq(m.nip)+')">'+esc(m.nama)+' <span class="badge neu">'+esc(m.status)+'</span></button>'; }).join(' ')
+        : '<span class="m">Belum ada pemangku aktif.</span>';
+      var ikiHtml = (j.rumpun_jabatan.toLowerCase().indexOf('fungsional') >= 0 && j.iki_mandatory_jf)
+        ? '<div class="iki-box"><b>IKI Mandatory JF ('+esc(j.regulasi_jf_acuan||'PermenPANRB 1/2023')+'):</b><div style="margin-top:4px;white-space:pre-line">'+esc(j.iki_mandatory_jf)+'</div></div>'
+        : '';
+      var btnEdit = admin ? '<button type="button" class="btn kecil" onclick="bukaFormPetaJabatan('+wrap.origIdx+')">Edit</button>' : '';
+      return '<div class="jab-card">'+
+        '<div class="jab-head">'+
+          '<div><span class="badge neu">'+esc(j.rumpun_jabatan)+'</span> <span class="mono m">'+esc(j.kode_jabatan)+'</span>'+
+          '<h3 style="margin:6px 0 2px">'+esc(j.nama_jabatan)+(j.jenjang_atau_kelas?' ('+esc(j.jenjang_atau_kelas)+')':'')+'</h3>'+
+          '<div class="m">'+esc(j.unit_eselon_2)+' &bull; Tim Kerja: '+esc(j.tim_kerja)+'</div></div>'+
+          '<div class="baris-aksi"><span class="badge '+j.badge_kelas+'">'+esc(j.status_bezetting)+'</span><button type="button" class="btn abu kecil" onclick="toggleInfojab('+idx+')">Infojab &amp; IKI</button>'+btnEdit+'</div>'+
+        '</div>'+
+        '<div class="jab-metrics">'+
+          '<div class="jab-metric"><div class="n">'+j.formasi_sk_menteri+'</div><div class="l">Formasi SK Menteri</div></div>'+
+          '<div class="jab-metric"><div class="n">'+j.rekomendasi_abk_konsultan+'</div><div class="l">Rekomendasi ABK ('+j.jam_kerja_efektif_abk+' jam)</div></div>'+
+          '<div class="jab-metric"><div class="n">'+j.bezetting+'</div><div class="l">Bezetting Eksisting ASN</div></div>'+
+        '</div>'+
+        '<div><label style="margin-top:0">Pemangku Jabatan Aktif</label><div style="display:flex;flex-wrap:wrap;gap:6px">'+chips+'</div></div>'+
+        '<div class="infojab-drawer" id="ij_'+idx+'">'+
+          '<div><b>Ikhtisar Infojab:</b> '+esc(j.ikhtisar_infojab||'-')+'</div>'+
+          '<div style="margin-top:6px"><b>Kualifikasi Pendidikan:</b> '+esc(j.kualifikasi_pendidikan||'-')+'</div>'+
+          '<div style="margin-top:6px"><b>Tugas Pokok Ringkas:</b><div style="white-space:pre-line">'+esc(j.tugas_pokok_ringkas||'-')+'</div></div>'+
+          ikiHtml+
+        '</div></div>';
+    }).join('');
+  }
+
+  var pjlpFiltered = PETA_DATA.pjlp_list.filter(function(p){
+    return !u || p.unit.toLowerCase().indexOf(u.toLowerCase()) >= 0 || u.toLowerCase().indexOf(p.unit.toLowerCase()) >= 0;
+  });
+  $('pj_pjlp').innerHTML =
+    '<div class="kartu sub"><h3><span>Dukungan Jasa Penunjang Kontrak (Non-Bezetting ASN)</span><span class="badge neu">UU 20/2023 Ps. 65-66 &bull; '+pjlpFiltered.length+' Personel</span></h3>'+
+    '<p class="m" style="margin-top:0">Personel PJLP dipisahkan dari bezetting formasi jabatan ASN.</p>'+
+    (pjlpFiltered.length
+      ? '<div style="display:flex;flex-wrap:wrap;gap:6px">'+pjlpFiltered.map(function(p){
+          return '<button type="button" class="chip-btn" onclick="bukaProfilPegawai('+jq(p.nip)+')">'+esc(p.nama)+' - '+esc(p.jabatan)+' ('+esc(p.unit)+')</button>';
+        }).join('')+'</div>'
+      : '<p class="m" style="margin:0">Tidak ada personel PJLP aktif pada unit terpilih.</p>')+
+    '</div>';
+}
+
+function fieldPetaJabatan(edit){
+  return [
+    {k:'kode_jabatan',l:'Kode Jabatan',w:1,ro:edit},
+    {k:'unit_eselon_2',l:'Unit Eselon II',w:1},
+    {k:'tim_kerja',l:'Subbagian / Tim Kerja'},
+    {k:'rumpun_jabatan',l:'Rumpun Jabatan',t:'select',o:['Manajerial','Jabatan Fungsional','Jabatan Pelaksana'],w:1},
+    {k:'nama_jabatan',l:'Nama Jabatan',w:1},
+    {k:'jenjang_atau_kelas',l:'Jenjang / Kelas Jabatan'},
+    {k:'formasi_sk_menteri',l:'Formasi SK Menteri (K)',t:'number',w:1},
+    {k:'rekomendasi_abk_konsultan',l:'Rekomendasi ABK',t:'number'},
+    {k:'jam_kerja_efektif_abk',l:'Jam Kerja Efektif/Thn',t:'number'},
+    {k:'ikhtisar_infojab',l:'Ikhtisar Infojab'},
+    {k:'kualifikasi_pendidikan',l:'Kualifikasi Pendidikan'},
+    {k:'tugas_pokok_ringkas',l:'Tugas Pokok Ringkas'},
+    {k:'iki_mandatory_jf',l:'IKI Mandatory JF'},
+    {k:'regulasi_jf_acuan',l:'Regulasi JF Acuan'}
+  ];
+}
+
+function bukaFormPetaJabatan(origIdx){
+  var edit = origIdx !== null && origIdx !== undefined;
+  var nilai = edit ? Object.assign({}, PETA_DATA.jabatan_list[origIdx]) : { jam_kerja_efektif_abk: 1250, formasi_sk_menteri: 1, rekomendasi_abk_konsultan: 1 };
+  formModal(edit ? 'Edit Peta Jabatan' : 'Tambah Peta Jabatan', fieldPetaJabatan(edit), nilai, function(o){
+    api('apiSimpanPetaJabatanSatuan', o).then(function(r){ toast(r.pesan); tutup(); tampilPetaJabatan(); }).catch(galat);
+  });
+}
+
+function unduhTemplatePetaJabatan(){
+  unduh('template_peta_jabatan.csv','kode_jabatan,unit_eselon_2,tim_kerja,rumpun_jabatan,nama_jabatan,jenjang_atau_kelas,formasi_sk_menteri,rekomendasi_abk_konsultan,jam_kerja_efektif_abk,ikhtisar_infojab,kualifikasi_pendidikan,tugas_pokok_ringkas,iki_mandatory_jf,regulasi_jf_acuan\nSET-SDMA-02,Sekretariat Direktorat Jenderal,Bagian Umum,Jabatan Fungsional,Analis Sumber Daya Manusia Aparatur,Ahli Muda,3,3,1250,Melaksanakan pengelolaan sistem SDM aparatur,S-1 Administrasi/Manajemen/Hukum,Menyusun peta jabatan dan analisis beban kerja,Terlaksananya pengelolaan kepegawaian sesuai NSPK,PermenPANRB No. 37 Tahun 2020\n');
+}
+
+function bukaModalImportPeta(){
+  PJ_IMP_FILE = null;
+  var body =
+    '<p class="m" style="margin-top:0">Unggah file <b>.xlsx</b> atau <b>.csv</b> sesuai template Peta Jabatan (14 kolom).</p>'+
+    '<label for="pj_file_up">Pilih File (.xlsx atau .csv)</label>'+
+    '<input type="file" id="pj_file_up" accept=".xlsx,.csv">'+
+    '<div id="pj_imp_hasil" style="margin-top:12px"></div>';
+  tampilModal('Import Peta Jabatan & ABK', body, '<button type="button" class="btn abu" onclick="tutup()">Tutup</button>');
+
+  $('pj_file_up').onchange = function(){
+    var f = this.files[0]; if(!f) return;
+    $('pj_imp_hasil').innerHTML = loadingHtml('Memeriksa file Peta Jabatan...');
+    var r = new FileReader();
+    r.onload = function(){
+      var b64 = String(r.result).split(',')[1];
+      PJ_IMP_FILE = { nama: f.name, b64: b64 };
+      api('apiPratinjauImportPetaJabatan', f.name, b64).then(function(p){
+        var h = '<div class="grid" style="margin-bottom:10px">'+
+          kartuAngka(p.total,'Total Baris')+kartuAngka(p.valid,'Valid','ok')+
+          kartuAngka(p.baru,'Baru')+kartuAngka(p.perbarui,'Perbarui')+
+        '</div>';
+        if(p.valid){
+          h += '<div class="kartu sub">'+
+            '<label class="cek-baris"><input type="radio" name="pj_mode" value="upsert" checked> <span><b>Upsert:</b> perbarui kode jabatan yang sama dan tambahkan yang baru</span></label>'+
+            '<label class="cek-baris"><input type="radio" name="pj_mode" value="replace"> <span><b>Replace:</b> ganti seluruh isi Master_Peta_Jabatan dengan file ini</span></label>'+
+            '<div style="margin-top:10px"><button type="button" class="btn" id="btn_simpan_pj" onclick="eksekusiImportPeta()">Simpan '+p.valid+' Jabatan</button></div></div>';
+        } else {
+          h += '<div class="kartu alert-er">Tidak ada baris valid untuk disimpan.</div>';
+        }
+        $('pj_imp_hasil').innerHTML = h;
+      }).catch(function(e){ $('pj_imp_hasil').innerHTML = '<div class="kartu alert-er">'+esc(e.message)+'</div>'; });
+    };
+    r.readAsDataURL(f);
+  };
+}
+
+function eksekusiImportPeta(){
+  if(!PJ_IMP_FILE) return;
+  var mode = document.querySelector('input[name="pj_mode"]:checked').value;
+  var btn = $('btn_simpan_pj'); btn.disabled = true;
+  api('apiSimpanImportPetaJabatan', PJ_IMP_FILE.nama, PJ_IMP_FILE.b64, mode).then(function(r){
+    toast(r.pesan); tutup(); tampilPetaJabatan();
+  }).catch(function(e){ btn.disabled = false; galat(e); });
+}
+
+// ---------- Fitur 5: Tim Kerja SK & Anggota + Import 1 Tabel Datar & CRUD ----------
+var TIM_DATA = null, TK_IMP_FILE = null;
+function tampilTimKerja(){
+  $(WADAH).innerHTML = '<div class="kartu">'+loadingHtml('Memuat daftar Tim Kerja & Anggota SK...')+'</div>';
+  var siap = S.portal ? Promise.resolve(S.portal) : api('apiKonteksPortal').then(function(p){ S.portal = p; return p; }).catch(function(){ return {}; });
+  Promise.all([siap, api('apiTimKerjaSatker')]).then(function(res){
+    var d = res[1];
+    TIM_DATA = d;
+    var btnAdmin = (d.is_admin || isAdminPortal())
+      ? '<span class="baris-aksi"><button class="btn kecil" type="button" onclick="bukaFormTimKerja(null)">+ Tambah SK Tim</button><button class="btn kuning kecil" type="button" onclick="bukaModalImportTim()">Import Excel/CSV</button><button class="btn abu kecil" type="button" onclick="unduhTemplateTimKerja()">Unduh Template CSV</button></span>'
+      : '';
+    $(WADAH).innerHTML =
+      '<div class="kartu"><h3><span>Tim Kerja Satker &amp; Agile Squad Berdasarkan SK</span>'+btnAdmin+'</h3>'+
+      '<div class="baris">'+
+        '<div><label for="tk_satker">Satuan Kerja</label><select id="tk_satker" onchange="gambarTimKerja()"><option value="">Semua Satuan Kerja</option>'+
+          d.satker.map(function(s){ return '<option value="'+esc(s.kode)+'">'+esc(s.nama)+'</option>'; }).join('')+
+        '</select></div>'+
+        '<div><label for="tk_jenis">Jenis Tim</label><select id="tk_jenis" onchange="gambarTimKerja()"><option value="">Semua Jenis Tim</option><option value="Tim Kerja Satker">Tim Kerja Satker</option><option value="Tim Lintas Unit / Agile Squad">Tim Lintas Unit / Agile Squad</option></select></div>'+
+        '<div><label for="tk_q">Cari Nama Tim / Anggota / No. SK</label><input id="tk_q" placeholder="Ketik kata kunci..." oninput="gambarTimKerja()"></div>'+
+      '</div></div><div id="tk_list"></div>';
+    gambarTimKerja();
+  }).catch(galat);
+}
+
+function gambarTimKerja(){
+  if(!TIM_DATA) return;
+  var sk = $('tk_satker').value, jn = $('tk_jenis').value, q = ($('tk_q').value||'').toLowerCase();
+  var admin = TIM_DATA.is_admin || isAdminPortal();
+  var filtered = [];
+  TIM_DATA.tim_list.forEach(function(t, origIdx){
+    if(sk && t.kode_satker !== sk) return;
+    if(jn && t.jenis_tim.toLowerCase() !== jn.toLowerCase()) return;
+    if(q){
+      var gab = t.nama_tim_kerja+' '+t.nomor_sk_tim+' '+t.anggota.map(function(a){ return a.nama+' '+a.nip; }).join(' ');
+      if(gab.toLowerCase().indexOf(q) < 0) return;
+    }
+    filtered.push({ t: t, origIdx: origIdx });
+  });
+
+  if(!filtered.length){
+    $('tk_list').innerHTML = '<div class="kartu"><p class="m" style="margin:0">Belum ada data SK Tim Kerja pada <b>Master_Tim_Kerja</b> &amp; <b>Anggota_Tim_Kerja</b>.</p></div>';
+    return;
+  }
+
+  $('tk_list').innerHTML = filtered.map(function(wrap){
+    var t = wrap.t;
+    var btnPdf = t.link_pdf_sk_tim ? '<a class="btn kuning kecil" href="'+esc(t.link_pdf_sk_tim)+'" target="_blank" rel="noopener" style="text-decoration:none">Lihat PDF SK Tim</a>' : '';
+    var btnAdminTim = admin
+      ? '<button type="button" class="btn abu kecil" onclick="bukaFormTimKerja('+wrap.origIdx+')">Edit SK Tim</button><button type="button" class="btn kecil" onclick="bukaKelolaAnggotaTim('+wrap.origIdx+')">Kelola Anggota</button>'
+      : '';
+    var anggotaHtml = t.anggota.length
+      ? '<div class="wrap"><table><thead><tr><th>Nama Pegawai</th><th>Jabatan &amp; Pangkat</th><th>Peran dalam Tim</th><th>Uraian Pekerjaan Sesuai SK</th><th>Target Output SK</th><th class="num">Beban</th></tr></thead><tbody>'+
+        t.anggota.map(function(a){
+          return '<tr>'+
+            '<td><button type="button" class="peg-link" onclick="bukaProfilPegawai('+jq(a.nip)+')">'+esc(a.nama)+'</button><div class="mono m" style="font-size:11.5px">'+esc(a.nip)+'</div></td>'+
+            '<td>'+esc(a.jabatan)+'<div class="m" style="font-size:11.5px">'+esc(a.pangkat_gol)+' &bull; '+esc(a.status_pegawai)+'</div></td>'+
+            '<td><span class="badge ac">'+esc(a.peran)+'</span></td>'+
+            '<td style="white-space:pre-line">'+esc(a.uraian)+'</td>'+
+            '<td>'+esc(a.target_output)+'</td>'+
+            '<td class="num"><b>'+a.porsi_beban+'%</b></td>'+
+          '</tr>';
+        }).join('')+'</tbody></table></div>'
+      : '<p class="m">Belum ada anggota terdaftar pada tim ini.</p>';
+
+    return '<div class="kartu">'+
+      '<h3><span>'+esc(t.nama_tim_kerja)+'</span><span class="baris-aksi"><span class="badge neu">'+esc(t.jenis_tim)+'</span>'+btnPdf+btnAdminTim+'</span></h3>'+
+      '<div class="summary-strip" style="margin-top:0;margin-bottom:10px">'+
+        '<span>Satker: <b>'+esc(t.nama_satker)+'</b></span> &bull; '+
+        '<span>Nomor SK: <b>'+esc(t.nomor_sk_tim||'-')+'</b> ('+esc(t.tanggal_sk_tim||'-')+')</span> &bull; '+
+        '<span>Masa Berlaku: <b>'+esc(t.masa_berlaku_sk||'-')+'</b></span>'+
+      '</div>'+
+      '<p style="margin:0 0 10px"><b>Ruang Lingkup Mandat:</b> '+esc(t.ruang_lingkup_tim||'-')+'</p>'+
+      anggotaHtml+
+    '</div>';
+  }).join('');
+}
+
+function bukaFormTimKerja(origIdx){
+  var edit = origIdx !== null && origIdx !== undefined;
+  var opsiSk = (TIM_DATA.satker || []).map(function(s){ return [s.kode, s.nama]; });
+  var fields = [
+    {k:'id_tim',l:'ID Tim (kosongkan = otomatis)',ro:edit},
+    {k:'kode_satker',l:'Satuan Kerja',t:'select',o:opsiSk,w:1},
+    {k:'nama_tim_kerja',l:'Nama Tim Kerja',w:1},
+    {k:'jenis_tim',l:'Jenis Tim',t:'select',o:['Tim Kerja Satker','Tim Lintas Unit / Agile Squad'],w:1},
+    {k:'nomor_sk_tim',l:'Nomor SK Tim'},
+    {k:'tanggal_sk_tim',l:'Tanggal SK Tim',t:'date'},
+    {k:'masa_berlaku_sk',l:'Masa Berlaku SK'},
+    {k:'ruang_lingkup_tim',l:'Ruang Lingkup Mandat'},
+    {k:'link_pdf_sk_tim',l:'Link PDF SK Tim (Google Drive)'},
+    {k:'aktif',l:'SK Tim Aktif',t:'check'}
+  ];
+  var nilai = edit ? Object.assign({}, TIM_DATA.tim_list[origIdx]) : { jenis_tim: 'Tim Kerja Satker', aktif: true };
+  formModal(edit ? 'Edit SK Tim Kerja' : 'Tambah SK Tim Kerja', fields, nilai, function(o){
+    api('apiSimpanTimKerjaSatuan', o).then(function(r){ toast(r.pesan); tutup(); tampilTimKerja(); }).catch(galat);
+  });
+}
+
+function bukaKelolaAnggotaTim(origIdx){
+  var t = TIM_DATA.tim_list[origIdx];
+  var opsiPeg = '<option value="">-- Pilih Pegawai Aktif --</option>' +
+    (TIM_DATA.pegawai_aktif || []).map(function(p){
+      return '<option value="'+esc(p.nip)+'">'+esc(p.nama)+' ('+esc(p.nip)+') - '+esc(p.jabatan)+'</option>';
+    }).join('');
+
+  var tabelAnggota = t.anggota.length
+    ? '<div class="wrap scroll-y"><table><thead><tr><th>Pegawai</th><th>Peran</th><th>Target Output</th><th class="num">Beban</th><th>Aksi</th></tr></thead><tbody>'+
+      t.anggota.map(function(a){
+        return '<tr><td><b>'+esc(a.nama)+'</b><div class="mono m" style="font-size:11px">'+esc(a.nip)+'</div></td>'+
+          '<td>'+esc(a.peran)+'</td><td>'+esc(a.target_output)+'</td><td class="num">'+a.porsi_beban+'%</td>'+
+          '<td><button type="button" class="btn kecil bahaya" onclick="hapusAnggotaTimUi('+jq(a.id_penugasan)+','+origIdx+')">Hapus</button></td></tr>';
+      }).join('')+'</tbody></table></div>'
+    : '<p class="m">Belum ada anggota pada SK Tim ini.</p>';
+
+  var body =
+    '<div class="kartu sub" style="margin-top:0"><b>Tambah Anggota ke: '+esc(t.nama_tim_kerja)+'</b>'+
+      '<div class="form-grid" style="margin-top:6px">'+
+        '<div><label for="ag_nip">Pegawai</label><select id="ag_nip">'+opsiPeg+'</select></div>'+
+        '<div><label for="ag_peran">Peran dalam Tim</label><input id="ag_peran" value="Anggota Pelaksana"></div>'+
+        '<div><label for="ag_uraian">Uraian Pekerjaan Sesuai SK</label><input id="ag_uraian" placeholder="Tugas pokok dalam tim..."></div>'+
+        '<div><label for="ag_output">Target Output SK</label><input id="ag_output" placeholder="Dokumen / laporan / sistem..."></div>'+
+        '<div><label for="ag_beban">Alokasi Beban (%)</label><input id="ag_beban" type="number" min="0" max="100" value="25"></div>'+
+      '</div>'+
+      '<div style="margin-top:10px"><button type="button" class="btn" id="btn_add_ag" onclick="tambahAnggotaTimUi('+jq(t.id_tim)+','+origIdx+')">+ Tambah Anggota</button></div>'+
+    '</div>'+
+    '<h3 style="margin-top:14px">Daftar Anggota Saat Ini ('+t.anggota.length+')</h3>'+tabelAnggota;
+
+  tampilModal('Kelola Anggota SK Tim', body, '<button type="button" class="btn abu" onclick="tutup()">Tutup</button>');
+}
+
+function tambahAnggotaTimUi(idTim, origIdx){
+  var payload = {
+    id_tim: idTim,
+    nip_atau_id: $('ag_nip').value,
+    peran_dalam_tim: $('ag_peran').value,
+    uraian_pekerjaan_sk: $('ag_uraian').value,
+    target_output_sk: $('ag_output').value,
+    porsi_beban_persen: +$('ag_beban').value || 0
+  };
+  var btn = $('btn_add_ag'); btn.disabled = true;
+  api('apiSimpanAnggotaTim', payload).then(function(r){
+    toast(r.pesan);
+    return api('apiTimKerjaSatker');
+  }).then(function(d){
+    TIM_DATA = d;
+    gambarTimKerja();
+    bukaKelolaAnggotaTim(origIdx);
+  }).catch(function(e){ btn.disabled = false; galat(e); });
+}
+
+function hapusAnggotaTimUi(idPenugasan, origIdx){
+  if(!confirm('Hapus anggota ini dari SK Tim?')) return;
+  api('apiHapusAnggotaTim', idPenugasan).then(function(r){
+    toast(r.pesan);
+    return api('apiTimKerjaSatker');
+  }).then(function(d){
+    TIM_DATA = d;
+    gambarTimKerja();
+    bukaKelolaAnggotaTim(origIdx);
+  }).catch(galat);
+}
+
+function unduhTemplateTimKerja(){
+  unduh('template_tim_kerja_sk.csv','id_tim,kode_satker,nama_tim_kerja,jenis_tim,nomor_sk_tim,tanggal_sk_tim,masa_berlaku_sk,ruang_lingkup_tim,link_pdf_sk_tim,nip_atau_id,peran_dalam_tim,uraian_pekerjaan_sk,target_output_sk,porsi_beban_persen\nTIM-SDMO-01,694731,Tim Kerja Pengelolaan SDM dan Organisasi,Tim Kerja Satker,KP.01.02/12/DJPRD/2026,2026-01-05,Januari - Desember 2026,Pengelolaan kepegawaian dan kelembagaan Ditjen Wasdig,,199001012015031001,Ketua Tim,Mengoordinasikan layanan karier dan ABK,Laporan triwulanan SDMO,50\n');
+}
+
+function bukaModalImportTim(){
+  TK_IMP_FILE = null;
+  var body =
+    '<p class="m" style="margin-top:0">Unggah file <b>.xlsx</b> atau <b>.csv</b> format <b>1 tabel datar</b> (1 baris = atribut SK Tim + 1 anggota).</p>'+
+    '<label for="tk_file_up">Pilih File (.xlsx atau .csv)</label>'+
+    '<input type="file" id="tk_file_up" accept=".xlsx,.csv">'+
+    '<div id="tk_imp_hasil" style="margin-top:12px"></div>';
+  tampilModal('Import SK Tim Kerja & Anggota', body, '<button type="button" class="btn abu" onclick="tutup()">Tutup</button>');
+
+  $('tk_file_up').onchange = function(){
+    var f = this.files[0]; if(!f) return;
+    $('tk_imp_hasil').innerHTML = loadingHtml('Memeriksa file Tim Kerja SK...');
+    var r = new FileReader();
+    r.onload = function(){
+      var b64 = String(r.result).split(',')[1];
+      TK_IMP_FILE = { nama: f.name, b64: b64 };
+      api('apiPratinjauImportTimKerja', f.name, b64).then(function(p){
+        var h = '<div class="grid" style="margin-bottom:10px">'+
+          kartuAngka(p.jumlah_tim,'SK Tim Unik')+
+          kartuAngka(p.jumlah_anggota_valid,'Anggota Valid','ok')+
+          kartuAngka(p.error.length,'Baris Error',p.error.length?'er':'')+
+        '</div>';
+        if(p.error.length){
+          h += '<div class="wrap scroll-y" style="margin-bottom:10px"><table><thead><tr><th>Baris</th><th>Masalah</th></tr></thead><tbody>'+
+            p.error.slice(0, 30).map(function(e){ return '<tr><td class="mono">'+e.baris+'</td><td>'+esc(e.pesan)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+        }
+        if(p.jumlah_anggota_valid){
+          h += '<div class="kartu sub">'+
+            '<label class="cek-baris"><input type="radio" name="tk_mode" value="upsert" checked> <span><b>Upsert:</b> perbarui SK Tim yang sama dan tambahkan SK Tim baru</span></label>'+
+            '<label class="cek-baris"><input type="radio" name="tk_mode" value="replace"> <span><b>Replace:</b> ganti seluruh data SK Tim &amp; Anggota dengan file ini</span></label>'+
+            '<div style="margin-top:10px"><button type="button" class="btn" id="btn_simpan_tk" onclick="eksekusiImportTim()">Simpan '+p.jumlah_tim+' Tim &amp; '+p.jumlah_anggota_valid+' Anggota</button></div></div>';
+        }
+        $('tk_imp_hasil').innerHTML = h;
+      }).catch(function(e){ $('tk_imp_hasil').innerHTML = '<div class="kartu alert-er">'+esc(e.message)+'</div>'; });
+    };
+    r.readAsDataURL(f);
+  };
+}
+
+function eksekusiImportTim(){
+  if(!TK_IMP_FILE) return;
+  var mode = document.querySelector('input[name="tk_mode"]:checked').value;
+  var btn = $('btn_simpan_tk'); btn.disabled = true;
+  api('apiSimpanImportTimKerja', TK_IMP_FILE.nama, TK_IMP_FILE.b64, mode).then(function(r){
+    toast(r.pesan); tutup(); tampilTimKerja();
+  }).catch(function(e){ btn.disabled = false; galat(e); });
+}
+
+// ---------- Fitur 6: Knowledge Base (KB) Prosedur SDM untuk TU Satker ----------
+var KB_DATA = [], KB_SEL = 0;
+function tampilKbSop(target){
+  var box = target || $('isi');
+  box.innerHTML = '<div class="kartu">'+loadingHtml('Memuat Knowledge Base Prosedur SDM...')+'</div>';
+  api('apiKbProsedurSdm').then(function(rows){
+    KB_DATA = rows; KB_SEL = 0;
+    var klasterList = ['Semua Klaster','Siklus Karier & Kepangkatan','Bangkom & Kinerja','Cuti, Disiplin & Perlindungan','Pemberhentian, SKPP & PJLP'];
+    var subjekList = ['Semua Subjek','PNS','PPPK','PPPK Paruh Waktu','PJLP'];
+    box.innerHTML =
+      '<div class="kartu"><h3><span>Portal Layanan Mandiri &amp; SOP Kepegawaian TU Satker</span><span class="badge ac">Regulasi Aktif 2026</span></h3>'+
+      '<div class="baris">'+
+        '<div style="flex:2"><label for="kb_q">Cari Prosedur / Dasar Hukum / Syarat</label><input id="kb_q" placeholder="Ketik kata kunci (mis. Kenaikan Pangkat, SKPP, 20 JP, PJLP)..." oninput="gambarKbSop()"></div>'+
+        '<div><label for="kb_klaster">Klaster Layanan</label><select id="kb_klaster" onchange="gambarKbSop()">'+klasterList.map(function(k,i){ return '<option value="'+(i===0?'':esc(k))+'">'+esc(k)+'</option>'; }).join('')+'</select></div>'+
+        '<div><label for="kb_subjek">Subjek Berlaku</label><select id="kb_subjek" onchange="gambarKbSop()">'+subjekList.map(function(s,i){ return '<option value="'+(i===0?'':esc(s))+'">'+esc(s)+'</option>'; }).join('')+'</select></div>'+
+      '</div></div>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start">'+
+        '<div id="kb_list"></div>'+
+        '<div id="kb_detail"></div>'+
+      '</div>';
+    gambarKbSop();
+  }).catch(galat);
+}
+
+function alurHtml(alur){
+  var bag = String(alur||'').split(/\[Tim SDMO Setditjen\]/i);
+  var tu = bag[0].replace(/\[Subbagian TU Direktorat\]/i,'').trim(), sd = bag.length>1 ? bag[1].trim() : '';
+  if(!sd) return '<div class="profil-blok" style="margin-bottom:8px;white-space:pre-line">'+esc(alur)+'</div>';
+  return '<div class="jf-grid-2" style="margin-bottom:8px">'+
+    '<div class="jf-split-box jf-split-tu"><b>Subbagian TU Direktorat</b><div style="font-size:13px;margin-top:5px;white-space:pre-line">'+esc(tu||'-')+'</div></div>'+
+    '<div class="jf-split-box jf-split-sdmo"><b>Verifikasi Tim SDMO Setditjen</b><div style="font-size:13px;margin-top:5px;white-space:pre-line">'+esc(sd)+'</div></div></div>';
+}
+
+function pilihKbSop(idx){
+  KB_SEL = idx;
+  gambarKbSop();
+}
+
+function gambarKbSop(){
+  var q = ($('kb_q').value||'').toLowerCase(), kl = $('kb_klaster').value, sb = $('kb_subjek').value;
+  var filtered = [];
+  KB_DATA.forEach(function(item, origIdx){
+    if(kl && item.klaster_layanan !== kl) return;
+    if(sb && item.subjek_berlaku.toLowerCase().indexOf(sb.toLowerCase()) < 0) return;
+    if(q && (item.kode_sop+' '+item.judul_prosedur+' '+item.dasar_hukum_aktif+' '+item.ringkasan_syarat_wajib).toLowerCase().indexOf(q) < 0) return;
+    filtered.push({ item: item, idx: origIdx });
+  });
+
+  if(!filtered.length){
+    $('kb_list').innerHTML = '<div class="kartu"><p class="m" style="margin:0">Tidak ada prosedur SOP yang cocok dengan filter pencarian.</p></div>';
+    $('kb_detail').innerHTML = '';
+    return;
+  }
+
+  if(!filtered.some(function(x){ return x.idx === KB_SEL; })) KB_SEL = filtered[0].idx;
+
+  $('kb_list').innerHTML = filtered.map(function(x){
+    var it = x.item, aktif = (x.idx === KB_SEL);
+    return '<div class="sop-item '+(aktif?'on':'')+'" role="button" tabindex="0" onclick="pilihKbSop('+x.idx+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();pilihKbSop('+x.idx+');}">'+
+      '<div><span class="mono badge neu">'+esc(it.kode_sop)+'</span> <span class="badge ac">'+esc(it.klaster_layanan)+'</span>'+
+      '<div style="font-weight:700;margin-top:6px">'+esc(it.judul_prosedur)+'</div>'+
+      '<div class="m" style="font-size:12px;margin-top:2px">Subjek: '+esc(it.subjek_berlaku)+' &bull; SLA: '+esc(it.estimasi_sla)+'</div></div>'+
+      '<span class="btn kecil abu">Detail</span>'+
+    '</div>';
+  }).join('');
+
+  var sel = KB_DATA[KB_SEL];
+  var btnNota = sel.link_templat_nota_dinas
+    ? '<a class="btn kuning" href="'+esc(sel.link_templat_nota_dinas)+'" target="_blank" rel="noopener" style="text-decoration:none">Unduh Templat Nota Dinas</a>'
+    : '<span class="badge neu">Templat Nota Dinas belum ditautkan di KB_Prosedur_SDM</span>';
+
+  $('kb_detail').innerHTML = '<div class="kartu" style="position:sticky;top:86px">'+
+    '<h3><span>'+esc(sel.judul_prosedur)+'</span><span class="mono badge ac">'+esc(sel.kode_sop)+'</span></h3>'+
+    '<div class="summary-strip" style="margin-top:0"><span>Subjek: <b>'+esc(sel.subjek_berlaku)+'</b></span> &bull; <span>SLA: <b>'+esc(sel.estimasi_sla)+'</b></span> &bull; <span>PIC: <b>'+esc(sel.pic_sdmo_unit)+'</b></span></div>'+
+    '<label>Dasar Hukum Aktif</label><div class="profil-blok" style="margin-bottom:8px">'+esc(sel.dasar_hukum_aktif)+'</div>'+
+    '<label>Syarat Wajib</label><div class="profil-blok" style="margin-bottom:8px;white-space:pre-line">'+esc(sel.ringkasan_syarat_wajib)+'</div>'+
+    '<label>Alur Tahapan Kerja</label>'+alurHtml(sel.alur_tahapan_tu)+
+    '<label>Ceklis Berkas PDF</label><div class="profil-blok" style="margin-bottom:12px">'+esc(sel.ceklis_berkas_pdf)+'</div>'+
+    '<div>'+btnNota+'</div>'+
+  '</div>';
+}
+
+// ---------- Diagnostik ----------
+function diagnostikLayar(){
+  tampilModal('Diagnostik Sistem', loadingHtml('Memeriksa konfigurasi dan seluruh modul...'), '');
+  api('apiDiagnostik').then(function(r){
+    var body='<p style="margin-top:0">Versi kode di server: <span class="badge ac">'+esc(r.versi)+'</span></p>'+
+      (r.masalah.length?'<div class="kartu alert-er"><b>Masalah ('+r.masalah.length+'):</b><ul style="margin:6px 0 0;padding-left:18px">'+r.masalah.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'<div class="kartu alert-ok"><b>Semua file kode lengkap dan struktur sheet sesuai.</b></div>')+
+      (r.info.length?'<div class="kartu alert-wr"><b>Catatan pengaturan:</b><ul style="margin:6px 0 0;padding-left:18px">'+r.info.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'');
+    tampilModal('Diagnostik Sistem', body, '<button class="btn abu" onclick="tutup()">Tutup</button>');
+  }).catch(function(e){
+    tampilModal('Diagnostik Sistem', '<div class="kartu alert-er">'+esc(e.message)+'</div>', '<button class="btn abu" onclick="tutup()">Tutup</button>');
+  });
+}
+
+
+// ---------- Grup menu: satu tugas, satu tempat ----------
+var WADAH='isi', GRUP_AKTIF='';
+var GRUP={
+  org:{tab:[['peta','Peta Jabatan & ABK'],['tim','Tim Kerja & SK'],['matriks','Matriks JF & IKI'],['formasi','Simulasi Formasi']]},
+  ak:{tab:[['monitor','Monitoring AK 5 Tahun'],['simulasi','Simulasi & Proyeksi AK']]},
+  pedoman:{tab:[['sop','Panduan SOP & UKOM'],['regulasi','Peta Regulasi']]}
+};
+var ALIAS={peta_jabatan:['org','peta'],tim_kerja:['org','tim'],ak_jf:['ak','monitor'],kb_sop:['pedoman','sop'],kb_simulasi_jf:['pedoman','sop']};
+var GRUP_STATE={tab:{}};
+var MUAT_TAB={
+  peta:function(){tampilPetaJabatan();}, tim:function(){tampilTimKerja();},
+  matriks:function(){muatSubTabMatriks();}, formasi:function(){muatSubTabFormasi();},
+  monitor:function(){tampilMonitoringAkJf();}, simulasi:function(){muatSubTabAk();},
+  sop:function(){tampilKbSop($('jfPanel'));}, regulasi:function(){muatSubTabRegulasi();}
+};
+function pastikanCtxJf(){
+  if(JF_STATE.ctx) return Promise.resolve();
+  return api('apiKonteksModulJf').then(function(c){ JF_STATE.ctx=c; }).catch(function(e){
+    JF_STATE.ctx={is_admin:false,kode_satker:'',nama_pengguna:'Sesi',nama_satker:''}; galat(e); });
+}
+function tampilGrup(g,tab){
+  VIEW++; GRUP_AKTIF=g; WADAH='isi';
+  var G=GRUP[g]; tab=tab||GRUP_STATE.tab[g]||G.tab[0][0]; GRUP_STATE.tab[g]=tab;
+  $('isi').innerHTML='<div class="kartu"><div class="tabs-bar" role="tablist">'+G.tab.map(function(t){
+    return '<button type="button" role="tab" aria-selected="'+(t[0]===tab)+'" class="tab '+(t[0]===tab?'on':'')+'" onclick="tampilGrup(\''+g+'\',\''+t[0]+'\')">'+esc(t[1])+'</button>'; }).join('')+
+    '</div><div id="grupAksi" class="baris-aksi" style="margin-top:10px"></div></div><div id="jfPanel" role="tabpanel">'+loadingHtml('Memuat...')+'</div>';
+  pastikanCtxJf().then(function(){
+    var c=JF_STATE.ctx, a='<span class="badge '+(c.is_admin?'ok':(c.kode_satker?'ac':'wr'))+'">'+(c.is_admin?'Admin SDMO Pusat':(c.kode_satker?'TU '+esc(c.nama_satker):'Referensi Umum'))+'</span>';
+    if(c.is_admin&&g==='pedoman') a+='<button type="button" class="btn abu kecil" onclick="jalankanSeedJfWeb()">Generate Otomatis 5 Tab JF</button><button type="button" class="btn kuning kecil" onclick="bukaModalAdminRef()">+ Perbarui Referensi Aturan</button>';
+    $('grupAksi').innerHTML=a;
+    WADAH='jfPanel'; MUAT_TAB[tab]();
+  });
+}
+function bukaSubTabJf(){ if(GRUP_AKTIF) tampilGrup(GRUP_AKTIF); }
+
+var JF_STATE = {
+  ctx: null,
+  tab: 'sop',
+  kb: null,
+  matriks: null,
+  formasi: null,
+  koef: null,
+  pegawaiJf: null,
+  barisBeban: [{ butir: 'Dokumen / Output Utama Tahunan', volume: 24, waktu: 10 }]
+};
+
+// --- SUB-FITUR 1: DIREKTORI SOP KARIER & UKOM ---
+function salinTeksJf(teks) {
+  if (navigator.clipboard && teks) {
+    navigator.clipboard.writeText(teks);
+    toast('Teks templat disalin: ' + teks);
+  }
+}
+
+// --- SUB-FITUR 2: MATRIKS KESESUAIAN JF & IKI MANDATORY ---
+function muatSubTabMatriks() {
+  var c = JF_STATE.ctx;
+  var satkerOpts = c.is_admin
+    ? '<option value="">Semua Satuan Kerja (5 Unit Eselon II)</option>' + c.satker_list.map(function (s) { return '<option value="' + esc(s.kode_satker) + '">' + esc(s.kode_unit_surat + ' - ' + s.nama_satker) + '</option>'; }).join('')
+    : c.satker_list.map(function (s) { return '<option value="' + esc(s.kode_satker) + '">' + esc(s.kode_unit_surat + ' - ' + s.nama_satker) + '</option>'; }).join('');
+
+  $('jfPanel').innerHTML =
+    '<div class="kartu">' +
+      '<div class="jf-filter-bar">' +
+        '<div class="jf-field"><label for="mtrSatker">Unit Eselon II</label><select id="mtrSatker" ' + (c.is_admin ? '' : 'disabled') + ' onchange="ambilDataMatriks()">' + satkerOpts + '</select></div>' +
+        '<div class="jf-field"><label for="mtrSotk">Keterhubungan SOTK (PM 1/2025)</label><select id="mtrSotk" onchange="renderTabelMatriks()"><option value="">Semua Tingkat</option><option value="Sangat Terhubung">Sangat Terhubung</option><option value="Terhubung">Terhubung</option><option value="Cukup Terhubung">Cukup Terhubung</option></select></div>' +
+        '<div class="jf-field"><label for="mtrPeran">Kelompok Peran Unit</label><select id="mtrPeran" onchange="renderTabelMatriks()"><option value="">Semua Peran</option><option value="Core Mandate">Core Mandate</option><option value="Enabler Ekosistem">Enabler Ekosistem</option><option value="Corporate Support">Corporate Support</option></select></div>' +
+        '<div class="jf-field"><label for="mtrCari">Cari Jabatan / IKI</label><input id="mtrCari" type="search" placeholder="Nama JF / Pelaksana..." oninput="renderTabelMatriks()"></div>' +
+      '</div>' +
+      '<div id="mtrHasilArea">' + loadingHtml('Menghitung bezetting aktual dari Data_Pegawai...') + '</div>' +
+    '</div>';
+  ambilDataMatriks();
+}
+
+function ambilDataMatriks() {
+  var satker = ($('mtrSatker') && $('mtrSatker').value) || '';
+  api('apiMatriksJabatanSatker', satker).then(function (res) {
+    JF_STATE.matriks = res;
+    renderTabelMatriks();
+  }).catch(function (e) { $('mtrHasilArea').innerHTML = esc(e.message || e); });
+}
+
+function renderTabelMatriks() {
+  var m = JF_STATE.matriks;
+  if (!m) return;
+  if (m.terkunci) {
+    $('mtrHasilArea').innerHTML = '<div class="badge wr">Akun Anda belum terhubung ke satuan kerja pada Data_Pegawai. Hubungi Admin SDMO Setditjen.</div>';
+    return;
+  }
+  var fSotk = ($('mtrSotk') && $('mtrSotk').value) || '';
+  var fPeran = ($('mtrPeran') && $('mtrPeran').value) || '';
+  var q = String(($('mtrCari') && $('mtrCari').value) || '').toLowerCase();
+
+  var rows = (m.items || []).filter(function (x) {
+    if (fSotk && x.tingkat_keterhubungan_sotk !== fSotk) return false;
+    if (fPeran && x.kelompok_peran_unit !== fPeran) return false;
+    if (q && (x.nama_jabatan + ' ' + x.iki_mandatory_jf + ' ' + x.unit_eselon_2).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+
+  var totFormasi = 0, totBez = 0;
+  rows.forEach(function (r) { totFormasi += r.formasi_sk_menteri; totBez += r.bezetting; });
+
+  var trHtml = rows.map(function (r) {
+    var badgeSelisih = r.selisih > 0
+      ? '<span class="badge wr">Lowong +' + r.selisih + '</span>'
+      : (r.selisih < 0 ? '<span class="badge er">Lebih ' + r.selisih + '</span>' : '<span class="badge ok">Terpenuhi (0)</span>');
+    var pemangkuHtml = r.daftar_pemangku.length
+      ? r.daftar_pemangku.map(function (p) { return esc(p.nama) + ' (' + esc(p.jenjang) + ')'; }).join(', ')
+      : '<em>Belum ada pemangku aktif</em>';
+
+    return '<tr>' +
+      '<td><strong>' + esc(r.unit_eselon_2) + '</strong><br><span style="font-size:11px;">' + esc(r.tim_kerja) + '</span></td>' +
+      '<td><strong>' + esc(r.nama_jabatan) + '</strong><br><span class="badge neu">' + esc(r.rumpun_jabatan) + '</span> <span style="font-size:11px;">' + esc(r.jenjang_atau_kelas) + '</span></td>' +
+      '<td style="text-align:center;">' + r.formasi_sk_menteri + '</td>' +
+      '<td style="text-align:center;"><strong>' + r.bezetting + '</strong></td>' +
+      '<td style="text-align:center;">' + badgeSelisih + '</td>' +
+      '<td><span class="jf-badge-blue">' + esc(r.kelompok_peran_unit) + '</span><br><span style="font-size:11px;">' + esc(r.tingkat_keterhubungan_sotk) + '</span></td>' +
+      '<td><details><summary style="cursor:pointer;font-weight:700;">IKI & Panduan TU</summary>' +
+        '<div style="font-size:12px;margin-top:6px;max-width:340px;">' +
+          '<p><strong>IKI Mandatory:</strong> ' + esc(r.iki_mandatory_jf) + '</p>' +
+          '<p><strong>Panduan Pemisahan TU:</strong> ' + esc(r.catatan_kesesuaian_tu) + '</p>' +
+          '<p><strong>Pemangku Aktif Unit:</strong> ' + pemangkuHtml + '</p>' +
+        '</div></details></td>' +
+    '</tr>';
+  }).join('');
+
+  var pjlpInfo = (m.pjlp_ringkas && m.pjlp_ringkas.length)
+    ? '<div class="kartu" style="margin-top:12px;background:var(--muted-bg);"><strong>Catatan Kepatuhan UU 20/2023 (Dukungan Jasa Penunjang Kontrak / PJLP Non-Bezetting ASN):</strong><div style="font-size:12px;margin-top:4px;">' +
+      m.pjlp_ringkas.map(function (p) { return 'Satker ' + esc(p.kode_satker) + ' - ' + esc(p.layanan) + ': ' + p.jumlah + ' personel'; }).join(' &bull; ') + '</div></div>'
+    : '';
+
+  $('mtrHasilArea').innerHTML =
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">' +
+      '<div class="stat-box"><div>Formasi SK Menteri</div><strong>' + totFormasi + '</strong></div>' +
+      '<div class="stat-box"><div>Bezetting ASN Aktif</div><strong>' + totBez + '</strong></div>' +
+      '<div class="stat-box"><div>Selisih Kebutuhan</div><strong>' + (totFormasi - totBez) + '</strong></div>' +
+    '</div>' +
+    '<div class="wrap"><table><thead><tr><th>Unit Eselon II</th><th>Nomenklatur & Jenjang</th><th>Formasi SK</th><th>Bezetting</th><th>Status</th><th>Peran & SOTK</th><th>Detail Audit TU</th></tr></thead><tbody>' +
+    (trHtml || '<tr><td colspan="7">Tidak ada data jabatan sesuai filter.</td></tr>') +
+    '</tbody></table></div>' + pjlpInfo;
+}
+
+// --- SUB-FITUR 3: KALKULATOR SIMULASI FORMASI JF ---
+function muatSubTabFormasi() {
+  var c = JF_STATE.ctx;
+  var satker = c.is_admin ? '1' : (c.kode_satker || '1');
+  $('jfPanel').innerHTML = loadingHtml('Memuat pedoman formula formasi instansi pembina...');
+  api('apiReferensiFormasiJf', satker).then(function (res) {
+    JF_STATE.formasi = res;
+    renderSubTabFormasi();
+  }).catch(function (e) { $('jfPanel').innerHTML = '<div class="kartu">' + esc(e.message || e) + '</div>'; });
+}
+
+function renderSubTabFormasi() {
+  var c = JF_STATE.ctx;
+  var fData = JF_STATE.formasi;
+  var satkerOpts = c.satker_list.map(function (s) {
+    return '<option value="' + esc(s.kode_satker) + '" ' + (String(s.kode_satker) === String(fData.kode_satker) ? 'selected' : '') + '>' + esc(s.kode_unit_surat + ' - ' + s.nama_satker) + '</option>';
+  }).join('');
+
+  var jfOpts = fData.formulas.map(function (f, i) {
+    return '<option value="' + i + '">' + esc(f.nama_jf + ' (' + f.instansi_pembina + ')') + '</option>';
+  }).join('');
+
+  $('jfPanel').innerHTML =
+    '<div class="kartu">' +
+      '<div class="jf-filter-bar">' +
+        '<div class="jf-field"><label for="frmSatker">Unit Eselon II Pengusul</label><select id="frmSatker" ' + (c.is_admin ? '' : 'disabled') + ' onchange="gantiSatkerFormasi()">' + satkerOpts + '</select></div>' +
+        '<div class="jf-field"><label for="frmJf">Nomenklatur Jabatan Fungsional</label><select id="frmJf" onchange="ubahPilihanJfFormasi()">' + jfOpts + '</select></div>' +
+      '</div>' +
+      '<div id="frmMetaBox" class="jf-split-box" style="margin-bottom:12px;"></div>' +
+      '<div class="wrap"><table><thead><tr><th>No</th><th>Butir Kegiatan / Sasaran Output</th><th>Volume Tahunan</th><th>Norma Waktu (Jam) / SKR</th><th>Beban (Jam)</th><th>Aksi</th></tr></thead><tbody id="frmBodyBeban"></tbody></table></div>' +
+      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn abu kecil jf-focus" onclick="tambahBarisBeban()">+ Tambah Baris Output</button>' +
+        '<button type="button" class="btn kuning kecil jf-focus" onclick="salinKertasKerjaFormasi()">Salin Tabel Kertas Kerja (Format Spreadsheet)</button>' +
+      '</div>' +
+      '<div id="frmHasilBox" style="margin-top:14px;"></div>' +
+    '</div>';
+  ubahPilihanJfFormasi();
+}
+
+function gantiSatkerFormasi() {
+  var s = $('frmSatker').value;
+  api('apiReferensiFormasiJf', s).then(function (res) {
+    JF_STATE.formasi = res;
+    ubahPilihanJfFormasi();
+  });
+}
+
+function ubahPilihanJfFormasi() {
+  var idx = Number($('frmJf').value || 0);
+  var f = JF_STATE.formasi.formulas[idx];
+  if (!f) return;
+  var perluVerif = f.nilai_skr_atau_norma_waktu.indexOf('PERLU VERIFIKASI') >= 0;
+  $('frmMetaBox').innerHTML =
+    '<div><strong>Instansi Pembina:</strong> ' + esc(f.instansi_pembina) + ' &bull; <strong>Metode:</strong> ' + esc(f.metode_hitung) + ' &bull; <strong>Regulasi:</strong> ' + esc(f.regulasi_acuan) + '</div>' +
+    '<div style="font-size:12px;margin-top:4px;"><strong>Rumus:</strong> ' + esc(f.rumus_perhitungan_teks) + '</div>' +
+    (perluVerif ? '<div style="margin-top:6px;"><span class="badge wr">Catatan Juknis: Angka SKR/Norma Waktu spesifik belum terkunci di tabel referensi; sesuaikan kolom Norma Waktu (Jam) sesuai Juknis Pembina.</span></div>' : '');
+  renderBarisBebanFormasi();
+}
+
+function tambahBarisBeban() {
+  JF_STATE.barisBeban.push({ butir: 'Output Tambahan ' + (JF_STATE.barisBeban.length + 1), volume: 12, waktu: 8 });
+  renderBarisBebanFormasi();
+}
+
+function hapusBarisBeban(i) {
+  if (JF_STATE.barisBeban.length <= 1) return;
+  JF_STATE.barisBeban.splice(i, 1);
+  renderBarisBebanFormasi();
+}
+
+function updateNilaiBeban(i, field, val) {
+  JF_STATE.barisBeban[i][field] = field === 'butir' ? val : (Number(val) || 0);
+  hitungHasilFormasi();
+}
+
+function renderBarisBebanFormasi() {
+  $('frmBodyBeban').innerHTML = JF_STATE.barisBeban.map(function (b, i) {
+    return '<tr>' +
+      '<td>' + (i + 1) + '</td>' +
+      '<td><input aria-label="Butir ' + (i + 1) + '" type="text" value="' + esc(b.butir) + '" onchange="updateNilaiBeban(' + i + ',\'butir\',this.value)" style="width:100%;border:1.5px solid var(--ink);padding:4px;"></td>' +
+      '<td><input aria-label="Volume ' + (i + 1) + '" type="number" min="0" value="' + b.volume + '" oninput="updateNilaiBeban(' + i + ',\'volume\',this.value)" style="width:95px;border:1.5px solid var(--ink);padding:4px;"></td>' +
+      '<td><input aria-label="Waktu ' + (i + 1) + '" type="number" min="0" step="0.5" value="' + b.waktu + '" oninput="updateNilaiBeban(' + i + ',\'waktu\',this.value)" style="width:95px;border:1.5px solid var(--ink);padding:4px;"></td>' +
+      '<td id="frmJam_' + i + '">' + (b.volume * b.waktu).toFixed(1) + '</td>' +
+      '<td><button type="button" class="btn bahaya kecil" onclick="hapusBarisBeban(' + i + ')">Hapus</button></td>' +
+    '</tr>';
+  }).join('');
+  hitungHasilFormasi();
+}
+
+function hitungHasilFormasi() {
+  var idx = Number($('frmJf').value || 0);
+  var f = JF_STATE.formasi.formulas[idx];
+  if (!f) return;
+
+  var totalJam = 0;
+  JF_STATE.barisBeban.forEach(function (b, i) {
+    var jam = (Number(b.volume) || 0) * (Number(b.waktu) || 0);
+    totalJam += jam;
+    if ($('frmJam_' + i)) $('frmJam_' + i).textContent = jam.toFixed(1);
+  });
+
+  var kebDesimal = totalJam / 1250;
+  var kebBulat = Math.round(kebDesimal);
+  var gap = kebBulat - f.bezetting_total;
+
+  var jenjangList = [
+    ['Ahli Pertama', f.persen_pertama],
+    ['Ahli Muda', f.persen_muda],
+    ['Ahli Madya', f.persen_madya],
+    ['Ahli Utama', f.persen_utama],
+    ['Terampil', f.persen_terampil],
+    ['Mahir', f.persen_mahir],
+    ['Penyelia', f.persen_penyelia]
+  ];
+
+  var barisJenjang = jenjangList.map(function (j) {
+    var pNum = parseFloat(String(j[1]).replace(',', '.'));
+    var bez = f.bezetting_jenjang[j[0]] || 0;
+    var hitung = !isNaN(pNum) && pNum > 0 ? Math.round((kebDesimal * pNum) / 100) : '-';
+    return '<tr><td>' + esc(j[0]) + '</td><td>' + esc(j[1]) + '</td><td>' + hitung + '</td><td>' + bez + '</td></tr>';
+  }).join('');
+
+  $('frmHasilBox').innerHTML =
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;">' +
+      '<div class="stat-box"><div>Total Beban Kerja</div><strong>' + totalJam.toFixed(1) + ' Jam</strong></div>' +
+      '<div class="stat-box"><div>Kebutuhan ABK (1.250 Jam)</div><strong>' + kebDesimal.toFixed(2) + ' (' + kebBulat + ' Org)</strong></div>' +
+      '<div class="stat-box"><div>Bezetting Unit</div><strong>' + f.bezetting_total + ' Org</strong></div>' +
+      '<div class="stat-box"><div>Selisih Usulan</div><strong>' + (gap >= 0 ? '+' + gap : gap) + ' Org</strong></div>' +
+    '</div>' +
+    '<div class="wrap"><table><thead><tr><th>Jenjang JF</th><th>Distribusi Pembina</th><th>Proyeksi Kebutuhan</th><th>Bezetting Saat Ini</th></tr></thead><tbody>' + barisJenjang + '</tbody></table></div>';
+}
+
+function salinKertasKerjaFormasi() {
+  var idx = Number($('frmJf').value || 0);
+  var f = JF_STATE.formasi.formulas[idx];
+  var lines = ['No\tButir Output\tVolume Tahunan\tNorma Waktu (Jam)\tTotal Jam'];
+  var tot = 0;
+  JF_STATE.barisBeban.forEach(function (b, i) {
+    var j = b.volume * b.waktu;
+    tot += j;
+    lines.push((i + 1) + '\t' + b.butir + '\t' + b.volume + '\t' + b.waktu + '\t' + j);
+  });
+  lines.push('\tTOTAL JAM EFEKTIF\t\t\t' + tot);
+  lines.push('\tKEBUTUHAN FORMASI (TOTAL / 1250)\t\t\t' + (tot / 1250).toFixed(2) + ' (' + Math.round(tot / 1250) + ' formasi - ' + f.nama_jf + ')');
+  salinTeksJf(lines.join('\n'));
+}
+
+// --- SUB-FITUR 4: KALKULATOR & PROYEKSI ANGKA KREDIT (MODE A & MODE B) ---
+function muatSubTabAk() {
+  $('jfPanel').innerHTML = loadingHtml('Memuat tabel koefisien Angka Kredit...');
+  Promise.all([
+    JF_STATE.koef ? Promise.resolve(JF_STATE.koef) : api('apiReferensiKoefisienAk'),
+    JF_STATE.pegawaiJf ? Promise.resolve(JF_STATE.pegawaiJf) : api('apiDaftarPegawaiJfSatker', JF_STATE.ctx.kode_satker)
+  ]).then(function (res) {
+    JF_STATE.koef = res[0];
+    JF_STATE.pegawaiJf = res[1];
+    renderSubTabAk();
+  }).catch(function (e) { $('jfPanel').innerHTML = '<div class="kartu">' + esc(e.message || e) + '</div>'; });
+}
+
+function renderSubTabAk() {
+  var koefRows = (JF_STATE.koef && JF_STATE.koef.koefisien) || [];
+  var pegList = JF_STATE.pegawaiJf || [];
+  var optJenjang = koefRows.map(function (r, i) {
+    return '<option value="' + i + '">' + esc(r.kategori_jf + ' - ' + r.jenjang_jf + ' (' + r.pangkat_golongan + ')') + '</option>';
+  }).join('');
+  var optPredikat = ['Sangat Baik', 'Baik', 'Butuh Perbaikan', 'Kurang', 'Sangat Kurang'].map(function (p) {
+    return '<option value="' + p + '" ' + (p === 'Baik' ? 'selected' : '') + '>' + p + '</option>';
+  }).join('');
+  var optPeg = pegList.map(function (p) {
+    return '<option value="' + esc(p.nip_atau_id) + '">' + esc(p.nama + ' | ' + p.jenjang_jf + ' (' + p.pangkat_gol + ') - AK: ' + p.angka_kredit_terakhir) + '</option>';
+  }).join('');
+
+  $('jfPanel').innerHTML =
+    '<div class="jf-grid-2">' +
+      '<div class="kartu">' +
+        '<span class="badge neu">Mode A: Simulasi Mandiri / Anonim</span>' +
+        '<h3 style="margin:6px 0 10px;">Simulasi Parameter Angka Kredit</h3>' +
+        '<div class="jf-field" style="margin-bottom:8px;"><label for="akJenjangA">Jenjang & Pangkat/Golongan</label><select id="akJenjangA" onchange="hitungSimulasiAkModeA()">' + optJenjang + '</select></div>' +
+        '<div class="jf-field" style="margin-bottom:8px;"><label for="akAwalA">Angka Kredit Terakhir (PAK)</label><input id="akAwalA" type="number" step="0.001" value="25" oninput="hitungSimulasiAkModeA()"></div>' +
+        '<div class="jf-field" style="margin-bottom:8px;"><label for="akPredikatA">Simulasi Predikat Kinerja SKP</label><select id="akPredikatA" onchange="hitungSimulasiAkModeA()">' + optPredikat + '</select></div>' +
+        '<div style="margin-bottom:10px;"><label><input id="akIjazahA" type="checkbox" onchange="hitungSimulasiAkModeA()"> Tambahan Ijazah Lebih Tinggi (+25% Target AK KP, SE BKN 3/2025)</label></div>' +
+        '<div id="akHasilA" class="jf-split-box"></div>' +
+      '</div>' +
+      '<div class="kartu">' +
+        '<span class="badge ac">Mode B: Tarik Data Pegawai Satker (Tercatat Audit Log)</span>' +
+        '<h3 style="margin:6px 0 10px;">Proyeksi AK Pegawai JF Aktif</h3>' +
+        (pegList.length
+          ? '<div class="jf-field" style="margin-bottom:8px;"><label for="akPegB">Pilih Pegawai JF Satker</label><select id="akPegB">' + optPeg + '</select></div>' +
+            '<div class="jf-field" style="margin-bottom:8px;"><label for="akPredikatB">Skenario Predikat SKP</label><select id="akPredikatB">' + optPredikat + '</select></div>' +
+            '<div style="margin-bottom:10px;"><label><input id="akIjazahB" type="checkbox"> Klaim Pencantuman Gelar (+25% AK KP)</label></div>' +
+            '<button type="button" class="btn kuning jf-focus" onclick="jalankanProyeksiModeB()">Hitung Proyeksi & Catat Audit</button>' +
+            '<div id="akHasilB" class="jf-split-box" style="margin-top:10px;">Pilih pegawai lalu klik tombol di atas untuk memproyeksikan TMT KP 12 periode.</div>'
+          : '<p>Tidak ditemukan data pegawai JF aktif pada satuan kerja Anda.</p>') +
+      '</div>' +
+    '</div>';
+  hitungSimulasiAkModeA();
+}
+
+function hitungSimulasiAkModeA() {
+  var koefRows = (JF_STATE.koef && JF_STATE.koef.koefisien) || [];
+  var pengaliMap = (JF_STATE.koef && JF_STATE.koef.pengali_skp) || {};
+  var r = koefRows[Number($('akJenjangA').value || 0)];
+  if (!r) return;
+
+  var koefDasar = parseFloat(String(r.koefisien_ak_tahunan).replace(',', '.')) || 12.5;
+  var pred = $('akPredikatA').value;
+  var pengali = pengaliMap[pred] || 1.0;
+  var akThn = koefDasar * pengali;
+  var targetKp = parseFloat(String(r.target_ak_naik_pangkat).replace(/[^0-9.]/g, '')) || 50;
+  var targetJnj = parseFloat(String(r.target_ak_naik_jenjang).replace(/[^0-9.]/g, '')) || 0;
+  var bonus = $('akIjazahA').checked ? 0.25 * targetKp : 0;
+  var akSim = (Number($('akAwalA').value) || 0) + bonus;
+
+  var kurangKp = Math.max(0, targetKp - akSim);
+  var blnKp = akThn > 0 ? Math.ceil(kurangKp / (akThn / 12)) : 0;
+  var kurangJnj = targetJnj > 0 ? Math.max(0, targetJnj - akSim) : 0;
+  var blnJnj = targetJnj > 0 && akThn > 0 ? Math.ceil(kurangJnj / (akThn / 12)) : 0;
+
+  $('akHasilA').innerHTML =
+    '<div><strong>Koefisien Efektif:</strong> ' + akThn.toFixed(3) + ' AK/tahun (' + (akThn / 12).toFixed(3) + ' AK/bulan)</div>' +
+    '<div><strong>Total AK Simulasi:</strong> ' + akSim.toFixed(3) + (bonus > 0 ? ' (termasuk +' + bonus.toFixed(2) + ' bonus ijazah)' : '') + '</div>' +
+    '<div style="margin-top:6px;"><strong>Target Naik Pangkat (' + targetKp + ' AK):</strong> ' + (kurangKp === 0 ? '<span class="badge ok">Terpenuhi</span>' : 'Kurang ' + kurangKp.toFixed(2) + ' AK (~' + blnKp + ' bulan)') + '</div>' +
+    '<div><strong>Target Naik Jenjang (' + (targetJnj || 'Puncak') + ' AK):</strong> ' + (targetJnj === 0 ? '<span class="badge neu">Jenjang Puncak</span>' : (kurangJnj === 0 ? '<span class="badge ok">Syarat AK Terpenuhi</span>' : 'Kurang ' + kurangJnj.toFixed(2) + ' AK (~' + blnJnj + ' bulan)')) + '</div>';
+}
+
+function jalankanProyeksiModeB() {
+  var box = $('akHasilB');
+  box.innerHTML = 'Menghitung proyeksi AK & mencatat audit...';
+  api('apiProyeksiAkPegawaiSatker', {
+    nip_atau_id: $('akPegB').value,
+    predikat_skp: $('akPredikatB').value,
+    klaim_ijazah: $('akIjazahB').checked
+  }).then(function (res) {
+    box.innerHTML =
+      '<div><strong>' + esc(res.pegawai.nama) + '</strong> (' + esc(res.pegawai.nip_tampil) + ')</div>' +
+      '<div style="font-size:12px;">' + esc(res.pegawai.jabatan) + ' &bull; Gol. ' + esc(res.pegawai.pangkat_gol) + ' &bull; Status UKOM: <strong>' + esc(res.pegawai.status_ukom) + '</strong></div>' +
+      '<hr style="margin:6px 0;border:0;border-top:1px solid var(--ink);">' +
+      '<div>AK Awal: <strong>' + esc(res.pegawai.angka_kredit_terakhir) + '</strong> + Bonus Ijazah: <strong>' + esc(res.bonus_ijazah) + '</strong> | Tambahan/Thn: <strong>' + esc(res.ak_per_tahun) + ' AK</strong></div>' +
+      '<div style="margin-top:4px;">Proyeksi Periode KP (12 Periode): <span class="badge ok">TMT ' + esc(res.estimasi_tmt_kp) + '</span> (Kurang ' + esc(res.kurang_kp) + ' AK)</div>' +
+      '<div style="margin-top:4px;">Proyeksi Naik Jenjang/UKOM: <span class="badge ac">' + esc(res.estimasi_tmt_jenjang) + '</span>' + (res.kurang_jenjang > 0 ? ' (Kurang ' + esc(res.kurang_jenjang) + ' AK)' : '') + '</div>';
+  }).catch(function (e) { box.innerHTML = '<span class="badge er">' + esc(e.message || e) + '</span>'; });
+}
+
+// --- SUB-FITUR 5: PETA REGULASI PEMBINA JF ---
+function muatSubTabRegulasi() {
+  var p = $('jfPanel');
+  if (JF_STATE.kb) { renderSubTabRegulasi(); return; }
+  p.innerHTML = loadingHtml('Memuat peta regulasi 11 instansi pembina JF...');
+  api('apiDataKbDanRegulasi').then(function (d) {
+    JF_STATE.kb = d;
+    renderSubTabRegulasi();
+  }).catch(function (e) { p.innerHTML = '<div class="kartu">' + esc(e.message || e) + '</div>'; });
+}
+
+function renderSubTabRegulasi() {
+  var list = (JF_STATE.kb && JF_STATE.kb.peraturan) || [];
+  var instansiList = ['Semua Instansi'];
+  list.forEach(function (r) { if (r.instansi && instansiList.indexOf(r.instansi) < 0) instansiList.push(r.instansi); });
+  var optInst = instansiList.map(function (i) { return '<option value="' + esc(i) + '">' + esc(i) + '</option>'; }).join('');
+
+  $('jfPanel').innerHTML =
+    '<div class="kartu">' +
+      '<div class="jf-filter-bar">' +
+        '<div class="jf-field"><label for="regCari">Cari Nomor / Tentang / Cakupan Aturan</label><input id="regCari" type="search" placeholder="Mis. PMK 78, Permenkomdigi 11, UKOM, SKHK..." oninput="filterTabelRegulasi()"></div>' +
+        '<div class="jf-field" style="max-width:300px;"><label for="regInstansi">Instansi Pembina</label><select id="regInstansi" onchange="filterTabelRegulasi()">' + optInst + '</select></div>' +
+      '</div>' +
+      '<div class="wrap"><table><thead><tr><th>ID</th><th>Instansi Pembina</th><th>Nomor & Tahun</th><th>Tentang & Cakupan</th><th>Kategori</th><th>Naskah</th></tr></thead><tbody id="regBody"></tbody></table></div>' +
+    '</div>';
+  filterTabelRegulasi();
+}
+
+function filterTabelRegulasi() {
+  var q = String(($('regCari') && $('regCari').value) || '').toLowerCase();
+  var inst = ($('regInstansi') && $('regInstansi').value) || 'Semua Instansi';
+  var list = ((JF_STATE.kb && JF_STATE.kb.peraturan) || []).filter(function (r) {
+    if (inst !== 'Semua Instansi' && r.instansi !== inst) return false;
+    if (!q) return true;
+    return (r.id_peraturan + ' ' + r.instansi + ' ' + r.nomor_peraturan + ' ' + r.tentang + ' ' + r.catatan).toLowerCase().indexOf(q) >= 0;
+  });
+
+  $('regBody').innerHTML = list.map(function (r) {
+    var tombolLink = /^https?:\/\//i.test(String(r.link_dokumen))
+      ? '<a class="btn kecil kuning jf-focus" href="' + esc(r.link_dokumen) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Buka</a>'
+      : '-';
+    return '<tr>' +
+      '<td><strong>' + esc(r.id_peraturan) + '</strong></td>' +
+      '<td>' + esc(r.instansi) + '</td>' +
+      '<td>' + esc(r.jenis_peraturan + ' No. ' + r.nomor_peraturan + ' Th. ' + r.tahun) + '</td>' +
+      '<td><strong>' + esc(r.tentang) + '</strong><div style="font-size:12px;margin-top:3px;">' + esc(r.catatan) + '</div></td>' +
+      '<td><span class="jf-badge-blue">' + esc(r.kategori) + '</span></td>' +
+      '<td>' + tombolLink + '</td>' +
+    '</tr>';
+  }).join('') || '<tr><td colspan="6">Tidak ada peraturan yang cocok.</td></tr>';
+}
+
+// --- MODAL ADMIN: PERBARUI REFERENSI ATURAN ---
+function bukaModalAdminRef() {
+  var html =
+    '<div class="jf-field" style="margin-bottom:8px;"><label for="admTab">Tabel Referensi Target</label>' +
+      '<select id="admTab"><option value="Database_Peraturan">Database_Peraturan</option><option value="KB_Prosedur_SDM">KB_Prosedur_SDM</option><option value="Ref_Formula_Formasi_JF">Ref_Formula_Formasi_JF</option><option value="Ref_Koefisien_AK">Ref_Koefisien_AK</option></select></div>' +
+    '<div class="jf-field" style="margin-bottom:10px;"><label for="admJson">Objek JSON Baris (Kunci: id_peraturan / kode_sop / kode_formula / jenjang_jf)</label>' +
+      '<textarea id="admJson" rows="6" placeholder=\'{"id_peraturan":"REG-034","instansi":"BKN","jenis_peraturan":"Peraturan Badan","nomor_peraturan":"4","tahun":"2025","tentang":"Periodisasi KP PNS","kategori":"Kepangkatan","status_berlaku":"Berlaku","link_dokumen":"https://www.bkn.go.id","catatan":"12 periode KP per tahun"}\'></textarea></div>' +
+    '<button type="button" class="btn kuning" onclick="kirimSimpanRefAdmin()">Simpan ke Spreadsheet</button>';
+  tampilModal('Perbarui Referensi Aturan JF (Admin SDMO)', html);
+}
+
+function kirimSimpanRefAdmin() {
+  try {
+    var obj = JSON.parse($('admJson').value);
+    api('apiSimpanReferensiJfAdmin', { tab: $('admTab').value, row: obj }).then(function (res) {
+      JF_STATE.kb = null;
+      JF_STATE.formasi = null;
+      JF_STATE.koef = null;
+      tutup();
+      toast(res.pesan);
+      bukaSubTabJf(JF_STATE.tab);
+    }).catch(function (e) { galat(e); });
+  } catch (err) {
+    toast('Format JSON tidak valid: ' + err.message, true);
+  }
+}
+
+function jalankanSeedJfWeb() {
+  if (!confirm('Generate otomatis header & data awal pada 5 tab referensi JF? Data eksisting tidak akan terhapus.')) return;
+  api('apiSeedReferensiJf').then(function (res) {
+    JF_STATE.kb = null;
+    JF_STATE.matriks = null;
+    JF_STATE.formasi = null;
+    JF_STATE.koef = null;
+    toast('Berhasil: ' + (res.ringkasan || []).join('; '));
+    bukaSubTabJf(JF_STATE.tab);
+  }).catch(function (e) { galat(e); });
+}
+
+// ---------- Mulai ----------
+muatTopbarPortal();
+buka('dashboard');
+</script>
+</body>
+</html>
