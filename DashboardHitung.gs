@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_DASHBOARDHITUNG = 8;
+
 /**
  * SDMA Assistant - Dashboard kepegawaian: fungsi hitung MURNI (tanpa akses Sheets).
  * Diuji di Node: node uji/dashboard.test.js
@@ -69,6 +72,15 @@ function statusDashboard_(s) {
   return '';
 }
 
+// Komposisi pegawai: PPPK Paruh Waktu dipisah dari PPPK penuh waktu. statusDashboard_ tetap menggabungkan
+// keduanya untuk pemetaan MAK dan karier, karena data gaji tidak membedakan PPPK Paruh Waktu.
+function statusKomposisi_(s) {
+  const v = String(s || '').trim().toUpperCase().replace(/[\s_-]+/g, ' ');
+  if (/^(PPPK|P3K) (PARUH WAKTU|PW)$/.test(v)) return 'PPPK_PW';
+  return statusDashboard_(s);
+}
+const KUNCI_KOMPOSISI_ = { PNS: 'pns', PPPK: 'pppk', PPPK_PW: 'pppk_pw', PJLP: 'pjlp' };
+
 // Hanya PNS (PPPK tidak punya kenaikan pangkat).
 function plafonPegawai_(pg) {
   if (statusDashboard_(pg.status_pegawai) !== 'PNS') return { status: 'TIDAK_BERLAKU' };
@@ -103,6 +115,10 @@ function rekapRealisasi_(sumber, pemetaan, pagu, tahun) {
     const st = String(p.status_pegawai || 'SEMUA').trim().toUpperCase() || 'SEMUA';
     peta[(st === 'SEMUA' ? 'SEMUA' : statusDashboard_(st) || st) + '|' + String(p.sumber).trim()] = String(p.kode_mak).trim();
   });
+  // Nominal bruto per status dan per komponen, terlepas dari pemetaan MAK (untuk grafik realisasi bulanan).
+  const perStatus = { PNS: nol12_(), PPPK: nol12_(), PJLP: nol12_(), LAIN: nol12_() };
+  const perKomponen = { GAJI: nol12_(), TUKIN: nol12_(), MAKAN: nol12_(), PJLP: nol12_() };
+  const KOMPONEN_TABEL = { gaji: 'GAJI', tukin: 'TUKIN', makan: 'MAKAN', nonasn: 'PJLP' };
   const mak = {}, urut = [], belum = {}, bulanAda = [false, false, false, false, false, false, false, false, false, false, false, false];
   const dapat = function (kode) {
     if (!mak[kode]) { mak[kode] = { kode: kode, uraian: '', kelompok: kode.slice(0, 2), pagu: 0, bulan: nol12_() }; urut.push(kode); }
@@ -129,6 +145,8 @@ function rekapRealisasi_(sumber, pemetaan, pagu, tahun) {
       KOLOM_REALISASI_[tabel].forEach(function (k) {
         const n = angkaAman_(r[k]);
         if (!n) return;
+        (perStatus[st] || perStatus.LAIN)[b - 1] += n;
+        perKomponen[KOMPONEN_TABEL[tabel]][b - 1] += n;
         const src = tabel + '.' + k, kode = peta[st + '|' + src] || peta['SEMUA|' + src];
         if (kode) { dapat(kode).bulan[b - 1] += n; return; }
         const kb = st + '|' + src;
@@ -147,7 +165,7 @@ function rekapRealisasi_(sumber, pemetaan, pagu, tahun) {
     m.bulan.forEach(function (v, i) { r51.bulan_semua[i] += v; if (m.pagu > 0) r51.bulan_berpagu[i] += v; });
     if (!(m.pagu > 0) && m.bulan.some(function (v) { return v; })) r51.tanpa_pagu.push(k);
   });
-  return { bulan_ada: bulanAda, mak: urut.map(function (k) { return mak[k]; }), belum_dipetakan: Object.keys(belum).map(function (k) { return belum[k]; }), ringkas51: r51 };
+  return { bulan_ada: bulanAda, mak: urut.map(function (k) { return mak[k]; }), belum_dipetakan: Object.keys(belum).map(function (k) { return belum[k]; }), ringkas51: r51, per_status: perStatus, per_komponen: perKomponen };
 }
 
 // ===== Pegawai masuk & keluar =====
@@ -186,6 +204,107 @@ function rekapMutasi_(pegawai, tahun) {
   return o;
 }
 
+// ===== Layanan: selesai vs belum selesai =====
+// Sumber yang benar-benar mencatat status (tidak ada angka karangan):
+//  1. Timeline_Tracker  : catatan layanan manual (KGB, KP, pensiun, cuti, dll.) dengan status dan tanggal.
+//  2. Riwayat_Bangkom_JP: verifikasi laporan JP (Menunggu Verifikasi / Valid / Ditolak).
+//  3. Riwayat_Generate  : surat yang sudah diterbitkan sistem (selalu "selesai").
+const OPSI_STATUS_LAYANAN_ = ['Diterima', 'Diproses', 'Selesai', 'Ditolak', 'Batal'];
+
+function statusLayanan_(s) {
+  const t = String(s || '').trim().toLowerCase();
+  if (/^(selesai|done|tuntas|terbit|valid|disetujui)$/.test(t)) return 'SELESAI';
+  if (/^(ditolak|tolak)$/.test(t)) return 'DITOLAK';
+  if (/^(batal|dibatalkan)$/.test(t)) return 'BATAL';
+  return 'PROSES'; // kosong, Diterima, Diproses, Menunggu Verifikasi, teks lain
+}
+
+function isoTanggal_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    if (isNaN(v.getTime())) return '';
+    return v.getFullYear() + '-' + ('0' + (v.getMonth() + 1)).slice(-2) + '-' + ('0' + v.getDate()).slice(-2);
+  }
+  const t = String(v || '').trim();
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(t);
+  return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+}
+function selisihHari_(a, b) { return Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000); }
+
+/**
+ * t: { tracker:[Timeline_Tracker], laporanJp:[Riwayat_Bangkom_JP], generate:[Riwayat_Generate], satkerNip:{nip:kode}, hariIni, tahun }
+ * Hasil berupa hitungan saja (tanpa nama/NIP), dikelompokkan per sumber|jenis|satker:
+ *   { kelompok:[{sumber, jenis, sk, selesai:[12] (bulan selesai, tahun berjalan), proses, lewat, ditolak, hari_total, hari_n}], catatan_total, catatan_tanpa_tanggal }
+ */
+function rekapLayanan_(t) {
+  const tahun = Number(t.tahun), hi = t.hariIni, sn = t.satkerNip || {};
+  const g = {}, urut = [];
+  const kel = function (sumber, jenis, sk) {
+    const k = sumber + '|' + jenis + '|' + sk;
+    if (!g[k]) { g[k] = { sumber: sumber, jenis: jenis, sk: sk, selesai: nol12_(), proses: 0, lewat: 0, ditolak: 0, hari_total: 0, hari_n: 0 }; urut.push(k); }
+    return g[k];
+  };
+  let tanpaTanggal = 0, total = 0;
+  (t.tracker || []).forEach(function (r) {
+    if (!String(r.jenis_layanan || r.nip_atau_id || '').trim()) return;
+    total++;
+    const st = statusLayanan_(r.status), sk = String(r.kode_satker || sn[String(r.nip_atau_id || '').trim()] || '');
+    const a = kel('CATATAN', String(r.jenis_layanan || 'Lainnya').trim() || 'Lainnya', sk);
+    if (st === 'BATAL') return;
+    if (st === 'DITOLAK') { if (tahunDari_(r.tanggal_selesai || r.tanggal_target) === tahun) a.ditolak++; return; }
+    if (st === 'PROSES') {
+      a.proses++;
+      const tg = isoTanggal_(r.tanggal_target);
+      if (tg && tg < hi) a.lewat++;
+      return;
+    }
+    const sel = isoTanggal_(r.tanggal_selesai);
+    if (!sel) { tanpaTanggal++; return; }
+    if (+sel.slice(0, 4) !== tahun) return;
+    a.selesai[+sel.slice(5, 7) - 1]++;
+    const msk = isoTanggal_(r.tanggal_masuk);
+    if (msk && msk <= sel) { a.hari_total += selisihHari_(msk, sel); a.hari_n++; }
+  });
+  (t.laporanJp || []).forEach(function (r) {
+    if (Number(r.tahun_anggaran) && Number(r.tahun_anggaran) !== tahun) return;
+    const st = statusLayanan_(r.status_verifikasi), sk = sn[String(r.nip_atau_id || '').trim()] || '';
+    const a = kel('JP', 'Verifikasi laporan JP', sk);
+    if (st === 'PROSES') { a.proses++; return; }
+    if (st === 'DITOLAK') { a.ditolak++; return; }
+    if (st !== 'SELESAI') return;
+    // Bulan selesai = bulan laporan masuk (sheet tidak mencatat tanggal verifikasi).
+    const tg = isoTanggal_(r.timestamp) || isoTanggal_(r.tanggal_selesai);
+    if (tg && +tg.slice(0, 4) === tahun) a.selesai[+tg.slice(5, 7) - 1]++;
+  });
+  (t.generate || []).forEach(function (r) {
+    if (/batal|gagal|hapus/i.test(String(r.status || ''))) return;
+    const tg = isoTanggal_(r.waktu);
+    if (!tg || +tg.slice(0, 4) !== tahun) return;
+    const a = kel('SURAT', String(r.jenis_dokumen || 'Surat').trim() || 'Surat', sn[String(r.id_pegawai || '').trim()] || '');
+    a.selesai[+tg.slice(5, 7) - 1]++;
+  });
+  return { kelompok: urut.map(function (k) { return g[k]; }), catatan_total: total, catatan_tanpa_tanggal: tanpaTanggal };
+}
+
+// Peta NIP -> kode_satker untuk semua pegawai (termasuk nonaktif: layanan pensiun/keluar tetap punya satker).
+function satkerSemua_(pegawai) {
+  const o = {};
+  (pegawai || []).forEach(function (p) { o[String(p.nip_atau_id).trim()] = String(p.kode_satker || ''); });
+  return o;
+}
+
+// ===== Insight tambahan: usia, pensiun, kontrak =====
+const BATAS_USIA_ = [30, 40, 50, 55]; // pita: <30, 30-39, 40-49, 50-54, 55+
+function usiaPada_(lahirIso, hi) {
+  const l = isoTanggal_(lahirIso);
+  if (!l) return -1;
+  let u = +hi.slice(0, 4) - +l.slice(0, 4);
+  if (hi.slice(5) < l.slice(5)) u--;
+  return u >= 15 && u <= 80 ? u : -1;
+}
+function pitaUsia_(u) { let i = 0; while (i < BATAS_USIA_.length && u >= BATAS_USIA_[i]) i++; return i; }
+
 // ===== Susun payload dashboard =====
 const URUT_PLAFON_ = ['SD', 'SLTP', 'SLTP_KEJURUAN', 'SLTA', 'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'PROFESI', 'S3'];
 const NAMA_BULAN_PENDEK_ = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -209,21 +328,39 @@ function susunDashboard_(t) {
   (t.satker || []).forEach(function (s) {
     if (!aktifBaris_(s.aktif)) return;
     const k = String(s.kode_satker);
-    idx[k] = satker.length; satker.push({ kode: k, nama: String(s.nama_satker || k), pns: 0, pppk: 0, pjlp: 0 });
+    idx[k] = satker.length; satker.push({ kode: k, nama: String(s.nama_satker || k), pns: 0, pppk: 0, pppk_pw: 0, pjlp: 0, lain: 0 });
   });
   aktif.forEach(function (p) {
     const k = String(p.kode_satker || '');
-    if (idx[k] === undefined) { idx[k] = satker.length; satker.push({ kode: k, nama: k || '(tanpa satker)', pns: 0, pppk: 0, pjlp: 0 }); }
-    const st = statusDashboard_(p.status_pegawai);
-    if (st) satker[idx[k]][st.toLowerCase()]++;
+    if (idx[k] === undefined) { idx[k] = satker.length; satker.push({ kode: k, nama: k || '(tanpa satker)', pns: 0, pppk: 0, pppk_pw: 0, pjlp: 0, lain: 0 }); }
+    const st = statusKomposisi_(p.status_pegawai);
+    satker[idx[k]][st ? KUNCI_KOMPOSISI_[st] : 'lain']++;
   });
 
   const baris = function (p, ket, status, ok) { return { nip: String(p.nip_atau_id), nama: String(p.nama || ''), kode_satker: String(p.kode_satker || ''), ket: ket, status: status, ok: ok }; };
   const kp = [], kgb = [], plafon = [], jf = [], plafonKosong = {}, ringkas = {};
   let jfSiap = 0;
+  // Insight per satker: pita usia per status, pensiun 1 & 5 tahun, kontrak berakhir <= 90 hari.
+  const usia = {}, pensiun = {}, kontrak = {};
+  const ambil = function (o, sk, dasar) { return o[sk] || (o[sk] = JSON.parse(JSON.stringify(dasar))); };
   aktif.forEach(function (p) {
     const st = statusDashboard_(p.status_pegawai);
     const h = hitungKarierPegawai(p, { hariIni: hi, hariAlert: kf.hariAlert, bupDefault: kf.bupDefault });
+    const sk = String(p.kode_satker || ''), stK = statusKomposisi_(p.status_pegawai);
+    if (stK) {
+      const u = usiaPada_(p.tanggal_lahir, hi), a = ambil(usia, sk, { pns: [0, 0, 0, 0, 0], pppk: [0, 0, 0, 0, 0], pppk_pw: [0, 0, 0, 0, 0], pjlp: [0, 0, 0, 0, 0], kosong: 0 });
+      if (u < 0) a.kosong++; else a[KUNCI_KOMPOSISI_[stK]][pitaUsia_(u)]++;
+    }
+    const sb = Number(h.sisa_hari_bup);
+    if (h.proyeksi_bup && !isNaN(sb) && sb <= 5 * 365) {
+      const a = ambil(pensiun, sk, { t1: 0, t5: 0, lewat: 0 });
+      if (sb < 0) a.lewat++; else { a.t5++; if (sb <= 365) a.t1++; }
+    }
+    const sc = Number(h.sisa_hari_kontrak);
+    if (h.akhir_kontrak && !isNaN(sc) && sc <= 90) {
+      const a = ambil(kontrak, sk, { pppk: 0, pppk_pw: 0, pjlp: 0, lewat: 0 });
+      if (sc < 0) a.lewat++; else if (stK) a[KUNCI_KOMPOSISI_[stK]]++;
+    }
     if (/^(TERLAMBAT|H-)/.test(h.status_kp) && !/CEK AK/.test(h.status_kp)) {
       const telat = h.sisa_hari_kp < 0;
       kp.push(Object.assign(baris(p, 'Periode ' + tglPendek_(h.periode_kp_terdekat) + (p.pangkat_gol ? ', sekarang ' + p.pangkat_gol : ''), telat ? 'Terlambat' : 'Siap usul', !telat), { sisa: h.sisa_hari_kp }));
@@ -271,6 +408,8 @@ function susunDashboard_(t) {
       plafon_ringkas: URUT_PLAFON_.map(function (k) { return { kode: k, label: LABEL_PENDIDIKAN_[k], batas: BATAS_IJAZAH_[k], n: ringkas[k] || 0 }; })
     },
     jp: satker.map(function (s) { return jpPer[s.kode] || { kode: s.kode, wajib: 0, memenuhi: 0 }; }),
-    mutasi: rekapMutasi_(t.pegawai || [], tahun)
+    mutasi: rekapMutasi_(t.pegawai || [], tahun),
+    layanan: rekapLayanan_({ tracker: t.tracker || [], laporanJp: t.laporanJp || [], generate: t.generate || [], satkerNip: satkerSemua_(t.pegawai), hariIni: hi, tahun: tahun }),
+    insight: { usia: usia, pensiun: pensiun, kontrak: kontrak, pita_usia: ['< 30', '30–39', '40–49', '50–54', '55+'] }
   };
 }

@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_JFSIMULASI = 8;
+
 /**
  * Modul Knowledge Base, Peta Jabatan, Simulasi Formasi & Proyeksi AK JF.
  * Menggunakan helper eksisting: bacaTabel_, upsert_, bacaKonfig_, denganKunci_, auditLog_, boolSheet_.
@@ -172,14 +175,29 @@ function getDataKbDanRegulasi_() {
       kategori: r.kategori || '',
       status_berlaku: r.status_berlaku || 'Berlaku',
       link_dokumen: r.link_dokumen || '',
-      catatan: r.catatan || ''
+      catatan: r.catatan || '',
+      jabatan_terkait: r.jabatan_terkait || ''
     };
+  });
+
+  // Paket 7: daftar JF untuk pencarian peraturan menurut jabatan (nama JF + instansi pembina).
+  const jf = {};
+  bacaTabelAman_('Ref_Formula_Formasi_JF').rows.forEach(function (f) {
+    const nama = String(f.nama_jf || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+    const k = normTeksJabatan_(nama);
+    if (k && !jf[k]) jf[k] = { nama: nama, instansi: String(f.instansi_pembina || '').trim() };
+  });
+  bacaTabelAman_('Master_Peta_Jabatan').rows.forEach(function (j) {
+    if (!/fungsional/i.test(String(j.rumpun_jabatan || ''))) return;
+    const nama = String(j.nama_jabatan || '').trim(), k = normTeksJabatan_(nama);
+    if (k && !jf[k]) jf[k] = { nama: nama, instansi: '' };
   });
 
   return {
     is_admin: akses.is_admin,
     sop: sopRows,
-    peraturan: regRows
+    peraturan: regRows,
+    jf_list: Object.keys(jf).map(function (k) { return jf[k]; }).sort(function (a, b) { return a.nama < b.nama ? -1 : 1; })
   };
 }
 
@@ -452,5 +470,58 @@ function simpanReferensiJfAdmin_(payload) {
     const status = upsert_(target, kolomKunci, data);
     auditLog_('UBAH_REF_JF', target + ':' + data[kolomKunci], status);
     return { pesan: 'Data pada ' + target + ' berhasil ' + status + '.' };
+  });
+}
+// ===== Paket 8: formulir peraturan sederhana (Peta regulasi) =====
+// Wajib: jenis, nomor, tahun, tentang. Sisanya boleh kosong:
+// - id_peraturan dibuat otomatis (REG-nnn); peraturan dengan jenis+nomor+tahun yang sama diperbarui, bukan diduplikasi.
+// - kolom jabatan_terkait ditambahkan ke sheet bila belum ada.
+function normKunciPeraturan_(jenis, nomor, tahun) {
+  return [jenis, nomor, tahun].map(function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }).join('|');
+}
+function simpanPeraturan_(row) {
+  const akses = resolusiAksesJf_();
+  if (!akses.is_admin) throw new GalatPengguna_('Hanya Admin SDMO Pusat yang dapat menambah atau mengubah peraturan.');
+  const r = row || {};
+  const ambil = function (k) { return String(r[k] == null ? '' : r[k]).replace(/\s+/g, ' ').trim(); };
+  const o = {
+    id_peraturan: ambil('id_peraturan'), jenis_peraturan: ambil('jenis_peraturan'), nomor_peraturan: ambil('nomor_peraturan'),
+    tahun: ambil('tahun'), tentang: ambil('tentang'), instansi: ambil('instansi'), kategori: ambil('kategori'),
+    status_berlaku: ambil('status_berlaku') || 'Berlaku', link_dokumen: ambil('link_dokumen'), catatan: ambil('catatan'),
+    jabatan_terkait: ambil('jabatan_terkait')
+  };
+  const kurang = [['jenis_peraturan', 'Jenis peraturan'], ['nomor_peraturan', 'Nomor'], ['tahun', 'Tahun'], ['tentang', 'Tentang']]
+    .filter(function (x) { return !o[x[0]]; }).map(function (x) { return x[1]; });
+  if (kurang.length) throw new GalatPengguna_('Belum diisi: ' + kurang.join(', ') + '.');
+  if (!/^(19|20)\d\d$/.test(o.tahun)) throw new GalatPengguna_('Tahun harus 4 angka, mis. 2023.');
+  if (o.link_dokumen && !/^https?:\/\//i.test(o.link_dokumen)) throw new GalatPengguna_('Tautan naskah harus diawali https:// (atau kosongkan).');
+
+  return denganKunci_('simpanPeraturan', function () {
+    const sh = sheet_('Database_Peraturan');
+    let header = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(function (h) { return String(h || '').trim(); });
+    // Kolom yang belum ada (mis. jabatan_terkait) ditambahkan di ujung kanan.
+    const kurangKolom = Object.keys(o).filter(function (k) { return header.indexOf(k) < 0; });
+    if (kurangKolom.length) {
+      const awal = header.filter(Boolean).length;
+      sh.getRange(1, awal + 1, 1, kurangKolom.length).setValues([kurangKolom]).setFontWeight('bold');
+      header = header.filter(Boolean).concat(kurangKolom);
+    }
+    const t = bacaTabel_('Database_Peraturan');
+    const kunci = normKunciPeraturan_(o.jenis_peraturan, o.nomor_peraturan, o.tahun);
+    let ada = o.id_peraturan ? t.rows.filter(function (x) { return String(x.id_peraturan) === o.id_peraturan; })[0] : null;
+    if (!ada) ada = t.rows.filter(function (x) { return normKunciPeraturan_(x.jenis_peraturan, x.nomor_peraturan, x.tahun) === kunci; })[0] || null;
+    if (ada) o.id_peraturan = String(ada.id_peraturan);
+    // Dari tombol Ubah (ganti_semua) isian kosong berarti dikosongkan. Dari Tambah yang ternyata sudah ada,
+    // isian kosong dibiarkan seperti di sheet supaya tautan/catatan lama tidak terhapus.
+    if (ada && !r.ganti_semua) Object.keys(o).forEach(function (k) { if (o[k] === '') delete o[k]; });
+    if (!o.id_peraturan) {
+      let maks = 0;
+      t.rows.forEach(function (x) { const m = String(x.id_peraturan || '').match(/(\d+)\s*$/); if (m) maks = Math.max(maks, Number(m[1])); });
+      o.id_peraturan = 'REG-' + String(maks + 1).padStart(3, '0');
+    }
+    const status = upsert_('Database_Peraturan', 'id_peraturan', o);
+    auditLog_('UBAH_REF_JF', 'Database_Peraturan:' + o.id_peraturan, status);
+    return { id_peraturan: o.id_peraturan, status: status,
+      pesan: o.jenis_peraturan + ' ' + o.nomor_peraturan + '/' + o.tahun + (status === 'ditambah' ? ' ditambahkan' : ' diperbarui') + ' (' + o.id_peraturan + ').' };
   });
 }

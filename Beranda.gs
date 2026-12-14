@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_BERANDA = 8;
+
 /**
  * SDMA Assistant - Beranda (jadwal layanan 12 bulan) + Antrian layanan + Linimasa per pegawai.
  * Dihitung langsung dari Data_Pegawai memakai hitungKarierPegawai (Karir.gs), logika yang sama dengan
@@ -44,7 +47,9 @@ function kelompokTanggal_(tgl, sisa, akhirBulan) {
 }
 
 function selesaiTimeline_(status) {
-  return /^(selesai|done|batal|dibatalkan|tuntas)$/i.test(String(status || '').trim());
+  // Selesai, Ditolak, Batal = tertutup (statusLayanan_ di DashboardHitung.gs).
+  if (typeof statusLayanan_ === 'function') return statusLayanan_(status) !== 'PROSES';
+  return /^(selesai|done|batal|dibatalkan|tuntas|ditolak)$/i.test(String(status || '').trim());
 }
 
 function beranda_() {
@@ -121,7 +126,8 @@ function beranda_() {
       if (!tgl || tgl > batasTimeline) return;
       const sisa = hariAntara_(hi, tgl);
       butir.push({
-        nip: String(t.nip_atau_id || ''), nama: t.nama || '', status_pegawai: '', satker: '', unit: t.pic ? 'PIC: ' + t.pic : '',
+        nip: String(t.nip_atau_id || ''), nama: t.nama || '', status_pegawai: '', satker: satkerNama[String(t.kode_satker || '')] || String(t.kode_satker || ''),
+        kode_satker: String(t.kode_satker || ''), unit: t.pic ? 'PIC: ' + t.pic : '',
         jenis: 'TIMELINE', layanan: String(t.jenis_layanan || 'Target layanan'), tanggal: tgl, sisa: sisa, status: String(t.status || ''),
         langkah: String(t.catatan || 'Selesaikan target layanan ini.'), kelompok: kelompokTanggal_(tgl, sisa, akhirBulan)
       });

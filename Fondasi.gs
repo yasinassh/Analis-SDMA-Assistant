@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_FONDASI = 8;
+
 /**
  * SDMA Assistant - Langkah 0 Fondasi
  * F1: lingkungan uji (getDb_, getEnv_, VERSI_APP, siapkanLingkunganUji)
@@ -58,10 +61,13 @@ function uiAman_() {
  * (pilih fungsi siapkanLingkunganUji, klik Run). Data sensitif ikut disamarkan.
  * Untuk tanpa penyamaran: jalankan siapkanLingkunganUjiTanpaSamar.
  */
-function siapkanLingkunganUji() { return siapkanLingkunganUji_(true); }
-function siapkanLingkunganUjiTanpaSamar() { return siapkanLingkunganUji_(false); }
+// Dari EDITOR: tanpa kotak dialog (dialog hanya muncul di tab spreadsheet, skrip bisa menunggu sampai habis waktu).
+function siapkanLingkunganUji() { return siapkanLingkunganUji_(true, false); }
+function siapkanLingkunganUjiTanpaSamar() { return siapkanLingkunganUji_(false, false); }
+// Dari MENU spreadsheet (SDMA Assistant > Fondasi): pakai kotak konfirmasi.
+function siapkanLingkunganUjiDariMenu() { return siapkanLingkunganUji_(true, true); }
 
-function siapkanLingkunganUji_(samarkanData) {
+function siapkanLingkunganUji_(samarkanData, dariMenu) {
   wajibPemilikSkrip_();
   const props = PropertiesService.getScriptProperties();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -71,7 +77,7 @@ function siapkanLingkunganUji_(samarkanData) {
   if (idProd && id === idProd) throw new Error('DITOLAK: spreadsheet ini adalah PRODUKSI (PROD_SPREADSHEET_ID).');
   if (propScript_('ENV').toUpperCase() === 'PROD') throw new Error('DITOLAK: Script Property ENV sudah PROD. Hapus dulu bila ini benar salinan uji.');
 
-  const ui = uiAman_();
+  const ui = dariMenu ? uiAman_() : null;
   if (ui) {
     const jawab = ui.alert('Siapkan lingkungan UJI',
       'Spreadsheet "' + ss.getName() + '" akan ditandai UJI.' + (samarkanData ? ' NPWP, rekening, BPJS, dan Taspen akan diganti angka acak.' : '') + ' Lanjut?',
@@ -98,6 +104,7 @@ function samarkanDataUji_(ss) {
   ss.getSheets().forEach(function (sh) {
     const nama = sh.getName();
     if (nama !== 'Data_Pegawai' && nama.indexOf('Raw_') !== 0 && nama !== 'NonASN_Bulanan') return;
+    SpreadsheetApp.flush();
     const n = sh.getLastRow() - 1;
     if (n < 1) return;
     const header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
@@ -107,6 +114,7 @@ function samarkanDataUji_(ss) {
       const v = rg.getValues().map(function (r) { return [acakDigit_(r[0])]; });
       rg.setNumberFormat('@').setValues(v);
       hasil.push('disamarkan ' + nama + '.' + h + ' (' + n + ' baris)');
+      console.log(hasil[hasil.length - 1]);
     });
   });
   return hasil;
@@ -182,9 +190,13 @@ function migrasiAuditLog_() {
 function migrasiAuditLog() {
   wajibPemilikSkrip_();
   const hasil = migrasiAuditLog_();
+  console.log(hasil.join('\n'));
+  return hasil;
+}
+function migrasiAuditLogDariMenu() {
+  const hasil = migrasiAuditLog();
   const ui = uiAman_();
   if (ui) ui.alert('Migrasi Audit_Log', hasil.join('\n'), ui.ButtonSet.OK);
-  return hasil;
 }
 
 let HEADER_AUDIT_ = null;
@@ -429,7 +441,11 @@ function pasangPemicuAudit() {
     ScriptApp.newTrigger('arsipAuditLog').timeBased().onMonthDay(1).atHour(2).create();
     pesan = 'Pemicu arsip Audit_Log terpasang (tiap tanggal 1, jam 02.00).';
   }
+  console.log(pesan);
+  return pesan;
+}
+function pasangPemicuAuditDariMenu() {
+  const pesan = pasangPemicuAudit();
   const ui = uiAman_();
   if (ui) ui.alert('Pemicu', pesan, ui.ButtonSet.OK);
-  return pesan;
 }

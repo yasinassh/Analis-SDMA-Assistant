@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_DATA = 8;
+
 /**
  * SDMA Assistant - Akses data (Sheets/Drive) untuk Pengaturan, Master Pegawai, Aset, dan Mapping.
  * Semua fungsi di sini PRIVAT (akhiran _). Endpoint Web App ada di Web.gs.
@@ -260,18 +263,18 @@ function setAktifPegawai_(nip, aktif) {
   });
 }
 
-function previewImportPegawai_(teks) {
-  const h = prosesImportPegawai(teks, ctxPegawai_());
+function previewImportPegawai_(teks, jenis) {
+  const h = prosesImportPegawai(teks, ctxPegawai_(), jenis);
   h.valid = h.valid.length;
   h.error = h.error.slice(0, 500);
   h.peringatan = h.peringatan.slice(0, 100);
   return h;
 }
 
-function simpanImportPegawai_(teks, mode) {
+function simpanImportPegawai_(teks, mode, jenis) {
   return denganKunci_('importPegawai', function () {
     const ctx = ctxPegawai_();
-    const h = prosesImportPegawai(teks, ctx);
+    const h = prosesImportPegawai(teks, ctx, jenis);
     if (h.kolom_hilang.length) throw new Error('Kolom wajib hilang: ' + h.kolom_hilang.join(', '));
     if (!h.valid.length) throw new Error('Tidak ada baris valid untuk disimpan.');
     const r = rencanaImport(h.valid, ctx, mode);
@@ -285,8 +288,8 @@ function simpanImportPegawai_(teks, mode) {
       shPeg.getRange(shPeg.getLastRow() + 1, 1, nilai.length, header.length).setValues(nilai);
     }
     const diperbarui = r.perbarui.length ? perbaruiBanyak_('Data_Pegawai', 'nip_atau_id', r.perbarui) : 0;
-    auditLog_('IMPORT_PEGAWAI', 'Data_Pegawai', 'tambah=' + r.tambah.length + ', perbarui=' + diperbarui + ', lewati=' + r.lewati.length + ', error=' + h.error.length + ', mode=' + mode);
-    return { tambah: r.tambah.length, perbarui: diperbarui, lewati: r.lewati.length, error: h.error.length };
+    auditLog_('IMPORT_PEGAWAI', 'Data_Pegawai', 'tambah=' + r.tambah.length + ', perbarui=' + diperbarui + ', lewati=' + r.lewati.length + ', error=' + h.error.length + ', beda_jenis=' + h.beda_jenis + ', mode=' + mode + ', jenis=' + (h.jenis || 'SEMUA'));
+    return { tambah: r.tambah.length, perbarui: diperbarui, lewati: r.lewati.length, error: h.error.length, beda_jenis: h.beda_jenis, jenis: h.jenis };
   });
 }
 
@@ -418,4 +421,4 @@ function ambilBlobAset_(jenis) {
   }).pop();
   if (!r) return null;
   return DriveApp.getFileById(r.file_id).getBlob();
-}
+}

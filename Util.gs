@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_UTIL = 8;
+
 /**
  * SDMA Assistant - Utilitas Umum (fungsi murni tanpa akses Sheets/Drive)
  * Isi: parsing CSV (koma/titik koma), parsing tanggal, ekstrak ID Drive, validasi & import Master Pegawai.
@@ -131,14 +134,21 @@ function validasiPegawai(o, ctx) {
   return { data: data, error: error, peringatan: peringatan };
 }
 
-// Proses CSV Import Master Pegawai
-function prosesImportPegawai(teks, ctx) {
+// Kelompok impor: 'ASN' = PNS, PPPK, PPPK Paruh Waktu; 'PJLP' = PJLP (bukan ASN). Kosong = semua.
+function kelompokImportPegawai_(status) {
+  return String(status || '').toUpperCase() === 'PJLP' ? 'PJLP' : 'ASN';
+}
+
+// Proses CSV Import Master Pegawai. jenis: '' | 'ASN' | 'PJLP'. Baris di luar jenis yang dipilih dilewati, bukan error.
+function prosesImportPegawai(teks, ctx, jenis) {
+  jenis = jenis === 'ASN' || jenis === 'PJLP' ? jenis : '';
   const wajib = ['nip_atau_id', 'nama', 'status_pegawai', 'kode_satker'];
   const dikenal = kolomPegawaiDikenal_();
   const rows = parseCSV(teks);
   const res = {
     kolom_hilang: [], kolom_diabaikan: [], total: 0,
-    valid: [], error: [], peringatan: [], baru: 0, sudah_ada: 0
+    valid: [], error: [], peringatan: [], baru: 0, sudah_ada: 0,
+    jenis: jenis, per_status: {}, beda_jenis: 0, contoh_beda_jenis: []
   };
   if (!rows.length) { res.kolom_hilang = wajib.slice(); return res; }
   const header = rows[0].map(function (h) { return String(h || '').trim().toLowerCase().replace(/\s+/g, '_'); });
@@ -157,6 +167,12 @@ function prosesImportPegawai(teks, ctx) {
       if (lihat[v.data.nip_atau_id]) v.error.push('Duplikat NIP/ID di baris ' + lihat[v.data.nip_atau_id]);
       else lihat[v.data.nip_atau_id] = noBaris;
     }
+    if (!v.error.length && jenis && kelompokImportPegawai_(v.data.status_pegawai) !== jenis) {
+      res.beda_jenis++;
+      if (res.contoh_beda_jenis.length < 5) res.contoh_beda_jenis.push({ baris: noBaris, nama: v.data.nama, status_pegawai: v.data.status_pegawai });
+      return;
+    }
+    if (!v.error.length) res.per_status[v.data.status_pegawai] = (res.per_status[v.data.status_pegawai] || 0) + 1;
     if (v.error.length) {
       res.error.push({ baris: noBaris, nip_atau_id: obj.nip_atau_id || '', nama: obj.nama || '', pesan: v.error.join('; ') });
     } else {
@@ -179,4 +195,4 @@ function rencanaImport(validRows, ctx, mode) {
     }
   });
   return { tambah: tambah, perbarui: perbarui, lewati: lewati };
-}
+}

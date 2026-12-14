@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_CONFIG = 8;
+
 /**
  * SDMA Assistant - Fase 1A (Konfigurasi & Struktur Sheet)
  * Prinsip: tidak ada data instansi/pejabat/aset yang di-hardcode. Semua diisi lewat sheet/UI.
@@ -59,7 +62,8 @@ const DEFINISI_SHEET = {
   Audit_Log: ['waktu', 'user', 'aksi', 'objek', 'detail', 'peran', 'tingkat', 'kode', 'layar', 'versi', 'env', 'jejak'],
   // Struktur Fase 3 (Base Prompt Bagian 7)
   Database_Peraturan: ['id_peraturan', 'instansi', 'jenis_peraturan', 'nomor_peraturan', 'tahun', 'tentang', 'kategori', 'status_berlaku', 'link_dokumen', 'catatan'],
-  Timeline_Tracker: ['id_timeline', 'nip_atau_id', 'nama', 'jenis_layanan', 'tanggal_target', 'status', 'pic', 'catatan'],
+  // Kolom ke-9 dst. (Paket 5) ditambah di ujung oleh Setup: dipakai sebagai catatan layanan selesai/belum selesai.
+  Timeline_Tracker: ['id_timeline', 'nip_atau_id', 'nama', 'jenis_layanan', 'tanggal_target', 'status', 'pic', 'catatan', 'kode_satker', 'tanggal_masuk', 'tanggal_selesai', 'nomor_dokumen', 'diubah_oleh', 'diubah_pada'],
   // Modul Monitoring Karier & JP (tetap dipertahankan)
   Early_Warning_Karier: ['nip_atau_id', 'nama', 'status_pegawai', 'unit_kerja', 'jabatan', 'pangkat_gol', 'proyeksi_kgb_berikutnya', 'sisa_hari_kgb', 'status_kgb', 'proyeksi_kp_berikutnya', 'periode_kp_terdekat', 'sisa_hari_kp', 'status_kp', 'proyeksi_bup', 'sisa_hari_bup', 'status_bup', 'akhir_kontrak', 'sisa_hari_kontrak', 'status_kontrak', 'lama_di_unit_tahun', 'status_mutasi_rotasi'],
   Riwayat_Bangkom_JP: ['id_lapor', 'timestamp', 'nip_atau_id', 'nama', 'unit_kerja', 'status_pegawai', 'tahun_anggaran', 'jalur_bangkom', 'nama_kegiatan', 'penyelenggara', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_jp', 'link_sertifikat_gdrive', 'sudah_upload_simpatik', 'status_verifikasi', 'verifikator', 'catatan_verifikasi'],
@@ -259,6 +263,13 @@ function terapkanValidasiBaru_(ss) {
   pasang('Data_Pegawai', 'status_pegawai', OPSI_STATUS_PEGAWAI);
   pasang('Riwayat_Bangkom_JP', 'jalur_bangkom', OPSI_JALUR_BANGKOM);
   pasang('Riwayat_Bangkom_JP', 'status_verifikasi', OPSI_STATUS_VERIFIKASI);
+  // Status layanan: teks lama tetap boleh (setAllowInvalid true) supaya catatan lama tidak ditolak.
+  const shTl = ss.getSheetByName('Timeline_Tracker');
+  if (shTl && typeof OPSI_STATUS_LAYANAN_ !== 'undefined') {
+    const k = shTl.getRange(1, 1, 1, shTl.getLastColumn()).getValues()[0].indexOf('status') + 1;
+    if (k) shTl.getRange(2, k, Math.max(shTl.getMaxRows() - 1, 1), 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(OPSI_STATUS_LAYANAN_, true).setAllowInvalid(true).build());
+  }
 }
 
 function isiDefault_(sh, baris) {
@@ -273,4 +284,4 @@ function bacaMapping_() {
   return v.filter(function (r) { return r[0] !== ''; }).map(function (r) {
     const o = {}; h.forEach(function (k, i) { o[k] = r[i]; }); return o;
   });
-}
+}

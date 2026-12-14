@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_WEB = 8;
+
 function paksaIzinDocs() {
   const d = DocumentApp.create('TEMP_CEK_IZIN');
   DriveApp.getFileById(d.getId()).setTrashed(true);
@@ -47,8 +50,8 @@ function apiDaftarPegawai() {
 }
 function apiSimpanPegawai(o, mode) { return jalan_('apiSimpanPegawai', () => simpanPegawai_(o, mode)); }
 function apiSetAktifPegawai(nip, aktif) { return jalan_('apiSetAktifPegawai', () => setAktifPegawai_(nip, aktif)); }
-function apiPreviewImportPegawai(csv) { return jalan_('apiPreviewImportPegawai', () => previewImportPegawai_(csv)); }
-function apiSimpanImportPegawai(csv, mode) { return jalan_('apiSimpanImportPegawai', () => simpanImportPegawai_(csv, mode)); }
+function apiPreviewImportPegawai(csv, jenis) { return jalan_('apiPreviewImportPegawai', () => previewImportPegawai_(csv, jenis)); }
+function apiSimpanImportPegawai(csv, mode, jenis) { return jalan_('apiSimpanImportPegawai', () => simpanImportPegawai_(csv, mode, jenis)); }
 
 function apiPeriksaUpload(jenis, opsi, nama, b64) { return jalan_('apiPeriksaUpload', () => periksaUpload_(jenis, opsi, nama, b64)); }
 function apiSimpanUpload(jenis, opsi, nama, b64, aksi, setuju) { return jalan_('apiSimpanUpload', () => simpanUpload_(jenis, opsi, nama, b64, aksi, setuju)); }
@@ -106,6 +109,10 @@ function apiKbProsedurSdm() { return jalan_('apiKbProsedurSdm', () => kbProsedur
 function apiKesehatanSistem(hari) { return jalan_('apiKesehatanSistem', () => kesehatanSistem_(hari)); }
 function apiBeranda() { return jalan_('apiBeranda', () => beranda_()); }
 function apiDashboard() { return jalan_('apiDashboard', () => dashboard_()); }
+function apiDaftarLayanan() { return jalan_('apiDaftarLayanan', () => daftarLayanan_()); }
+function apiDaftarPaguMak(tahun) { return jalan_('apiDaftarPaguMak', () => daftarPaguMak_(tahun)); }
+function apiSimpanPaguMak(tahun, baris) { return jalan_('apiSimpanPaguMak', () => simpanPaguMak_(tahun, baris)); }
+function apiSimpanLayanan(o) { return jalan_('apiSimpanLayanan', () => simpanLayanan_(o)); }
 function apiLinimasaPegawai(nip) { return jalan_('apiLinimasaPegawai', () => linimasaPegawai_(nip)); }
 // apiCatatGalatKlien ada di Fondasi.gs (sengaja tidak lewat jalan_ agar gagal log tidak memicu log lagi).
 
@@ -136,3 +143,26 @@ function apiReferensiKoefisienAk() { return jalan_('apiReferensiKoefisienAk', fu
 function apiDaftarPegawaiJfSatker(kodeSatker) { return jalan_('apiDaftarPegawaiJfSatker', function () { return getDaftarPegawaiJfSatker_(kodeSatker); }); }
 function apiProyeksiAkPegawaiSatker(payload) { return jalan_('apiProyeksiAkPegawaiSatker', function () { return proyeksiAkPegawaiSatker_(payload); }); }
 function apiSimpanReferensiJfAdmin(payload) { return jalan_('apiSimpanReferensiJfAdmin', function () { return simpanReferensiJfAdmin_(payload); }); }
+
+// ===== Paket 8: versi file server =====
+// Beranda membandingkan hasil ini dengan daftar file Paket 8 lalu menyebut file yang belum diganti.
+function apiVersiBerkas() { return jalan_('apiVersiBerkas', () => versiBerkas_()); }
+function versiBerkas_() {
+  const v = function (nama) { try { return Number(globalThis[nama]) || 0; } catch (e) { return 0; } };
+  return {
+    paket: 8,
+    berkas: {
+      'Web.gs': VERSI_BERKAS_WEB,
+      'Beranda.gs': v('VERSI_BERKAS_BERANDA'),
+      'Config.gs': v('VERSI_BERKAS_CONFIG'),
+      'Dashboard.gs': v('VERSI_BERKAS_DASHBOARD'),
+      'DashboardHitung.gs': v('VERSI_BERKAS_DASHBOARDHITUNG'),
+      'Data.gs': v('VERSI_BERKAS_DATA'),
+      'Fondasi.gs': v('VERSI_BERKAS_FONDASI'),
+      'JfSimulasi.gs': v('VERSI_BERKAS_JFSIMULASI'),
+      'PortalData.gs': v('VERSI_BERKAS_PORTALDATA'),
+      'Util.gs': v('VERSI_BERKAS_UTIL')
+    }
+  };
+}
+function apiSimpanPeraturan(row) { return jalan_('apiSimpanPeraturan', () => simpanPeraturan_(row)); }

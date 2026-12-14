@@ -1,3 +1,6 @@
+// Penanda versi untuk pemeriksa file di Beranda (Paket 8). Naikkan bila file ini diganti di paket berikutnya.
+var VERSI_BERKAS_PORTALDATA = 8;
+
 /**
  * Portal SDMO: Monitoring AK JF 5 Tahun, Peta Jabatan & ABK, Tim Kerja SK, KB TU & Profil Pegawai.
  * Acuan: PermenPANRB 1/2023, PerBKN 3/2023, PerBKN 4/2025, UU 20/2023 Ps. 65-66, UU 27/2022 (PDP).
@@ -813,95 +816,154 @@ function detailProfilPegawai_(nip) {
 }
 
 // ---------- Peta Jabatan, Komparasi ABK & Bezetting + Import & CRUD ----------
-function petaJabatanDirektorat_() {
-  const petaRows = bacaTabelOpsional_('Master_Peta_Jabatan');
-  const pegRows = bacaTabel_('Data_Pegawai').rows.filter(function (p) { return boolSheet_(p.aktif); });
-  const peran = cekPeranPengguna_();
-  const satkerMap = {};
-  bacaTabel_('Daftar_Satuan_Kerja').rows.forEach(function (s) {
-    satkerMap[String(s.kode_satker)] = s.nama_satker || s.kode_satker;
-  });
+// Paket 7: pencocokan pemangku sama dengan Matriks JF (normTeksJabatan_ + kode satker unit), bezetting per jenjang,
+// kolom Matriks (peran unit, SOTK, panduan TU) ikut dikirim. Nama pemangku hanya untuk admin atau TU satker unit itu sendiri.
+const JENJANG_RESMI_PJ_ = ['pemula', 'terampil', 'mahir', 'penyelia', 'ahli pertama', 'ahli muda', 'ahli madya', 'ahli utama'];
+function jenjangDariTeks_(s) {
+  const t = String(s || '').toLowerCase();
+  for (let i = JENJANG_RESMI_PJ_.length - 1; i >= 0; i--) {
+    if (t.indexOf(JENJANG_RESMI_PJ_[i]) >= 0) return JENJANG_RESMI_PJ_[i];
+  }
+  return '';
+}
+function jenjangTunggal_(s) {
+  const t = String(s || '').toLowerCase().replace(/\(.*\)/g, '');
+  const ada = JENJANG_RESMI_PJ_.filter(function (j) { return t.indexOf(j) >= 0; });
+  return ada.length === 1 ? ada[0] : '';
+}
+function judulJenjang_(j) { return String(j || '').replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
 
-  const asnAktif = [];
-  const pjlpList = [];
-  pegRows.forEach(function (p) {
-    const st = p.status_pegawai === 'NON_ASN' ? 'PJLP' : String(p.status_pegawai || '');
-    const unitPeg = String(p.unit_kerja || satkerMap[String(p.kode_satker)] || '').trim();
-    if (st === 'PJLP') {
-      pjlpList.push({
-        nip: String(p.nip_atau_id),
-        nama: p.nama,
-        unit: unitPeg || '-',
-        jabatan: p.jabatan || 'Jasa Penunjang',
-        akhir_kontrak: p.akhir_kontrak_pppk_pjlp || '-'
-      });
-    } else {
-      asnAktif.push({
-        nip: String(p.nip_atau_id),
-        nama: p.nama,
-        status: st,
-        unit: unitPeg,
-        jabatan: String(p.jabatan || '').trim(),
-        jenjang: String(p.jenjang_jf || '').trim()
+function kodeSatkerUnitPeta_(teksUnit, satkerRows) {
+  const kode = {};
+  const u = String(teksUnit || '').toLowerCase().trim();
+  if (!u) return [];
+  if (typeof PETA_UNIT_ESELON2 !== 'undefined') {
+    Object.keys(PETA_UNIT_ESELON2).forEach(function (k) { if (cocokUnitEselon2_(teksUnit, k)) kode[k] = true; });
+  }
+  satkerRows.forEach(function (s) {
+    const nm = String(s.nama_satker || '').toLowerCase().trim(), kd = String(s.kode_satker || '').trim();
+    if (!kd) return;
+    if (u === kd.toLowerCase() || (nm && (nm === u || nm.indexOf(u) >= 0 || u.indexOf(nm) >= 0))) { kode[kd] = true; return; }
+    if (typeof PETA_UNIT_ESELON2 !== 'undefined') {
+      Object.keys(PETA_UNIT_ESELON2).forEach(function (k) {
+        const al = PETA_UNIT_ESELON2[k].alias;
+        if (cocokUnitEselon2_(teksUnit, k) && al.some(function (a) { return nm.indexOf(a) >= 0; })) kode[kd] = true;
       });
     }
   });
+  return Object.keys(kode);
+}
 
-  const unitSet = {};
-  petaRows.forEach(function (r) { if (r.unit_eselon_2) unitSet[String(r.unit_eselon_2).trim()] = true; });
-  asnAktif.forEach(function (p) { if (p.unit) unitSet[p.unit] = true; });
+function petaJabatanDirektorat_() {
+  const petaRows = bacaTabelOpsional_('Master_Peta_Jabatan');
+  const pegRows = bacaTabel_('Data_Pegawai').rows.filter(function (p) { return boolSheet_(p.aktif); });
+  const akses = typeof resolusiAksesJf_ === 'function' ? resolusiAksesJf_() : { is_admin: cekPeranPengguna_().is_admin, kode_satker: '' };
+  const satkerRows = bacaTabel_('Daftar_Satuan_Kerja').rows;
+  const satkerMap = {};
+  satkerRows.forEach(function (s) { satkerMap[String(s.kode_satker)] = s.nama_satker || s.kode_satker; });
+  const bolehLihat = function (kodeList) { return akses.is_admin || (!!akses.kode_satker && kodeList.indexOf(String(akses.kode_satker)) >= 0); };
 
+  const asnAktif = [];
+  const pjlpAktif = [];
+  pegRows.forEach(function (p) {
+    const st = String(p.status_pegawai || '').toUpperCase();
+    const o = {
+      nip: String(p.nip_atau_id), nama: p.nama, status: st === 'NON_ASN' ? 'PJLP' : String(p.status_pegawai || ''),
+      kode_satker: String(p.kode_satker || '').trim(), unit: String(p.unit_kerja || satkerMap[String(p.kode_satker)] || '').trim(),
+      jabatan: String(p.jabatan || '').trim(), jenjang: jenjangDariTeks_(p.jenjang_jf) || jenjangDariTeks_(p.jabatan), pangkat: String(p.pangkat_gol || '')
+    };
+    if (st === 'PJLP' || st === 'NON_ASN' || st === 'TENAGA KONTRAK') pjlpAktif.push(o); else asnAktif.push(o);
+  });
+
+  const unitInfo = {};
   const terpasang = {};
-  const jabatanList = petaRows.map(function (r) {
+  // Lintasan 1: unit + nomenklatur + jenjang (bila baris peta hanya satu jenjang). Lintasan 2: sisa pegawai tanpa syarat jenjang.
+  const siap = petaRows.map(function (r) {
     const unit = String(r.unit_eselon_2 || '').trim();
+    const kodeUnit = kodeSatkerUnitPeta_(unit, satkerRows);
+    if (unit && !unitInfo[unit]) unitInfo[unit] = { unit: unit, kode_satker: kodeUnit, nama: kodeUnit.length === 1 && satkerMap[kodeUnit[0]] ? String(satkerMap[kodeUnit[0]]) : unit };
+    return { r: r, unit: unit, kodeUnit: kodeUnit, kunci: normTeksJabatan_(r.nama_jabatan), jnj: jenjangTunggal_(r.jenjang_atau_kelas), pemangku: [] };
+  });
+  [true, false].forEach(function (ketat) {
+    siap.forEach(function (x) {
+      if (!x.kunci) return;
+      asnAktif.forEach(function (p, idx) {
+        if (terpasang[idx]) return;
+        if (x.kodeUnit.length && x.kodeUnit.indexOf(p.kode_satker) < 0) return;
+        if (normTeksJabatan_(p.jabatan) !== x.kunci) return;
+        if (ketat && x.jnj && p.jenjang !== x.jnj) return;
+        terpasang[idx] = true;
+        x.pemangku.push(p);
+      });
+    });
+  });
+  const jabatanList = siap.map(function (x) {
+    const r = x.r, unit = x.unit, kodeUnit = x.kodeUnit, pemangku = x.pemangku;
     const namaJab = String(r.nama_jabatan || '').trim();
     const jnj = String(r.jenjang_atau_kelas || '').trim();
     const formasi = Number(r.formasi_sk_menteri) || 0;
-    const abk = Number(r.rekomendasi_abk_konsultan) || 0;
-
-    const pemangku = asnAktif.filter(function (p, idx) {
-      if (terpasang[idx]) return false;
-      const cocokUnit = !unit || p.unit.toLowerCase().indexOf(unit.toLowerCase()) >= 0 || unit.toLowerCase().indexOf(p.unit.toLowerCase()) >= 0;
-      const cocokJab = p.jabatan.toLowerCase() === namaJab.toLowerCase() || (jnj && (p.jabatan + ' ' + p.jenjang).toLowerCase().indexOf((namaJab + ' ' + jnj).toLowerCase()) >= 0);
-      if (cocokUnit && cocokJab) {
-        terpasang[idx] = true;
-        return true;
-      }
-      return false;
-    });
+    const abk = Number(r.rekomendasi_abk !== undefined && r.rekomendasi_abk !== '' ? r.rekomendasi_abk : r.rekomendasi_abk_konsultan) || 0;
+    const perJenjang = {};
+    pemangku.forEach(function (p) { const k = p.jenjang ? judulJenjang_(p.jenjang) : 'Tanpa jenjang'; perJenjang[k] = (perJenjang[k] || 0) + 1; });
 
     const bezetting = pemangku.length;
-    let status = 'IDEAL', badge = 'ok';
-    if (bezetting > formasi && formasi > 0) { status = 'KELEBIHAN BEZETTING'; badge = 'er'; }
-    else if (bezetting < abk) { status = 'KURANG PEGAWAI'; badge = 'wr'; }
+    let status = 'SESUAI', badge = 'ok';
+    if (formasi > 0 && bezetting > formasi) { status = 'LEBIH'; badge = 'er'; }
+    else if (bezetting < formasi) { status = 'KURANG'; badge = 'wr'; }
+    const lihat = bolehLihat(kodeUnit);
 
     return {
       kode_jabatan: r.kode_jabatan || '',
       unit_eselon_2: unit || '-',
-      tim_kerja: r.tim_kerja || '-',
+      kode_satker_unit: kodeUnit,
+      tim_kerja: r.tim_kerja || '',
       rumpun_jabatan: r.rumpun_jabatan || 'Jabatan Pelaksana',
       nama_jabatan: namaJab,
-      jenjang_atau_kelas: jnj || '',
+      jenjang_atau_kelas: jnj,
       formasi_sk_menteri: formasi,
       rekomendasi_abk_konsultan: abk,
-      jam_kerja_efektif_abk: Number(r.jam_kerja_efektif_abk) || 1250,
+      jam_kerja_efektif_abk: Number(r.jam_kerja_efektif_abk || r.jam_kerja_efektif) || 1250,
       bezetting: bezetting,
+      selisih: formasi - bezetting,
       status_bezetting: status,
       badge_kelas: badge,
+      per_jenjang: perJenjang,
       ikhtisar_infojab: r.ikhtisar_infojab || '',
       kualifikasi_pendidikan: r.kualifikasi_pendidikan || '',
-      tugas_pokok_ringkas: r.tugas_pokok_ringkas || '',
+      tugas_pokok_ringkas: r.tugas_pokok_ringkas || r.tugas_pokok_rincian || '',
       iki_mandatory_jf: r.iki_mandatory_jf || '',
       regulasi_jf_acuan: r.regulasi_jf_acuan || '',
-      pemangku: pemangku.map(function (m) { return { nip: m.nip, nama: m.nama, status: m.status }; })
+      kelompok_peran_unit: r.kelompok_peran_unit || '',
+      tingkat_keterhubungan_sotk: r.tingkat_keterhubungan_sotk || '',
+      catatan_kesesuaian_tu: r.catatan_kesesuaian_tu || '',
+      pemangku_tersembunyi: !lihat,
+      pemangku: lihat ? pemangku.map(function (m) { return { nip: m.nip, nama: m.nama, status: m.status, jenjang: m.jenjang ? judulJenjang_(m.jenjang) : '', pangkat: m.pangkat }; }) : []
     };
   });
 
+  // PJLP bukan ASN: tidak masuk bezetting. Nama hanya untuk admin / satker sendiri; selain itu jumlah per jabatan.
+  const pjlpList = [], pjlpRingkas = {};
+  pjlpAktif.forEach(function (p) {
+    const units = Object.keys(unitInfo).filter(function (u) { return unitInfo[u].kode_satker.indexOf(p.kode_satker) >= 0; });
+    const unit = units[0] || p.unit || '-';
+    const kunci = unit + '|' + (p.jabatan || 'Jasa penunjang');
+    if (!pjlpRingkas[kunci]) pjlpRingkas[kunci] = { unit: unit, jabatan: p.jabatan || 'Jasa penunjang', jumlah: 0 };
+    pjlpRingkas[kunci].jumlah++;
+    if (bolehLihat([p.kode_satker])) pjlpList.push({ nip: p.nip, nama: p.nama, unit: unit, jabatan: p.jabatan || 'Jasa penunjang' });
+  });
+
   return {
-    is_admin: peran.is_admin,
-    unit_list: Object.keys(unitSet).sort(),
+    is_admin: akses.is_admin,
+    kode_satker_pengguna: akses.kode_satker || '',
+    unit_list: Object.keys(unitInfo).sort(function (a, b) {
+      const ka = unitInfo[a].kode_satker[0] || '~', kb = unitInfo[b].kode_satker[0] || '~';
+      return ka === kb ? (a < b ? -1 : 1) : (ka.localeCompare(kb, undefined, { numeric: true }));
+    }),
+    unit_info: Object.keys(unitInfo).map(function (u) { return unitInfo[u]; }),
     jabatan_list: jabatanList,
-    pjlp_list: pjlpList
+    pemangku_tanpa_peta: asnAktif.filter(function (p, i) { return !terpasang[i]; }).length,
+    pjlp_list: pjlpList,
+    pjlp_ringkas: Object.keys(pjlpRingkas).map(function (k) { return pjlpRingkas[k]; })
   };
 }
 
@@ -1321,12 +1383,12 @@ function kbProsedurSdm_() {
       judul_prosedur: r.judul_prosedur || '',
       subjek_berlaku: r.subjek_berlaku || '',
       dasar_hukum_aktif: r.dasar_hukum_aktif || '',
-      ringkasan_syarat_wajib: r.ringkasan_syarat_wajib || '',
+      ringkasan_syarat_wajib: r.ringkasan_syarat_wajib || r.ringkasan_syarat || '',
       alur_tahapan_tu: r.alur_tahapan_tu || '',
       estimasi_sla: r.estimasi_sla || '',
       ceklis_berkas_pdf: r.ceklis_berkas_pdf || '',
-      link_templat_nota_dinas: String(r.link_templat_nota_dinas || '').trim(),
+      link_templat_nota_dinas: String(r.link_templat_nota_dinas || r.link_templat_nota || '').trim(),
       pic_sdmo_unit: r.pic_sdmo_unit || ''
     };
   });
-}
+}
